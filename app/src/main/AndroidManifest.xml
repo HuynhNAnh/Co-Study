@@ -2,6 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -10,7 +17,13 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+        android:networkSecurityConfig="@xml/online_network_security"
         android:theme="@style/Theme.CoStudy">
+        <activity android:name=".feature.learner.online.ui.OnlineLearnerActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".feature.learner.online.ui.StudyCallActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.online.files" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/online_file_paths" />
+        </provider>
         <activity
             android:name=".feature.role.ui.RoleSelectionActivity"
             android:exported="true"
