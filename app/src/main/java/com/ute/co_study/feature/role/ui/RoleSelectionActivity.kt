@@ -7,10 +7,8 @@ import androidx.core.view.ViewCompat
 import com.ute.co_study.databinding.ActivityRoleSelectionBinding
 import com.ute.co_study.feature.admin.ui.AdminLoginActivity
 import com.ute.co_study.feature.auth.ui.applyAuthInsets
-import com.ute.co_study.feature.auth.ui.welcome.WelcomeActivity
-import com.ute.co_study.feature.learner.ui.home.HomeActivity
 import com.ute.co_study.feature.moderation.ui.login.ModeratorLoginActivity
-import com.ute.co_study.shared.data.DemoSession
+import com.ute.co_study.feature.learner.online.ui.OnlineLearnerActivity
 
 class RoleSelectionActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,11 +19,10 @@ class RoleSelectionActivity : AppCompatActivity() {
         ViewCompat.setAccessibilityHeading(binding.screenTitle, true)
 
         binding.learnerRoleCard.setOnClickListener {
-            val name = DemoSession(this).learnerName(DEMO_LEARNER_EMAIL).ifBlank { "Học viên" }
-            startActivity(HomeActivity.createIntent(this, DEMO_LEARNER_EMAIL, name))
+            startActivity(Intent(this, OnlineLearnerActivity::class.java))
         }
         binding.learnerAccountButton.setOnClickListener {
-            startActivity(Intent(this, WelcomeActivity::class.java))
+            startActivity(Intent(this, OnlineLearnerActivity::class.java))
         }
         binding.moderatorRoleCard.setOnClickListener {
             startActivity(Intent(this, ModeratorLoginActivity::class.java))
@@ -33,9 +30,5 @@ class RoleSelectionActivity : AppCompatActivity() {
         binding.adminRoleCard.setOnClickListener {
             startActivity(Intent(this, AdminLoginActivity::class.java))
         }
-    }
-
-    private companion object {
-        const val DEMO_LEARNER_EMAIL = "hocvien@costudy.example"
     }
 }

@@ -2,15 +2,34 @@
 
 Co-Study là dự án Android thuộc học phần **Lập trình trên thiết bị di động**. Ứng dụng hướng đến sinh viên muốn tìm bạn học phù hợp, trao đổi kỹ năng và lên lịch học cùng nhau. Chuỗi học tập và bộ sưu tập huy hiệu giúp sinh viên theo dõi tiến độ và ghi nhận các cột mốc học chung.
 
-Ứng dụng Android triển khai các màn hình trong thư mục ảnh `figma/` cho cả ba vai trò. Hồ sơ, tin nhắn, lịch học, báo cáo và quyết định quản trị được lưu trên thiết bị. Báo cáo của người học xuất hiện trong hàng đợi kiểm duyệt. Kiểm duyệt viên có thể chuyển hồ sơ cho Admin, và Admin có thể trả lại để bổ sung. Các thao tác qua máy chủ, xác thực và gửi email khôi phục được mô phỏng.
+Phần **Học viên/User** đã có luồng giao diện mới kết nối backend Node.js và **Microsoft SQL Server** trên máy: tài khoản, hồ sơ, ghép cặp, chat/tệp, lịch học, xác nhận, streak/huy hiệu, đánh giá, báo cáo và minh chứng. Dữ liệu nghiệp vụ dùng CSDL riêng `CoStudy`, quản lý bằng SSMS. Phần **Admin và Kiểm duyệt** hiện vẫn dùng các màn/kho dữ liệu cục bộ; hai thành viên có thể tích hợp tiếp bằng các endpoint nhân sự đã cung cấp.
+
+## Chạy phần User và backend
+
+Backend yêu cầu **Node.js 24+**, npm và SQL Server. Cấu hình kết nối trong `backend/.env`; giữ mật khẩu tại máy. Từ thư mục gốc:
+
+```powershell
+.\backend\start-backend.ps1
+```
+
+Mở app → **Học viên → Kết nối máy chủ**. Trình giả lập Android Studio dùng `http://10.0.2.2:8080`. Muốn dùng hai máy trong LAN, chạy script với `-Lan` và điền địa chỉ IP máy chủ trên cả hai thiết bị. Bản release yêu cầu HTTPS.
+
+- [Hướng dẫn backend, tài khoản mẫu và cấu hình email/cuộc gọi](backend/README.md).
+- [Hợp đồng API dành cho ba thành viên](docs/user-backend-api.md).
+- [Dùng Cloudflare Tunnel để đưa API ra HTTPS](backend/cloudflare/README.md).
+- [Bàn giao hai thẻ User và các mục cần nghiệm thu thực tế](docs/user-implementation.md).
+
+Ảnh concept đã chốt dùng để tham chiếu màu sắc/bố cục. Chưa nghiệm thu trực quan trên thiết bị thật. Email khôi phục cần SMTP; gọi khác mạng cần cấu hình STUN/TURN phù hợp. Thông báo hiện cập nhật khi khu vực User đang mở.
+
+Dữ liệu SQLite cũ vẫn giữ tại `backend/data/costudy.sqlite`. Sau khi cài driver và kết nối được SQL Server, dùng `npm run migrate:sqlite` trong backend để chuyển sang CSDL `CoStudy` mới. Không chạy seed tài khoản trước khi nhập dữ liệu cũ.
 
 ## Mở các luồng trình diễn
 
-- **Người dùng** chạm **Học viên** để dùng hồ sơ mẫu hoặc chọn **Đăng nhập hoặc tạo hồ sơ học viên** để mở hồ sơ cục bộ riêng.
+- **Người dùng** chọn **Học viên** để đăng nhập/đăng ký trên backend đã cấu hình. Có thể dùng hai tài khoản mẫu `anh@costudy.example` và `minhanh@costudy.example` sau khi chạy seed demo; xem mật khẩu và dữ liệu minh họa trong hướng dẫn backend.
 - **Kiểm duyệt viên** và **Admin** chọn vai trò tại màn khởi động và dùng thông tin đăng nhập demo đã điền sẵn. Đăng xuất ở màn tài khoản để quay lại màn chọn vai trò.
 - Trong **Admin → Hệ thống → Quản trị minh họa**, có thể xem các quy trình mẫu về tài khoản, báo cáo chuyển cấp, lượt học và chính sách ghi nhận. Các thao tác trong mục này dùng dữ liệu mẫu riêng.
 - **Kiểm duyệt** dùng một luồng giao diện cho tổng quan, hàng đợi, xử lý và lịch sử. Báo cáo và quyết định được lưu trong cùng kho dữ liệu cục bộ với Người dùng và Admin.
-- Sau khi hoàn thành một buổi học, chọn **Mô phỏng bạn học xác nhận tham gia** để xem kết quả ghi nhận. Chuỗi dùng ngày người học đánh dấu hoàn thành theo giờ Việt Nam. Cấu hình được chụp lại khi hoàn thành buổi học để lịch sử và huy hiệu đã đạt vẫn có thể tra cứu.
+- Trong luồng User kết nối thật, bắt đầu buổi học trong khung giờ xác nhận, học đủ thời lượng rồi hoàn thành; người còn lại đăng nhập tài khoản riêng để xác nhận. Server tính streak theo ngày Việt Nam và chụp cấu hình khi hoàn thành. Các nút mô phỏng còn trong mã luồng cũ không được dùng để nghiệm thu phần kết nối thật.
 
 ## Chức năng theo vai trò
 

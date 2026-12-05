@@ -2,21 +2,26 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="co_study_surface">#F4F7F8</color>
-    <color name="co_study_ink">#142D40</color>
-    <color name="co_study_muted">#536B7B</color>
-    <color name="co_study_mint">#C4F1DF</color>
+    <color name="co_study_surface">#F8FAFC</color>
+    <color name="co_study_ink">#0F172A</color>
+    <color name="co_study_muted">#64748B</color>
+    <color name="co_study_mint">#CCFBF1</color>
     <color name="co_study_outline">#D6E1EA</color>
-    <color name="co_study_green">#00664D</color>
-    <color name="co_mint_dark">#00664D</color>
-    <color name="co_mint_light">#C4F1DF</color>
-    <color name="costudy_background">#F4F7F8</color>
+    <color name="co_study_green">#0F766E</color>
+    <color name="co_mint_dark">#0F766E</color>
+    <color name="co_mint_light">#CCFBF1</color>
+    <color name="costudy_background">#F8FAFC</color>
     <color name="costudy_surface">#FFFFFFFF</color>
-    <color name="costudy_text">#142D40</color>
+    <color name="costudy_text">#0F172A</color>
     <color name="costudy_secondary">#627582</color>
     <color name="costudy_positive">#11634B</color>
     <color name="costudy_accent">#C7F3DD</color>
     <color name="costudy_border">#DAE4E8</color>
     <color name="costudy_danger">#BE2335</color>
     <color name="costudy_danger_surface">#FFFFF0F2</color>
+    <color name="co_study_teal_bright">#14B8A6</color>
+    <color name="co_study_coral">#F97360</color>
+    <color name="co_study_lavender">#EDE9FE</color>
+    <color name="co_study_sky">#E0F2FE</color>
+    <color name="co_study_peach">#FFEDE5</color>
 </resources>

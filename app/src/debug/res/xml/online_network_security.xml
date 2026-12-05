@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the debug build permits HTTP to a local development server. Release requires HTTPS. -->
+<network-security-config><base-config cleartextTrafficPermitted="true" /></network-security-config>
