@@ -65,12 +65,13 @@ class AdminAccountsFragment : Fragment() {
 
     private fun renderAccounts() {
         val myId = viewModel.currentUserId.value ?: 0L
+        val totalCount = cachedAccounts.size
         val blockedCount = cachedAccounts.count { it.blocked }
-        binding.tvAccountsSummary.text = getString(
-            R.string.admin_accounts_summary,
-            cachedAccounts.size,
-            blockedCount
-        )
+        val activeCount = totalCount - blockedCount
+
+        binding.tvKpiTotal.text = totalCount.toString()
+        binding.tvKpiActive.text = activeCount.toString()
+        binding.tvKpiBlocked.text = blockedCount.toString()
 
         val query = binding.edtSearchAccounts.trimmedText()
         val rows = cachedAccounts.filter { account ->

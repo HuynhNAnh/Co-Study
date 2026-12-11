@@ -5,16 +5,20 @@
     android:orientation="vertical"
     android:padding="@dimen/space_lg">
 
-    <EditText
-        android:id="@+id/edtSkillName"
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilSkillName"
+        style="@style/Widget.CoStudy.TextInputLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:autofillHints="none"
-        android:background="@drawable/bg_input_box"
-        android:hint="@string/hint_skill_name"
-        android:inputType="textCapSentences"
-        android:maxLines="1"
-        android:padding="@dimen/space_md"
-        android:textColor="@color/text_primary"
-        android:textColorHint="@color/text_secondary" />
+        android:hint="@string/hint_skill_name">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/edtSkillName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="none"
+            android:inputType="textCapSentences"
+            android:maxLines="1"
+            android:textColor="@color/text_primary" />
+    </com.google.android.material.textfield.TextInputLayout>
 </LinearLayout>
