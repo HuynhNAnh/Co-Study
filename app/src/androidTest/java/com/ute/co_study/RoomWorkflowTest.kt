@@ -1,0 +1,134 @@
+package com.ute.co_study
+
+import androidx.room.Room
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.ute.co_study.data.CoStudyDatabase
+import com.ute.co_study.model.ReportStatus
+import com.ute.co_study.model.Role
+import com.ute.co_study.model.SessionStatus
+import com.ute.co_study.repository.CoStudyRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class RoomWorkflowTest {
+
+    private lateinit var db: CoStudyDatabase
+    private lateinit var repo: CoStudyRepository
+
+    @Before
+    fun setup() = runBlocking {
+        db = Room.inMemoryDatabaseBuilder(
+            InstrumentationRegistry.getInstrumentation().targetContext,
+            CoStudyDatabase::class.java
+        ).build()
+        repo = CoStudyRepository(db.coStudyDao())
+        repo.seedDefaultDataIfEmpty()
+    }
+
+    @After
+    fun close() {
+        db.close()
+    }
+
+    @Test
+    fun roleBasedLoginReturnsCorrectRoles() = runBlocking {
+        val learner = repo.login("anh@costudy.local", "123456")
+        val moderator = repo.login("mod@costudy.local", "123456")
+        val admin = repo.login("admin@costudy.local", "123456")
+
+        assertEquals(Role.LEARNER, learner.role)
+        assertEquals(Role.MODERATOR, moderator.role)
+        assertEquals(Role.ADMIN, admin.role)
+    }
+
+    @Test
+    fun connectionAndChatAreEnforcedAndShared() = runBlocking {
+        val anh = repo.login("anh@costudy.local", "123456").id
+        val binh = repo.login("binh@costudy.local", "123456").id
+
+        repo.sendConnectionRequest(anh, binh)
+        assertTrue(runCatching { repo.sendMessage(anh, binh, "Chưa kết nối") }.isFailure)
+        assertTrue(runCatching { repo.respondConnection(anh, binh, accept = true) }.isFailure)
+
+        repo.respondConnection(binh, anh, accept = true)
+        repo.sendMessage(anh, binh, "Cùng học Room nhé")
+
+        val messages = repo.getMessagesBetween(anh, binh).first()
+        assertEquals("Cùng học Room nhé", messages.single().content)
+    }
+
+    @Test
+    fun adminPermissionsBlockAndSkillCrudWork() = runBlocking {
+        val anh = repo.login("anh@costudy.local", "123456").id
+        val admin = repo.login("admin@costudy.local", "123456").id
+
+        assertTrue(runCatching { repo.addSkill(anh, "Sai quyền") }.isFailure)
+        assertTrue(runCatching { repo.registerLearner("Trùng", "anh@costudy.local", "123456") }.isFailure)
+
+        repo.toggleBlockAccount(admin, anh)
+        assertTrue(runCatching { repo.login("anh@costudy.local", "123456") }.isFailure)
+
+        repo.toggleBlockAccount(admin, anh)
+        assertEquals(anh, repo.login("anh@costudy.local", "123456").id)
+
+        repo.addSkill(admin, "Jetpack Room")
+        val added = repo.allSkills.first().first { it.name == "Jetpack Room" }
+        repo.updateSkill(admin, added, "Room ORM")
+        val updated = repo.allSkills.first().first { it.id == added.id }
+        assertEquals("Room ORM", updated.name)
+        repo.deleteSkill(admin, updated)
+        assertTrue(repo.allSkills.first().none { it.id == added.id })
+    }
+
+    @Test
+    fun studySessionLifecycleAndUniqueReview() = runBlocking {
+        val anh = repo.login("anh@costudy.local", "123456").id
+        val binh = repo.login("binh@costudy.local", "123456").id
+
+        repo.sendConnectionRequest(anh, binh)
+        repo.respondConnection(binh, anh, accept = true)
+        repo.proposeSession(anh, binh, "Kotlin", System.currentTimeMillis() + 86_400_000L, 60, "Thư viện")
+
+        val sessionId = repo.allSessions.first().single().id
+        assertTrue(runCatching { repo.updateSessionStatus(anh, sessionId, "accept") }.isFailure)
+
+        repo.updateSessionStatus(binh, sessionId, "accept")
+        assertTrue(runCatching { repo.updateSessionStatus(anh, sessionId, "complete") }.isFailure)
+
+        val pastSession = db.coStudyDao().getSessionById(sessionId)!!
+            .copy(startAt = System.currentTimeMillis() - 7_200_000L)
+        db.coStudyDao().updateSession(pastSession)
+
+        repo.updateSessionStatus(anh, sessionId, "complete")
+        repo.submitReview(anh, sessionId, 5, "Buổi học hiệu quả")
+        assertTrue(runCatching { repo.submitReview(anh, sessionId, 4, "Trùng đánh giá") }.isFailure)
+        assertEquals(SessionStatus.COMPLETED, db.coStudyDao().getSessionById(sessionId)!!.status)
+    }
+
+    @Test
+    fun reportEscalationOnlyAdminCanResolve() = runBlocking {
+        val anh = repo.login("anh@costudy.local", "123456").id
+        val binh = repo.login("binh@costudy.local", "123456").id
+        val mod = repo.login("mod@costudy.local", "123456").id
+        val admin = repo.login("admin@costudy.local", "123456").id
+
+        repo.createReport(anh, binh, "Nội dung không phù hợp")
+        val reportId = repo.allReports.first().first { it.reason == "Nội dung không phù hợp" }.id
+
+        assertTrue(runCatching { repo.handleReport(anh, reportId, ReportStatus.RESOLVED, "Tự xử lý") }.isFailure)
+
+        repo.handleReport(mod, reportId, ReportStatus.ESCALATED, "Cần Quản trị xem xét")
+        assertTrue(runCatching { repo.handleReport(mod, reportId, ReportStatus.RESOLVED, "Sai quyền") }.isFailure)
+
+        repo.handleReport(admin, reportId, ReportStatus.RESOLVED, "Đã nhắc nhở tài khoản")
+        assertEquals(ReportStatus.RESOLVED, db.coStudyDao().getReportById(reportId)!!.status)
+    }
+}

@@ -1,277 +1,148 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Co-Study</string>
-    <string name="welcome_tagline">Trao đổi kỹ năng · Kết nối bạn học</string>
-    <string name="welcome_hero_title">Bạn giỏi một điều.\nCùng nhau giỏi hơn.</string>
-    <string name="welcome_hero_description">Tìm người bạn cần học — và chia sẻ điều bạn biết.</string>
-    <string name="welcome_match_title">Ghép cặp phù hợp</string>
-    <string name="welcome_match_description">Theo kỹ năng, mục tiêu và thời gian rảnh.</string>
-    <string name="welcome_session_title">Học cùng nhau</string>
-    <string name="welcome_session_description">Nhắn tin, hẹn lịch và trao đổi kỹ năng.</string>
-    <string name="welcome_trust_title">Kết nối đáng tin cậy</string>
-    <string name="welcome_trust_description">Xem đánh giá và uy tín của bạn học.</string>
-    <string name="auth_login">Đăng nhập</string>
-    <string name="auth_register">Tạo tài khoản</string>
-    <string name="auth_login_unavailable">Chưa có hồ sơ cho email này trên thiết bị.</string>
-    <string name="login_title">Chào mừng trở lại</string>
-    <string name="login_subtitle">Đăng nhập để tiếp tục cùng Co-Study</string>
-    <string name="auth_back">Quay lại</string>
-    <string name="login_intro_title">Hôm nay bạn muốn học gì?</string>
-    <string name="login_intro_description">Phiên trình diễn mở hồ sơ đã lưu trên thiết bị theo email. Mật khẩu chỉ dùng để điền biểu mẫu.</string>
-    <string name="auth_email">EMAIL</string>
-    <string name="auth_password">MẬT KHẨU</string>
-    <string name="login_forgot_password">Quên mật khẩu?</string>
-    <string name="login_privacy_note">Thông tin đăng nhập chỉ được dùng để truy cập tài khoản của bạn.</string>
-    <string name="login_register_prompt">Chưa có tài khoản? Đăng ký</string>
-    <string name="auth_email_required">Vui lòng nhập email.</string>
-    <string name="auth_email_invalid">Email không đúng định dạng.</string>
-    <string name="auth_password_required">Vui lòng nhập mật khẩu.</string>
-    <string name="register_subtitle">Bắt đầu hành trình học cùng nhau</string>
-    <string name="register_name">HỌ VÀ TÊN</string>
-    <string name="register_confirmation">NHẬP LẠI MẬT KHẨU</string>
-    <string name="register_description">Tạo tài khoản để tìm bạn học, trao đổi kỹ năng và quản lý các buổi học của bạn.</string>
-    <string name="register_submit">Đăng ký</string>
-    <string name="register_login_prompt">Đã có tài khoản? Đăng nhập</string>
-    <string name="register_name_required">Vui lòng nhập họ và tên.</string>
-    <string name="register_confirmation_required">Vui lòng nhập lại mật khẩu.</string>
-    <string name="register_confirmation_mismatch">Mật khẩu nhập lại không khớp.</string>
-    <string name="reset_title">Quên mật khẩu</string>
-    <string name="reset_subtitle">Lấy lại quyền truy cập tài khoản</string>
-    <string name="reset_intro_title">Chúng mình sẽ giúp bạn</string>
-    <string name="reset_intro_description">Nhập email đã đăng ký. Bạn sẽ nhận được liên kết để đặt lại mật khẩu.</string>
-    <string name="reset_registered_email">EMAIL ĐÃ ĐĂNG KÝ</string>
-    <string name="reset_send_link">Gửi liên kết đặt lại mật khẩu</string>
-    <string name="reset_back_to_login">Quay lại đăng nhập</string>
-    <string name="reset_check_email">Kiểm tra email</string>
-    <string name="reset_recovery_subtitle">Hướng dẫn khôi phục tài khoản</string>
-    <string name="reset_confirmation_title">Yêu cầu đã được ghi nhận</string>
-    <string name="reset_confirmation_description">Nếu email đã đăng ký, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu.</string>
-    <string name="reset_receiving_email">EMAIL NHẬN HƯỚNG DẪN</string>
-    <string name="reset_security_tip">Kiểm tra cả thư mục Spam. Không chia sẻ liên kết khôi phục với người khác.</string>
-    <string name="reset_preview_notice">Mô phỏng · Chưa gửi email thực tế</string>
-    <string name="reset_return_to_login">Về đăng nhập</string>
-    <string name="reset_change_email">Nhập email khác</string>
-    <string name="profile_setup_title">Thiết lập hồ sơ</string>
-    <string name="profile_setup_subtitle">Cho Co-Study biết bạn muốn học gì</string>
-    <string name="profile_setup_learning_goal">MỤC TIÊU</string>
-    <string name="profile_setup_learning_goal_hint">Tự xây dựng ứng dụng Android đầu tiên</string>
-    <string name="profile_setup_availability">THỜI GIAN VÀ HÌNH THỨC</string>
-    <string name="profile_setup_availability_hint">Tối thứ Năm, thứ Sáu · 19:00 – 20:00\nHọc trực tuyến</string>
-    <string name="profile_setup_tip">Bạn có thể cập nhật các thông tin này bất cứ lúc nào trong Hồ sơ cá nhân.</string>
-    <string name="profile_setup_complete">Hoàn tất và khám phá</string>
-    <string name="profile_setup_saving">Đang lưu hồ sơ…</string>
-    <string name="profile_setup_save_failed">Chưa lưu được hồ sơ. Vui lòng thử lại.</string>
-    <string name="home_greeting">Chào bạn!</string>
-    <string name="home_greeting_named">Chào %1$s!</string>
-    <string name="home_subtitle">Hôm nay mình cùng học gì?</string>
-    <string name="home_hero_title">Trao kỹ năng. Nhận kiến thức.</string>
-    <string name="home_hero_skills">Bạn chia sẻ %1$s, học thêm %2$s cùng một người bạn phù hợp.</string>
-    <string name="home_hero_share">Chia sẻ %1$s với một người bạn phù hợp.</string>
-    <string name="home_hero_learn">Học thêm %1$s cùng một người bạn phù hợp.</string>
-    <string name="home_hero_description">Tìm người bạn cần học và chia sẻ điều bạn biết.</string>
-    <string name="home_demo_label">Dữ liệu mẫu</string>
-    <string name="home_notifications">Thông báo &amp; lời mời · 2 mới</string>
-    <string name="home_suggestions">Gợi ý dành cho bạn</string>
-    <string name="home_suggested_initials">MA</string>
-    <string name="home_suggested_name">Minh Anh</string>
-    <string name="home_suggested_skills">Kotlin / Android · Muốn học Figma</string>
-    <string name="home_suggested_match">Phù hợp 92% · 4,9/5 sao</string>
-    <string name="home_suggested_availability">Cùng rảnh 19:00 – 20:00 tối thứ Năm.</string>
-    <string name="home_session_title">Buổi học sắp tới</string>
-    <string name="home_session_details">Kotlin Activity &amp; Intent\n08/10 · 19:00 – 20:00 · Minh Anh</string>
-    <string name="home_discover">Khám phá bạn học</string>
-    <string name="home_tab_home">Trang chủ</string>
-    <string name="home_tab_match">Ghép cặp</string>
-    <string name="home_tab_messages">Tin nhắn</string>
-    <string name="home_tab_schedule">Lịch học</string>
-    <string name="home_tab_profile">Cá nhân</string>
-    <string name="home_feature_unavailable">Mục này đang được phát triển.</string>
-    <string name="home_tab_current">Đang mở</string>
-    <string name="discovery_subtitle">Kết nối từ kỹ năng của bạn</string>
-    <string name="discovery_search_label">TÌM BẠN HOẶC KỸ NĂNG</string>
-    <string name="discovery_search_hint">Ví dụ: Minh Anh, Kotlin, Figma</string>
-    <string name="discovery_filter_title">Bộ lọc đang áp dụng</string>
-    <string name="discovery_partner_skills">Chia sẻ: %1$s · Muốn học: %2$s</string>
-    <string name="discovery_partner_match">%1$d%% phù hợp · Uy tín %2$d/100</string>
-    <string name="discovery_empty">Chưa tìm thấy bạn học phù hợp. Hãy thử từ khóa hoặc điều chỉnh bộ lọc.</string>
-    <string name="discovery_demo_note">Dữ liệu mẫu · Dùng bộ lọc để so sánh kỹ năng, trình độ và lịch rảnh.</string>
-    <string name="match_filter_title">Bộ lọc ghép cặp</string>
-    <string name="match_filter_subtitle">Thu hẹp theo nhu cầu học của bạn</string>
-    <string name="match_filter_skill">KỸ NĂNG MUỐN HỌC</string>
-    <string name="match_filter_level">TRÌNH ĐỘ PHÙ HỢP</string>
-    <string name="match_filter_mode">HÌNH THỨC HỌC</string>
-    <string name="match_filter_time">THỜI GIAN RẢNH</string>
-    <string name="match_filter_any">Bất kỳ</string>
-    <string name="match_filter_slot">%1$s · %2$s – %3$s</string>
-    <string name="match_filter_start">Giờ bắt đầu</string>
-    <string name="match_filter_end">Giờ kết thúc</string>
-    <string name="match_filter_invalid_time">Giờ kết thúc cần sau giờ bắt đầu.</string>
-    <string name="match_filter_choose_again">Chọn lại</string>
-    <string name="match_filter_tip">Thử chọn kỹ năng, trình độ hoặc khung giờ để thu hẹp kết quả.</string>
-    <string name="match_filter_apply">Áp dụng bộ lọc</string>
-    <string name="match_filter_separator">" · "</string>
-    <string name="match_filter_none">Chưa chọn tiêu chí</string>
-    <string name="partner_profile_title">Hồ sơ bạn học</string>
-    <string name="partner_profile_subtitle">Tìm hiểu trước khi gửi lời mời</string>
-    <string name="partner_profile_trust_label">Điểm uy tín</string>
-    <string name="partner_profile_rating_label">Đánh giá</string>
-    <string name="partner_profile_completed_label">Buổi đã học</string>
-    <string name="partner_profile_share_label">CÓ THỂ CHIA SẺ</string>
-    <string name="partner_profile_share_value">%1$s · %2$s</string>
-    <string name="partner_profile_learn_label">MUỐN HỌC TỪ BẠN</string>
-    <string name="partner_profile_match">Dữ liệu mẫu · %1$d%% phù hợp\nLịch rảnh:\n%2$s</string>
-    <string name="partner_profile_exchange">Đề nghị trao đổi kỹ năng</string>
-    <string name="partner_profile_report">Báo cáo hồ sơ</string>
-    <string name="exchange_request_title">Đề nghị trao đổi</string>
-    <string name="exchange_request_subtitle">Nêu rõ điều hai bạn có thể hỗ trợ</string>
-    <string name="exchange_request_share_label">TÔI CHIA SẺ</string>
-    <string name="exchange_request_share_hint">Figma cơ bản · Thiết kế màn hình mobile</string>
-    <string name="exchange_request_learn_label">TÔI MUỐN ĐƯỢC HỖ TRỢ</string>
-    <string name="exchange_request_learn_hint">Kotlin · Activity và Intent</string>
-    <string name="exchange_request_message_label">LỜI NHẮN</string>
-    <string name="exchange_request_message_hint">Chào %1$s! Mình muốn trao đổi kỹ năng cùng bạn.</string>
-    <string name="exchange_request_tip">Dữ liệu mẫu · Sau khi bạn học chấp nhận, hai bạn có thể nhắn tin và thống nhất lịch học.</string>
-    <string name="exchange_request_send">Gửi đề nghị kết nối</string>
-    <string name="exchange_pending_title">Chờ bạn học đồng ý</string>
-    <string name="exchange_pending_subtitle">Đề nghị đã được gửi (mô phỏng)</string>
-    <string name="exchange_pending_summary">Đề nghị trao đổi của bạn</string>
-    <string name="exchange_pending_shared_skill">Bạn chia sẻ: %1$s</string>
-    <string name="exchange_pending_learning_skill">Bạn muốn học: %1$s</string>
-    <string name="exchange_pending_no_skill">Chưa nhập</string>
-    <string name="exchange_pending_message_label">LỜI NHẮN ĐÃ GỬI</string>
-    <string name="exchange_pending_no_message">Không có lời nhắn.</string>
-    <string name="exchange_pending_tip">Trong luồng mẫu, bạn sẽ nhận thông báo khi bạn học phản hồi. Trong lúc chờ, bạn có thể tiếp tục khám phá.</string>
-    <string name="exchange_pending_home">Về trang chủ</string>
-    <string name="exchange_pending_discover">Tiếp tục khám phá</string>
-    <string name="exchange_connected_title">Đã kết nối!</string>
-    <string name="exchange_connected_subtitle">Bắt đầu học cùng người bạn mới · Mô phỏng</string>
-    <string name="exchange_connected_confirmation">Bạn và %1$s đã kết nối</string>
-    <string name="exchange_connected_description">Hãy chào nhau, thống nhất mục tiêu và chọn thời gian học phù hợp.</string>
-    <string name="exchange_connected_summary">Trao đổi hai chiều</string>
-    <string name="exchange_connected_partner_skill">%1$s chia sẻ: %2$s</string>
-    <string name="exchange_connected_message">Nhắn tin cho %1$s</string>
-    <string name="exchange_pending_simulate_acceptance">Mô phỏng %1$s đồng ý</string>
-    <string name="auth_admin_demo">Đăng nhập demo quản trị</string>
-    <string name="auth_moderator_demo">Đăng nhập demo kiểm duyệt</string>
-    <string name="auth_managed_unavailable">Tài khoản đang tạm khóa hoặc cần đăng nhập qua khu vực kiểm duyệt.</string>
-    <string name="mod_login_title">Co-Study</string>
-    <string name="mod_login_subtitle">Đăng nhập · Khu vực kiểm duyệt</string>
-    <string name="mod_login_banner_title">Cộng đồng học tập tích cực</string>
-    <string name="mod_login_banner_desc">Xem xét công bằng. Xử lý có căn cứ.\nMỗi quyết định góp phần xây dựng môi trường trao đổi kỹ năng tin cậy.</string>
-    <string name="mod_code_label">MÃ KIỂM DUYỆT VIÊN</string>
-    <string name="mod_code_hint">KDV-01</string>
-    <string name="mod_login_notice">Tài khoản kiểm duyệt được cấp và quản lý bởi Quản trị viên hệ thống.</string>
-    <string name="mod_login_demo_badge">Demo · Không thể đăng nhập ngoài tài khoản KDV</string>
-    <string name="mod_login_btn">Đăng nhập kiểm duyệt</string>
-    <string name="mod_login_code_required">Vui lòng nhập mã kiểm duyệt viên.</string>
-    <string name="mod_overview_title">Tổng quan kiểm duyệt</string>
-    <string name="mod_overview_greeting">Xin chào, Kiểm duyệt viên</string>
-    <string name="mod_stat_new">Mới tiếp nhận</string>
-    <string name="mod_stat_processing">Đang xử lý</string>
-    <string name="mod_stat_escalated">Chờ Admin</string>
-    <string name="mod_notifications_banner">Thông báo · 2 cập nhật mới</string>
-    <string name="mod_study_session_reports">Báo cáo lượt học · 1 cần xem ›</string>
-    <string name="mod_see_all_reports">Xem tất cả báo cáo</string>
-    <string name="mod_tab_overview">Tổng quan</string>
-    <string name="mod_tab_reports">Báo cáo</string>
-    <string name="mod_tab_history">Lịch sử</string>
-    <string name="mod_tab_account">Tài khoản</string>
-    <string name="mod_report_list_title">Danh sách báo cáo</string>
-    <string name="mod_report_list_subtitle">Hàng đợi cần xử lý</string>
-    <string name="mod_search_filter_title">Tìm kiếm &amp; bộ lọc</string>
-    <string name="mod_search_filter_desc">Mã báo cáo · Loại · Trạng thái</string>
-    <string name="mod_report_detail_title">Chi tiết báo cáo</string>
-    <string name="mod_report_detail_subtitle">CS-202610-001 · Mới</string>
-    <string name="mod_btn_accept_and_view">Tiếp nhận &amp; xem bằng chứng</string>
+    <string name="app_tagline">Ứng dụng ghép cặp học tập ngoại tuyến (Room + MVVM)</string>
 
-    <!-- M04 Evidence -->
-    <string name="mod_evidence_title">Xem bằng chứng</string>
-    <string name="mod_evidence_subtitle">CS-202610-001 · Đang xử lý</string>
-    <string name="mod_btn_request_more_info">Yêu cầu bổ sung thông tin</string>
-    <string name="mod_btn_dismiss_report">Bác bỏ do thiếu căn cứ</string>
+    <!-- Dùng chung -->
+    <string name="action_save">Lưu</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_confirm">Xác nhận</string>
+    <string name="action_back">Quay lại</string>
+    <string name="action_logout">Đăng xuất</string>
+    <string name="action_delete">Xóa</string>
+    <string name="action_send">Gửi</string>
+    <string name="confirm_logout_title">Xác nhận đăng xuất</string>
+    <string name="confirm_logout_message">Bạn có chắc muốn đăng xuất và quay về màn hình đăng nhập?</string>
+    <string name="empty_list">Chưa có dữ liệu phù hợp</string>
+    <string name="search_hint">Tìm kiếm theo tên, kỹ năng hoặc nội dung…</string>
 
-    <!-- M05 Request info -->
-    <string name="mod_req_info_title">Yêu cầu bổ sung</string>
-    <string name="mod_req_info_subtitle">CS-202610-001 · Cần thêm bằng chứng</string>
-    <string name="mod_btn_send_request_info">Gửi yêu cầu bổ sung</string>
-    <string name="mod_btn_back_to_evidence">Quay lại bằng chứng</string>
+    <!-- Đăng nhập & phân quyền -->
+    <string name="login_title">Đăng nhập Co-Study</string>
+    <string name="login_subtitle">Hệ thống tự động phân quyền vào giao diện Học viên, Kiểm duyệt viên hoặc Quản trị viên theo tài khoản.</string>
+    <string name="hint_email">Nhập địa chỉ email</string>
+    <string name="hint_password">Nhập mật khẩu</string>
+    <string name="btn_login">Đăng nhập</string>
+    <string name="btn_go_register">Chưa có tài khoản? Đăng ký Học viên</string>
+    <string name="label_demo_accounts">Điền nhanh tài khoản mẫu (mật khẩu: 123456)</string>
+    <string name="demo_learner_anh">Học viên (Anh)</string>
+    <string name="demo_learner_binh">Học viên (Bình)</string>
+    <string name="demo_moderator">Kiểm duyệt</string>
+    <string name="demo_admin">Quản trị</string>
+    <string name="err_email_empty">Email không được để trống</string>
+    <string name="err_email_invalid">Địa chỉ email không đúng định dạng</string>
+    <string name="err_password_empty">Mật khẩu không được để trống</string>
+    <string name="err_password_short">Mật khẩu tối thiểu 6 ký tự</string>
+    <string name="err_login_failed">Email hoặc mật khẩu không đúng</string>
+    <string name="err_account_blocked">Tài khoản đã bị Quản trị viên khóa</string>
+    <string name="msg_register_returned">Đã điền email vừa đăng ký: %1$s</string>
 
-    <!-- M06 Info requested -->
-    <string name="mod_info_sent_title">Đã gửi yêu cầu</string>
-    <string name="mod_info_sent_subtitle">CS-202610-001 · Chờ bổ sung</string>
-    <string name="mod_btn_back_to_report_list">Về danh sách báo cáo</string>
-    <string name="mod_btn_back_to_overview">Về tổng quan</string>
+    <!-- Đăng ký Học viên -->
+    <string name="register_title">Đăng ký tài khoản Học viên</string>
+    <string name="register_subtitle">Tài khoản đăng ký mới được cấp quyền Học viên (Learner).</string>
+    <string name="hint_full_name">Nhập họ và tên</string>
+    <string name="hint_password_min">Mật khẩu (tối thiểu 6 ký tự)</string>
+    <string name="cb_agree_terms">Tôi đồng ý với quy tắc trao đổi học tập của Co-Study</string>
+    <string name="btn_register">Tạo tài khoản</string>
+    <string name="err_name_empty">Họ tên không được để trống</string>
+    <string name="msg_register_success">Đăng ký thành công!</string>
 
-    <!-- M07 Dismiss report -->
-    <string name="mod_dismiss_title">Bác bỏ báo cáo</string>
-    <string name="mod_dismiss_subtitle">CS-202610-001 · Xác nhận lý do</string>
-    <string name="mod_btn_confirm_dismiss">Xác nhận bác bỏ</string>
-    <string name="mod_btn_back_to_review">Quay lại xem xét</string>
+    <!-- Vai trò -->
+    <string name="role_learner">Học viên</string>
+    <string name="role_moderator">Kiểm duyệt viên</string>
+    <string name="role_admin">Quản trị viên</string>
+    <string name="toolbar_learner">Co-Study · Học viên</string>
+    <string name="toolbar_moderator">Co-Study · Kiểm duyệt</string>
+    <string name="toolbar_admin">Co-Study · Quản trị</string>
 
-    <!-- M08 Report dismissed -->
-    <string name="mod_dismissed_title">Đã đóng báo cáo</string>
-    <string name="mod_dismissed_subtitle">CS-202610-001 · Thiếu căn cứ</string>
+    <!-- Tabs Học viên -->
+    <string name="tab_partners">Bạn học</string>
+    <string name="tab_sessions">Lịch học</string>
+    <string name="tab_profile">Hồ sơ</string>
 
-    <!-- M09 Spam Report 002 -->
-    <string name="mod_spam_title">Báo cáo nội dung spam</string>
-    <string name="mod_spam_subtitle">CS-202610-002 · Được giao cho bạn</string>
-    <string name="mod_btn_choose_action">Chọn phương án xử lý</string>
-    <string name="mod_btn_escalate_admin">Chuyển Admin xem xét</string>
+    <!-- Màn hình Bạn học & Chi tiết -->
+    <string name="filter_all_partners">Tất cả bạn học</string>
+    <string name="filter_my_connections">Lời mời &amp; Kết nối</string>
+    <string name="partner_detail_title">Hồ sơ bạn học</string>
+    <string name="btn_send_invite">Gửi lời mời kết nối</string>
+    <string name="btn_accept_invite">Chấp nhận lời mời</string>
+    <string name="btn_decline_invite">Từ chối</string>
+    <string name="btn_open_chat">Nhắn tin</string>
+    <string name="btn_propose_session">Đề xuất lịch học</string>
+    <string name="btn_send_email">Gửi Email</string>
+    <string name="btn_report_user">Báo cáo vi phạm</string>
+    <string name="msg_no_email_app">Không tìm thấy ứng dụng gửi email trên thiết bị</string>
+    <string name="email_subject_study">Trao đổi học tập trên Co-Study</string>
 
-    <!-- M10 Action options -->
-    <string name="mod_action_options_title">Phương án xử lý</string>
-    <string name="mod_action_options_subtitle">CS-202610-002 · Nội dung ND-002</string>
-    <string name="mod_btn_review_action">Xem lại trước khi xác nhận</string>
+    <!-- Màn hình Trò chuyện -->
+    <string name="chat_title">Trò chuyện · %1$s</string>
+    <string name="chat_hint">Nhập tin nhắn…</string>
+    <string name="chat_empty">Chưa có tin nhắn. Hãy gửi lời chào đầu tiên!</string>
+    <string name="chat_offline_note">Tin nhắn lưu trong Room. Đổi tài khoản trên cùng thiết bị để phản hồi.</string>
 
-    <!-- M11 Confirm action -->
-    <string name="mod_confirm_action_title">Xác nhận xử lý</string>
-    <string name="mod_confirm_action_subtitle">CS-202610-002 · Kiểm tra lần cuối</string>
-    <string name="mod_btn_apply_action">Xác nhận áp dụng</string>
-    <string name="mod_btn_back_to_options">Quay lại chỉnh phương án</string>
+    <!-- Màn hình Lịch học & Dialogs -->
+    <string name="sessions_empty">Chưa có buổi học nào. Hãy kết nối bạn học để đề xuất lịch.</string>
+    <string name="dialog_add_session_title">Đề xuất lịch học mới</string>
+    <string name="hint_session_subject">Chủ đề buổi học</string>
+    <string name="hint_session_minutes">Thời lượng (15–480 phút)</string>
+    <string name="hint_session_place">Địa điểm / Hình thức học</string>
+    <string name="btn_pick_datetime">Chọn ngày &amp; giờ học</string>
+    <string name="btn_confirm_session">Xác nhận lịch</string>
+    <string name="btn_cancel_session">Hủy lịch</string>
+    <string name="btn_complete_session">Hoàn thành</string>
+    <string name="btn_review_session">Đánh giá</string>
+    <string name="confirm_cancel_session">Bạn có chắc muốn hủy buổi học này?</string>
 
-    <!-- M12 Action completed -->
-    <string name="mod_action_done_title">Xử lý thành công</string>
-    <string name="mod_action_done_subtitle">CS-202610-002 · Đã giải quyết</string>
+    <!-- Đánh giá buổi học -->
+    <string name="dialog_review_title">Đánh giá buổi học</string>
+    <string name="label_rating">Chọn mức độ hài lòng (số sao):</string>
+    <string name="star_1">1★</string>
+    <string name="star_2">2★</string>
+    <string name="star_3">3★</string>
+    <string name="star_4">4★</string>
+    <string name="star_5">5★</string>
+    <string name="hint_review_comment">Nhập nhận xét về buổi học</string>
 
-    <!-- M13 Escalate Admin -->
-    <string name="mod_escalate_title">Chuyển Admin</string>
-    <string name="mod_escalate_subtitle">CS-202610-002 · Cần quyết định thêm</string>
-    <string name="mod_btn_confirm_escalate">Xác nhận chuyển Admin</string>
-    <string name="mod_btn_back_to_report">Quay lại báo cáo</string>
+    <!-- Báo cáo vi phạm -->
+    <string name="dialog_report_title">Báo cáo vi phạm</string>
+    <string name="hint_report_reason">Mô tả lý do báo cáo…</string>
 
-    <!-- M14 Admin escalated -->
-    <string name="mod_escalated_title">Đã chuyển Admin</string>
-    <string name="mod_escalated_subtitle">CS-202610-002 · Chờ Admin</string>
-    <string name="mod_btn_view_notifications">Xem thông báo</string>
+    <!-- Hồ sơ Học viên -->
+    <string name="profile_progress_title">Chuỗi học tập &amp; Huy hiệu</string>
+    <string name="profile_info_title">Cập nhật hồ sơ cá nhân</string>
+    <string name="btn_pick_avatar">Chọn ảnh đại diện</string>
+    <string name="desc_avatar">Ảnh đại diện người dùng</string>
+    <string name="hint_bio">Giới thiệu ngắn và mục tiêu học tập</string>
+    <string name="hint_share_skill">Kỹ năng có thể chia sẻ</string>
+    <string name="hint_learn_skill">Kỹ năng muốn học thêm</string>
+    <string name="btn_save_profile">Lưu hồ sơ</string>
+    <string name="msg_avatar_updated">Đã cập nhật ảnh đại diện!</string>
+    <string name="msg_avatar_canceled">Đã hủy chọn ảnh</string>
 
-    <!-- M15 History -->
-    <string name="mod_history_title">Lịch sử xử lý</string>
-    <string name="mod_history_subtitle">Tra cứu các quyết định đã lưu</string>
+    <!-- Kiểm duyệt viên (Moderator) -->
+    <string name="mod_stats_title">Tổng quan hàng đợi báo cáo</string>
+    <string name="filter_reports_all">Tất cả</string>
+    <string name="filter_reports_open">Cần xử lý</string>
+    <string name="filter_reports_closed">Đã đóng</string>
+    <string name="report_detail_title">Chi tiết báo cáo #%1$d</string>
+    <string name="hint_decision">Nhập ghi chú quyết định xử lý…</string>
+    <string name="btn_mark_in_review">Tiếp nhận xử lý</string>
+    <string name="btn_escalate_admin">Chuyển Quản trị</string>
+    <string name="btn_resolve_report">Đã xử lý</string>
+    <string name="btn_dismiss_report">Bác bỏ</string>
+    <string name="confirm_report_action">Xác nhận cập nhật trạng thái báo cáo thành "%1$s"?</string>
 
-    <!-- M16 History detail -->
-    <string name="mod_history_detail_title">Chi tiết lịch sử</string>
-    <string name="mod_history_detail_subtitle">CS-202609-018 · Đã giải quyết</string>
-    <string name="mod_btn_back_to_history">Về lịch sử xử lý</string>
-
-    <!-- M17 Notifications -->
-    <string name="mod_notif_title">Thông báo kiểm duyệt</string>
-    <string name="mod_notif_subtitle">Cập nhật công việc của bạn</string>
-
-    <!-- M18 Profile -->
-    <string name="mod_profile_title">Tài khoản kiểm duyệt</string>
-    <string name="mod_profile_subtitle">KDV-01 · Đang hoạt động</string>
-    <string name="mod_btn_logout">Đăng xuất</string>
-
-    <!-- M19 Logout -->
-    <string name="mod_logout_title">Đăng xuất</string>
-    <string name="mod_logout_subtitle">Bạn muốn kết thúc phiên kiểm duyệt?</string>
-    <string name="mod_btn_confirm_logout">Xác nhận đăng xuất</string>
-    <string name="mod_btn_continue_work">Tiếp tục làm việc</string>
-
-    <!-- M20 Filter -->
-    <string name="mod_filter_title">Tìm &amp; lọc báo cáo</string>
-    <string name="mod_filter_subtitle">Chọn phạm vi công việc cần xem</string>
-    <string name="mod_btn_apply_filter">Áp dụng bộ lọc</string>
-    <string name="mod_btn_back_to_list">Quay lại danh sách</string>
-    <string name="partner_score_out_of_100">%1$d/100</string>
+    <!-- Quản trị viên (Admin) -->
+    <string name="tab_admin_accounts">Tài khoản</string>
+    <string name="tab_admin_skills">Kỹ năng</string>
+    <string name="tab_admin_reports">Báo cáo</string>
+    <string name="admin_accounts_summary">Tổng: %1$d tài khoản · Đang khóa: %2$d</string>
+    <string name="switch_blocked">Khóa</string>
+    <string name="confirm_toggle_block">Bạn có chắc muốn thay đổi trạng thái khóa của %1$s?</string>
+    <string name="dialog_add_skill_title">Thêm kỹ năng mới</string>
+    <string name="dialog_edit_skill_title">Cập nhật kỹ năng</string>
+    <string name="hint_skill_name">Tên kỹ năng (ví dụ: Kotlin, SQL…)</string>
+    <string name="confirm_delete_skill">Xóa kỹ năng "%1$s" khỏi danh mục?</string>
+    <string name="desc_add_skill">Thêm kỹ năng mới</string>
+    <string name="desc_delete_item">Xóa mục</string>
+    <string name="desc_logout">Đăng xuất</string>
 </resources>

@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="co_study_space_4">4dp</dimen>
-    <dimen name="co_study_space_8">8dp</dimen>
-    <dimen name="co_study_space_12">12dp</dimen>
-    <dimen name="co_study_space_16">16dp</dimen>
-    <dimen name="co_study_space_20">20dp</dimen>
-    <dimen name="co_study_space_24">24dp</dimen>
-    <dimen name="co_study_space_28">28dp</dimen>
-    <dimen name="co_study_radius_card">22dp</dimen>
-    <dimen name="reset_confirmation_icon_size">64dp</dimen>
-    <dimen name="profile_setup_availability_height">102dp</dimen>
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_sm">8dp</dimen>
+    <dimen name="space_md">12dp</dimen>
+    <dimen name="space_lg">16dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+
+    <dimen name="radius_card">14dp</dimen>
+    <dimen name="radius_button">12dp</dimen>
+    <dimen name="avatar_size_item">44dp</dimen>
+    <dimen name="avatar_size_profile">88dp</dimen>
+    <dimen name="stroke_width">1dp</dimen>
+    <dimen name="card_elevation">2dp</dimen>
+    <dimen name="recycler_bottom_padding">80dp</dimen>
 </resources>

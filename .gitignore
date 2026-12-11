@@ -12,14 +12,7 @@
 /captures
 .externalNativeBuild
 .cxx
-local.properties
-
-# Local service and verification state
+.kotlin/
 .gradle-user/
 .android-user/
-backend/data/
-backend/.env
-backend/node_modules/
-backend/.pnpm-store/
-backend/cloudflare/*.token
 *.log

@@ -1,0 +1,172 @@
+package com.ute.co_study.viewmodel
+
+import android.database.sqlite.SQLiteConstraintException
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.asLiveData
+import androidx.lifecycle.viewModelScope
+import com.ute.co_study.model.Account
+import com.ute.co_study.model.ChatMessage
+import com.ute.co_study.model.Connection
+import com.ute.co_study.model.Report
+import com.ute.co_study.model.Review
+import com.ute.co_study.model.Skill
+import com.ute.co_study.model.StudySession
+import com.ute.co_study.repository.CoStudyRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
+class CoStudyViewModel(private val repository: CoStudyRepository) : ViewModel() {
+
+    // Dữ liệu quan sát LiveData chuyển đổi từ Flow của Room (Single Source of Truth)
+    val allAccounts: LiveData<List<Account>> = repository.allAccounts.asLiveData(Dispatchers.IO)
+    val allSkills: LiveData<List<Skill>> = repository.allSkills.asLiveData(Dispatchers.IO)
+    val allConnections: LiveData<List<Connection>> = repository.allConnections.asLiveData(Dispatchers.IO)
+    val allSessions: LiveData<List<StudySession>> = repository.allSessions.asLiveData(Dispatchers.IO)
+    val allReports: LiveData<List<Report>> = repository.allReports.asLiveData(Dispatchers.IO)
+    val allReviews: LiveData<List<Review>> = repository.allReviews.asLiveData(Dispatchers.IO)
+
+    // Trạng thái tài khoản đang đăng nhập trong Host Activity
+    private val _currentUserId = MutableLiveData<Long>(0L)
+    val currentUserId: LiveData<Long> get() = _currentUserId
+
+    // Sự kiện đăng nhập & đăng ký thành công
+    private val _loggedInAccount = MutableLiveData<Account?>()
+    val loggedInAccount: LiveData<Account?> get() = _loggedInAccount
+
+    private val _registeredEmail = MutableLiveData<String?>()
+    val registeredEmail: LiveData<String?> get() = _registeredEmail
+
+    // Thông báo phản hồi cho UI
+    private val _notice = MutableLiveData<String?>()
+    val notice: LiveData<String?> get() = _notice
+
+    fun setCurrentUserId(userId: Long) {
+        _currentUserId.value = userId
+    }
+
+    fun clearNotice() {
+        _notice.value = null
+    }
+
+    fun clearLoginResult() {
+        _loggedInAccount.value = null
+    }
+
+    fun seedDefaultData() = viewModelScope.launch(Dispatchers.IO) {
+        try {
+            repository.seedDefaultDataIfEmpty()
+        } catch (e: Exception) {
+            _notice.postValue("Không khởi tạo được dữ liệu: ${e.message}")
+        }
+    }
+
+    fun login(email: String, password: String) = viewModelScope.launch(Dispatchers.IO) {
+        try {
+            val account = repository.login(email, password)
+            _loggedInAccount.postValue(account)
+        } catch (e: Exception) {
+            _notice.postValue(e.message ?: "Đăng nhập thất bại")
+        }
+    }
+
+    fun registerLearner(fullName: String, email: String, password: String) =
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val created = repository.registerLearner(fullName, email, password)
+                _registeredEmail.postValue(created.email)
+            } catch (e: Exception) {
+                _notice.postValue(formatError(e))
+            }
+        }
+
+    fun getMessagesBetween(partnerId: Long): LiveData<List<ChatMessage>> {
+        val meId = _currentUserId.value ?: 0L
+        return repository.getMessagesBetween(meId, partnerId).asLiveData(Dispatchers.IO)
+    }
+
+    fun updateProfile(
+        fullName: String,
+        bio: String,
+        shareSkills: String,
+        learnSkills: String,
+        avatarPath: String
+    ) = runAction("Đã cập nhật hồ sơ") {
+        repository.updateProfile(requireUserId(), fullName, bio, shareSkills, learnSkills, avatarPath)
+    }
+
+    fun sendConnectionRequest(partnerId: Long) = runAction("Đã gửi lời mời kết nối") {
+        repository.sendConnectionRequest(requireUserId(), partnerId)
+    }
+
+    fun respondConnection(partnerId: Long, accept: Boolean) =
+        runAction(if (accept) "Đã chấp nhận kết nối" else "Đã từ chối lời mời") {
+            repository.respondConnection(requireUserId(), partnerId, accept)
+        }
+
+    fun sendMessage(partnerId: Long, content: String) = runAction("") {
+        repository.sendMessage(requireUserId(), partnerId, content)
+    }
+
+    fun proposeSession(partnerId: Long, subject: String, startAt: Long, minutes: Int, place: String) =
+        runAction("Đã gửi đề xuất lịch học") {
+            repository.proposeSession(requireUserId(), partnerId, subject, startAt, minutes, place)
+        }
+
+    fun updateSessionStatus(sessionId: Long, action: String) = runAction("Đã cập nhật buổi học") {
+        repository.updateSessionStatus(requireUserId(), sessionId, action)
+    }
+
+    fun submitReview(sessionId: Long, stars: Int, comment: String) = runAction("Đã gửi đánh giá") {
+        repository.submitReview(requireUserId(), sessionId, stars, comment)
+    }
+
+    fun createReport(targetId: Long, reason: String) = runAction("Đã gửi báo cáo vi phạm") {
+        repository.createReport(requireUserId(), targetId, reason)
+    }
+
+    fun handleReport(reportId: Long, nextStatus: String, decision: String) =
+        runAction("Đã cập nhật báo cáo") {
+            repository.handleReport(requireUserId(), reportId, nextStatus, decision)
+        }
+
+    fun toggleBlockAccount(targetId: Long) = runAction("Đã cập nhật trạng thái tài khoản") {
+        repository.toggleBlockAccount(requireUserId(), targetId)
+    }
+
+    fun addSkill(skillName: String) = runAction("Đã thêm kỹ năng") {
+        repository.addSkill(requireUserId(), skillName)
+    }
+
+    fun updateSkill(skill: Skill, newName: String) = runAction("Đã cập nhật kỹ năng") {
+        repository.updateSkill(requireUserId(), skill, newName)
+    }
+
+    fun deleteSkill(skill: Skill) = runAction("Đã xóa kỹ năng") {
+        repository.deleteSkill(requireUserId(), skill)
+    }
+
+    private fun requireUserId(): Long = _currentUserId.value ?: 0L
+
+    private fun runAction(successMessage: String, block: suspend () -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                block()
+                if (successMessage.isNotEmpty()) {
+                    _notice.postValue(successMessage)
+                }
+            } catch (e: Exception) {
+                _notice.postValue(formatError(e))
+            }
+        }
+    }
+
+    private fun formatError(e: Exception): String {
+        return if (e is SQLiteConstraintException) {
+            "Dữ liệu đã tồn tại hoặc đang được sử dụng"
+        } else {
+            e.message ?: "Không thể thực hiện thao tác"
+        }
+    }
+}

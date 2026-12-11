@@ -1,8 +1,0 @@
-# Optional named tunnel. Replace placeholders after creating a tunnel in your Cloudflare account.
-# This routes HTTP API traffic only. Do not publish SQL Server TCP port 1433.
-tunnel: YOUR_TUNNEL_ID
-credentials-file: C:\Users\YOUR_USER\.cloudflared\YOUR_TUNNEL_ID.json
-ingress:
-  - hostname: api.your-domain.example
-    service: http://127.0.0.1:8080
-  - service: http_status:404
