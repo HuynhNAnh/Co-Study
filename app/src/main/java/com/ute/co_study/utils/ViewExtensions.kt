@@ -4,8 +4,13 @@ import android.content.Context
 import android.net.Uri
 import android.view.View
 import android.widget.EditText
+import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
+import com.ute.co_study.R
+import com.ute.co_study.model.Account
 import com.ute.co_study.model.ConnectionStatus
 import com.ute.co_study.model.ReportStatus
 import com.ute.co_study.model.Role
@@ -50,6 +55,66 @@ fun Context.showConfirmDialog(
 fun formatDateTime(timestamp: Long): String {
     val formatter = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
     return formatter.format(Date(timestamp))
+}
+
+fun formatTimeOnly(timestamp: Long): String {
+    val formatter = SimpleDateFormat("HH:mm", Locale.getDefault())
+    return formatter.format(Date(timestamp))
+}
+
+fun formatShortDate(timestamp: Long): String {
+    val formatter = SimpleDateFormat("dd/MM", Locale.getDefault())
+    return formatter.format(Date(timestamp))
+}
+
+fun parseSkillTokens(raw: String): List<String> {
+    return raw.split(",")
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .distinctBy { it.lowercase(Locale.getDefault()) }
+}
+
+/** Tính % phù hợp dựa trên giao thoa kỹ năng chia sẻ & muốn học giữa 2 học viên (chỉ phục vụ hiển thị UI). */
+fun computeSkillMatchPercent(me: Account?, partner: Account): Int? {
+    if (me == null) return null
+    val myShare = parseSkillTokens(me.shareSkills).map { it.lowercase(Locale.getDefault()) }.toSet()
+    val myLearn = parseSkillTokens(me.learnSkills).map { it.lowercase(Locale.getDefault()) }.toSet()
+    val peerShare = parseSkillTokens(partner.shareSkills).map { it.lowercase(Locale.getDefault()) }.toSet()
+    val peerLearn = parseSkillTokens(partner.learnSkills).map { it.lowercase(Locale.getDefault()) }.toSet()
+
+    val totalWanted = myLearn.size + peerLearn.size
+    if (totalWanted == 0) return null
+
+    val matchedLearn = myLearn.count { want -> peerShare.any { it.contains(want) || want.contains(it) } }
+    val matchedTeach = peerLearn.count { want -> myShare.any { it.contains(want) || want.contains(it) } }
+    val matched = matchedLearn + matchedTeach
+    if (matched == 0) return null
+
+    return ((matched * 100) / totalWanted).coerceIn(50, 99)
+}
+
+/** Hiển thị ảnh đại diện thật từ Internal Storage nếu có, ngược lại hiển thị chữ cái đầu trên nền tròn. */
+fun bindAvatar(
+    imageView: ImageView,
+    initialView: TextView,
+    fullName: String,
+    avatarPath: String,
+    bgColorRes: Int = R.color.primary_green
+) {
+    val file = avatarPath.takeIf { it.isNotBlank() }?.let(::File)
+    if (file != null && file.exists()) {
+        imageView.setImageURI(null)
+        imageView.setImageURI(Uri.fromFile(file))
+        imageView.show()
+        initialView.gone()
+    } else {
+        imageView.gone()
+        initialView.show()
+        initialView.text = fullName.trim().take(1).uppercase(Locale.getDefault()).ifEmpty { "?" }
+        initialView.background?.mutate()?.setTint(
+            ContextCompat.getColor(initialView.context, bgColorRes)
+        )
+    }
 }
 
 fun String.toRoleLabel(): String = when (this) {

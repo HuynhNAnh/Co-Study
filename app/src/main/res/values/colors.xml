@@ -5,8 +5,10 @@
 
     <!-- Chủ đề chung & vai trò Học viên (Learner) -->
     <color name="primary_green">#0F766E</color>
+    <color name="primary_green_dark">#115E59</color>
     <color name="primary_teal">#14B8A6</color>
-    <color name="primary_light">#CCFBF1</color>
+    <color name="primary_light">#E6F7F4</color>
+    <color name="primary_border">#B7E4DC</color>
 
     <!-- Màu phân biệt vai trò Kiểm duyệt viên (Moderator) & Quản trị viên (Admin) -->
     <color name="role_moderator">#B45309</color>
@@ -15,15 +17,43 @@
     <color name="role_admin_light">#DBEAFE</color>
 
     <!-- Nền, chữ và viền -->
-    <color name="bg_surface">#F8FAFC</color>
+    <color name="bg_surface">#F4F7F6</color>
     <color name="card_surface">#FFFFFFFF</color>
+    <color name="surface_muted">#F1F5F9</color>
     <color name="text_primary">#0F172A</color>
     <color name="text_secondary">#64748B</color>
-    <color name="border_stroke">#CBD5E1</color>
+    <color name="border_stroke">#E2E8F0</color>
+    <color name="divider_soft">#EEF2F6</color>
 
-    <!-- Trạng thái -->
+    <!-- Chuỗi học tập (Streak) cam đào ấm áp -->
+    <color name="streak_bg">#FFF3EB</color>
+    <color name="streak_border">#FCD9C2</color>
+    <color name="streak_accent">#EA580C</color>
+    <color name="streak_accent_soft">#FED7AA</color>
+    <color name="streak_text">#9A3412</color>
+
+    <!-- Chip kỹ năng & thẻ buổi học pastel -->
+    <color name="chip_share_bg">#E0F4F1</color>
+    <color name="chip_share_text">#0F766E</color>
+    <color name="chip_learn_bg">#EDE9FE</color>
+    <color name="chip_learn_text">#6D28D9</color>
+    <color name="chip_neutral_bg">#F1F5F9</color>
+
+    <color name="session_confirmed_bg">#E6F7F3</color>
+    <color name="session_confirmed_border">#B8E7DC</color>
+    <color name="session_pending_bg">#F3EEFF</color>
+    <color name="session_pending_border">#DDD6FE</color>
+    <color name="session_completed_bg">#ECFDF5</color>
+    <color name="session_completed_border">#BBF7D0</color>
+    <color name="session_canceled_bg">#FEF2F2</color>
+    <color name="session_canceled_border">#FECACA</color>
+
+    <!-- Trạng thái & đánh giá -->
+    <color name="star_gold">#F59E0B</color>
     <color name="status_success">#059669</color>
+    <color name="status_success_bg">#DCFCE7</color>
     <color name="status_warning">#D97706</color>
+    <color name="status_warning_bg">#FEF3C7</color>
     <color name="status_danger">#DC2626</color>
     <color name="status_danger_bg">#FEE2E2</color>
 </resources>
