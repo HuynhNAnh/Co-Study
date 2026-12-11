@@ -3,7 +3,10 @@
     android:id="@+id/workflow_root"
     style="@style/Widget.CoStudy.Workflow.Root">
 
-    <LinearLayout style="@style/Widget.CoStudy.Workflow.Header">
+    <LinearLayout
+        style="@style/Widget.CoStudy.Workflow.Header"
+        android:paddingStart="@dimen/co_study_space_16"
+        android:paddingEnd="@dimen/co_study_space_16">
         <Space
             android:id="@+id/workflow_status"
             android:layout_width="match_parent"
@@ -36,6 +39,18 @@
                     android:layout_marginTop="@dimen/co_study_space_8"
                     android:text="@string/screen_conversation_subtitle" />
             </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/conversation_call"
+                style="@style/Widget.CoStudy.Conversation.Action"
+                android:contentDescription="@string/conversation_call"
+                android:src="@drawable/ic_chat_call" />
+
+            <ImageButton
+                android:id="@+id/conversation_video_call"
+                style="@style/Widget.CoStudy.Conversation.Action"
+                android:contentDescription="@string/conversation_video_call"
+                android:src="@drawable/ic_chat_video" />
         </LinearLayout>
     </LinearLayout>
 

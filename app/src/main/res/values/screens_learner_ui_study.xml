@@ -4,6 +4,27 @@
     <string name="screen_messages_subtitle">Cùng học, cùng tiến bộ</string>
     <string name="screen_conversation_title">Minh Anh</string>
     <string name="screen_conversation_subtitle">Đang hoạt động · Bạn học Kotlin</string>
+    <string name="conversation_demo">Cuộc trò chuyện · Dữ liệu minh họa</string>
+    <string name="conversation_message">Tin nhắn</string>
+    <string name="conversation_message_hint">Nhập tin nhắn…</string>
+    <string name="conversation_send">Gửi tin nhắn</string>
+    <string name="conversation_attach">Đính kèm tệp</string>
+    <string name="conversation_attach_demo">Tệp minh họa: %1$s</string>
+    <string name="conversation_sample_file" translatable="false">Tai_lieu_Co-Study.pdf</string>
+    <string name="conversation_send_file">Gửi tệp mẫu</string>
+    <string name="conversation_file_message">Tệp đính kèm · %1$s</string>
+    <string name="conversation_call">Gọi thoại</string>
+    <string name="conversation_video_call">Gọi video</string>
+    <string name="conversation_call_demo">Đang gọi %1$s…\n\nCuộc gọi mô phỏng</string>
+    <string name="conversation_end_call">Kết thúc</string>
+
+    <style name="Widget.CoStudy.Conversation.Action" parent="">
+        <item name="android:layout_width">@dimen/workflow_touch_target</item>
+        <item name="android:layout_height">@dimen/workflow_touch_target</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:scaleType">center</item>
+    </style>
+
     <string name="screen_propose_study_title">Đề xuất lịch học</string>
     <string name="screen_propose_study_subtitle">Thống nhất lịch trước khi bắt đầu</string>
     <string name="screen_pending_study_title">Chờ xác nhận</string>
