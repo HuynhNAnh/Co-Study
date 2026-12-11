@@ -1,0 +1,156 @@
+package com.ute.co_study.model
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+@Entity(
+    tableName = "accounts",
+    indices = [Index(value = ["email"], unique = true)]
+)
+data class Account(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    @ColumnInfo(name = "email")
+    val email: String,
+    @ColumnInfo(name = "password")
+    val password: String,
+    @ColumnInfo(name = "full_name")
+    val fullName: String,
+    @ColumnInfo(name = "role")
+    val role: String = Role.LEARNER,
+    @ColumnInfo(name = "bio")
+    val bio: String = "",
+    @ColumnInfo(name = "share_skills")
+    val shareSkills: String = "",
+    @ColumnInfo(name = "learn_skills")
+    val learnSkills: String = "",
+    @ColumnInfo(name = "blocked")
+    val blocked: Boolean = false,
+    @ColumnInfo(name = "avatar_path")
+    val avatarPath: String = ""
+)
+
+@Entity(
+    tableName = "skills",
+    indices = [Index(value = ["name"], unique = true)]
+)
+data class Skill(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    @ColumnInfo(name = "name")
+    val name: String
+)
+
+@Entity(
+    tableName = "connections",
+    foreignKeys = [
+        ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["sender_id"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["recipient_id"], onDelete = ForeignKey.CASCADE)
+    ],
+    indices = [Index("sender_id"), Index("recipient_id"), Index(value = ["sender_id", "recipient_id"], unique = true)]
+)
+data class Connection(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    @ColumnInfo(name = "sender_id")
+    val senderId: Long,
+    @ColumnInfo(name = "recipient_id")
+    val recipientId: Long,
+    @ColumnInfo(name = "status")
+    val status: String = ConnectionStatus.PENDING
+)
+
+@Entity(
+    tableName = "sessions",
+    foreignKeys = [
+        ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["owner_id"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["partner_id"], onDelete = ForeignKey.CASCADE)
+    ],
+    indices = [Index("owner_id"), Index("partner_id")]
+)
+data class StudySession(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    @ColumnInfo(name = "owner_id")
+    val ownerId: Long,
+    @ColumnInfo(name = "partner_id")
+    val partnerId: Long,
+    @ColumnInfo(name = "subject")
+    val subject: String,
+    @ColumnInfo(name = "start_at")
+    val startAt: Long,
+    @ColumnInfo(name = "minutes")
+    val minutes: Int,
+    @ColumnInfo(name = "place")
+    val place: String,
+    @ColumnInfo(name = "status")
+    val status: String = SessionStatus.PENDING
+)
+
+@Entity(
+    tableName = "messages",
+    foreignKeys = [
+        ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["sender_id"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["recipient_id"], onDelete = ForeignKey.CASCADE)
+    ],
+    indices = [Index("sender_id"), Index("recipient_id")]
+)
+data class ChatMessage(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    @ColumnInfo(name = "sender_id")
+    val senderId: Long,
+    @ColumnInfo(name = "recipient_id")
+    val recipientId: Long,
+    @ColumnInfo(name = "content")
+    val content: String,
+    @ColumnInfo(name = "created_at")
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "reports",
+    foreignKeys = [
+        ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["author_id"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["target_id"], onDelete = ForeignKey.CASCADE)
+    ],
+    indices = [Index("author_id"), Index("target_id")]
+)
+data class Report(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    @ColumnInfo(name = "author_id")
+    val authorId: Long,
+    @ColumnInfo(name = "target_id")
+    val targetId: Long,
+    @ColumnInfo(name = "reason")
+    val reason: String,
+    @ColumnInfo(name = "status")
+    val status: String = ReportStatus.NEW,
+    @ColumnInfo(name = "decision")
+    val decision: String = ""
+)
+
+@Entity(
+    tableName = "reviews",
+    foreignKeys = [
+        ForeignKey(entity = StudySession::class, parentColumns = ["id"], childColumns = ["session_id"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["author_id"], onDelete = ForeignKey.CASCADE)
+    ],
+    indices = [Index("session_id"), Index("author_id"), Index(value = ["session_id", "author_id"], unique = true)]
+)
+data class Review(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    @ColumnInfo(name = "session_id")
+    val sessionId: Long,
+    @ColumnInfo(name = "author_id")
+    val authorId: Long,
+    @ColumnInfo(name = "stars")
+    val stars: Int,
+    @ColumnInfo(name = "comment")
+    val comment: String
+)

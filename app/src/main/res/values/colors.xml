@@ -2,26 +2,28 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="co_study_surface">#F8FAFC</color>
-    <color name="co_study_ink">#0F172A</color>
-    <color name="co_study_muted">#64748B</color>
-    <color name="co_study_mint">#CCFBF1</color>
-    <color name="co_study_outline">#D6E1EA</color>
-    <color name="co_study_green">#0F766E</color>
-    <color name="co_mint_dark">#0F766E</color>
-    <color name="co_mint_light">#CCFBF1</color>
-    <color name="costudy_background">#F8FAFC</color>
-    <color name="costudy_surface">#FFFFFFFF</color>
-    <color name="costudy_text">#0F172A</color>
-    <color name="costudy_secondary">#627582</color>
-    <color name="costudy_positive">#11634B</color>
-    <color name="costudy_accent">#C7F3DD</color>
-    <color name="costudy_border">#DAE4E8</color>
-    <color name="costudy_danger">#BE2335</color>
-    <color name="costudy_danger_surface">#FFFFF0F2</color>
-    <color name="co_study_teal_bright">#14B8A6</color>
-    <color name="co_study_coral">#F97360</color>
-    <color name="co_study_lavender">#EDE9FE</color>
-    <color name="co_study_sky">#E0F2FE</color>
-    <color name="co_study_peach">#FFEDE5</color>
+
+    <!-- Chủ đề chung & vai trò Học viên (Learner) -->
+    <color name="primary_green">#0F766E</color>
+    <color name="primary_teal">#14B8A6</color>
+    <color name="primary_light">#CCFBF1</color>
+
+    <!-- Màu phân biệt vai trò Kiểm duyệt viên (Moderator) & Quản trị viên (Admin) -->
+    <color name="role_moderator">#B45309</color>
+    <color name="role_moderator_light">#FEF3C7</color>
+    <color name="role_admin">#1D4ED8</color>
+    <color name="role_admin_light">#DBEAFE</color>
+
+    <!-- Nền, chữ và viền -->
+    <color name="bg_surface">#F8FAFC</color>
+    <color name="card_surface">#FFFFFFFF</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#64748B</color>
+    <color name="border_stroke">#CBD5E1</color>
+
+    <!-- Trạng thái -->
+    <color name="status_success">#059669</color>
+    <color name="status_warning">#D97706</color>
+    <color name="status_danger">#DC2626</color>
+    <color name="status_danger_bg">#FEE2E2</color>
 </resources>

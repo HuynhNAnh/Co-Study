@@ -1,0 +1,107 @@
+package com.ute.co_study.data
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import com.ute.co_study.model.Account
+import com.ute.co_study.model.ChatMessage
+import com.ute.co_study.model.Connection
+import com.ute.co_study.model.Report
+import com.ute.co_study.model.Review
+import com.ute.co_study.model.Skill
+import com.ute.co_study.model.StudySession
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface CoStudyDao {
+
+    // 1. Truy vấn đọc dạng Flow (tự động phát dữ liệu mới khi DB thay đổi)
+    @Query("SELECT * FROM accounts ORDER BY full_name ASC")
+    fun getAllAccounts(): Flow<List<Account>>
+
+    @Query("SELECT * FROM skills ORDER BY name ASC")
+    fun getAllSkills(): Flow<List<Skill>>
+
+    @Query("SELECT * FROM connections ORDER BY id DESC")
+    fun getAllConnections(): Flow<List<Connection>>
+
+    @Query("SELECT * FROM sessions ORDER BY start_at DESC")
+    fun getAllSessions(): Flow<List<StudySession>>
+
+    @Query(
+        "SELECT * FROM messages WHERE (sender_id = :userA AND recipient_id = :userB) " +
+            "OR (sender_id = :userB AND recipient_id = :userA) ORDER BY created_at ASC, id ASC"
+    )
+    fun getMessagesBetween(userA: Long, userB: Long): Flow<List<ChatMessage>>
+
+    @Query("SELECT * FROM reports ORDER BY id DESC")
+    fun getAllReports(): Flow<List<Report>>
+
+    @Query("SELECT * FROM reviews ORDER BY id DESC")
+    fun getAllReviews(): Flow<List<Review>>
+
+    // 2. Truy vấn đọc đơn lẻ (suspend fun)
+    @Query("SELECT * FROM accounts WHERE id = :id LIMIT 1")
+    suspend fun getAccountById(id: Long): Account?
+
+    @Query("SELECT * FROM accounts WHERE email = :email AND password = :password LIMIT 1")
+    suspend fun login(email: String, password: String): Account?
+
+    @Query("SELECT COUNT(*) FROM accounts")
+    suspend fun getAccountCount(): Int
+
+    @Query(
+        "SELECT * FROM connections WHERE (sender_id = :userA AND recipient_id = :userB) " +
+            "OR (sender_id = :userB AND recipient_id = :userA) LIMIT 1"
+    )
+    suspend fun getConnectionBetween(userA: Long, userB: Long): Connection?
+
+    @Query("SELECT * FROM sessions WHERE id = :id LIMIT 1")
+    suspend fun getSessionById(id: Long): StudySession?
+
+    @Query("SELECT * FROM reports WHERE id = :id LIMIT 1")
+    suspend fun getReportById(id: Long): Report?
+
+    // 3. Thao tác ghi CRUD (suspend fun chạy trên Dispatchers.IO)
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertAccount(account: Account): Long
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertSkill(skill: Skill): Long
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertConnection(connection: Connection): Long
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertSession(session: StudySession): Long
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertMessage(message: ChatMessage): Long
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertReport(report: Report): Long
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertReview(review: Review): Long
+
+    @Update
+    suspend fun updateAccount(account: Account)
+
+    @Update
+    suspend fun updateSkill(skill: Skill)
+
+    @Update
+    suspend fun updateConnection(connection: Connection)
+
+    @Update
+    suspend fun updateSession(session: StudySession)
+
+    @Update
+    suspend fun updateReport(report: Report)
+
+    @Delete
+    suspend fun deleteSkill(skill: Skill)
+}

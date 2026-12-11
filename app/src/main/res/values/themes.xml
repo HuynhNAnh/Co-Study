@@ -1,16 +1,12 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
     <style name="Base.Theme.CoStudy" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/co_study_green</item>
+        <item name="colorPrimary">@color/primary_green</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="colorSecondary">@color/co_study_teal_bright</item>
-        <item name="colorSurface">@color/white</item>
-        <item name="android:fontFamily">sans</item>
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorSecondary">@color/primary_teal</item>
+        <item name="colorSurface">@color/card_surface</item>
+        <item name="android:windowBackground">@color/bg_surface</item>
     </style>
 
-    <style name="Theme.CoStudy" parent="Base.Theme.CoStudy">
-        <item name="android:windowBackground">@color/co_study_surface</item>
-    </style>
+    <style name="Theme.CoStudy" parent="Base.Theme.CoStudy" />
 </resources>
