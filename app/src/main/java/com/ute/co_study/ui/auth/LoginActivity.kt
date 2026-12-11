@@ -39,6 +39,8 @@ class LoginActivity : AppCompatActivity() {
             if (email.isNotEmpty()) {
                 binding.edtEmail.setText(email)
                 binding.edtPassword.text?.clear()
+                binding.tilEmail.error = null
+                binding.tilPassword.error = null
                 binding.edtPassword.requestFocus()
                 toast(getString(R.string.msg_register_returned, email))
             }
@@ -69,8 +71,8 @@ class LoginActivity : AppCompatActivity() {
                 demoEmail?.let { email ->
                     edtEmail.setText(email)
                     edtPassword.setText("123456")
-                    edtEmail.error = null
-                    edtPassword.error = null
+                    tilEmail.error = null
+                    tilPassword.error = null
                 }
             }
 
@@ -89,18 +91,21 @@ class LoginActivity : AppCompatActivity() {
         val email = binding.edtEmail.trimmedText()
         val password = binding.edtPassword.text?.toString().orEmpty()
 
+        binding.tilEmail.error = null
+        binding.tilPassword.error = null
+
         if (email.isBlank()) {
-            binding.edtEmail.error = getString(R.string.err_email_empty)
+            binding.tilEmail.error = getString(R.string.err_email_empty)
             binding.edtEmail.requestFocus()
             return
         }
         if (!email.contains("@")) {
-            binding.edtEmail.error = getString(R.string.err_email_invalid)
+            binding.tilEmail.error = getString(R.string.err_email_invalid)
             binding.edtEmail.requestFocus()
             return
         }
         if (password.isBlank()) {
-            binding.edtPassword.error = getString(R.string.err_password_empty)
+            binding.tilPassword.error = getString(R.string.err_password_empty)
             binding.edtPassword.requestFocus()
             return
         }
