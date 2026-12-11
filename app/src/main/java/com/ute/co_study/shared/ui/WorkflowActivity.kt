@@ -335,19 +335,15 @@ abstract class WorkflowActivity(
         }
     }
 
-    protected fun bubble(copy: String, outgoing: Boolean) {
+    protected fun bubble(copy: String, outgoing: Boolean, parent: LinearLayout = body): LinearLayout {
         val tone = if (outgoing) Tone.MINT else Tone.PLAIN
-        val bubble = panel(tone)
+        val bubble = panel(tone, parent)
         val params = bubble.layoutParams as LinearLayout.LayoutParams
         val inset = dp(R.dimen.co_study_space_24)
         if (outgoing) params.marginStart = inset else params.marginEnd = inset
         bubble.layoutParams = params
         textView(bubble, copy, R.style.TextAppearance_CoStudy_Body, tone)
-    }
-
-    protected fun revealLatest() {
-        val scroll = body.parent as android.widget.ScrollView
-        scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+        return bubble
     }
 
     protected fun message(text: CharSequence) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
