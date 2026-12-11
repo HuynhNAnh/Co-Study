@@ -6,46 +6,115 @@
     android:background="@color/bg_surface"
     android:fitsSystemWindows="true">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
+    <!-- Thanh tiêu đề sáng hiện đại theo phong cách Co-Study -->
+    <LinearLayout
+        android:id="@+id/layoutTopBar"
         android:layout_width="0dp"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/primary_green"
+        android:layout_height="wrap_content"
+        android:background="@color/card_surface"
+        android:gravity="center_vertical"
+        android:minHeight="60dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_lg"
+        android:paddingVertical="@dimen/space_sm"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:subtitleTextColor="@color/primary_light"
-        app:title="@string/toolbar_learner"
-        app:titleTextColor="@color/white">
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageButton
+            android:id="@+id/btnBackNav"
+            android:layout_width="@dimen/touch_min"
+            android:layout_height="@dimen/touch_min"
+            android:layout_marginStart="-12dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_back"
+            android:src="@drawable/ic_back"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/imgBrandLogo"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_book_logo" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_sm"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvTopTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/toolbar_learner"
+                android:textColor="@color/primary_green"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvTopSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
 
         <ImageButton
             android:id="@+id/btnLogout"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_gravity="end"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_width="@dimen/touch_min"
+            android:layout_height="@dimen/touch_min"
+            android:background="@drawable/bg_icon_circle_soft"
             android:contentDescription="@string/desc_logout"
-            android:src="@drawable/ic_logout_24" />
-    </com.google.android.material.appbar.MaterialToolbar>
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:padding="12dp"
+            android:src="@drawable/ic_logout_24"
+            app:tint="@color/text_secondary" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/topDivider"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="@color/border_stroke"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutTopBar" />
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragmentContainer"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/layoutBottomTabs"
+        app:layout_constraintBottom_toTopOf="@id/bottomDivider"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toolbar" />
+        app:layout_constraintTop_toBottomOf="@id/topDivider" />
 
-    <!-- Thanh điều hướng 3 tab bằng LinearLayout chia weight đều (Bài 4) -->
+    <View
+        android:id="@+id/bottomDivider"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="@color/border_stroke"
+        app:layout_constraintBottom_toTopOf="@id/layoutBottomTabs"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- Thanh điều hướng 3 tab dạng pill xanh ngọc (LinearLayout chia weight đều - Bài 4) -->
     <LinearLayout
         android:id="@+id/layoutBottomTabs"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:background="@color/card_surface"
-        android:elevation="4dp"
+        android:elevation="8dp"
         android:orientation="horizontal"
-        android:paddingVertical="@dimen/space_xs"
+        android:paddingHorizontal="@dimen/space_md"
+        android:paddingVertical="@dimen/space_sm"
         android:weightSum="3"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -56,6 +125,7 @@
             style="@style/Widget.CoStudy.TabButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_xs"
             android:layout_weight="1"
             android:text="@string/tab_partners"
             app:icon="@drawable/ic_study_partners"
@@ -66,6 +136,7 @@
             style="@style/Widget.CoStudy.TabButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_xs"
             android:layout_weight="1"
             android:text="@string/tab_sessions"
             app:icon="@drawable/ic_study_calendar"
@@ -76,6 +147,7 @@
             style="@style/Widget.CoStudy.TabButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_xs"
             android:layout_weight="1"
             android:text="@string/tab_profile"
             app:icon="@drawable/ic_person"

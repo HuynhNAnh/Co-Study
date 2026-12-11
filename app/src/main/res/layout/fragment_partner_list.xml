@@ -5,64 +5,131 @@
     android:layout_height="match_parent"
     android:background="@color/bg_surface">
 
-    <EditText
-        android:id="@+id/edtSearch"
+    <TextView
+        android:id="@+id/tvPartnersTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_margin="@dimen/space_md"
-        android:autofillHints="none"
-        android:background="@drawable/bg_input_box"
-        android:drawableStart="@drawable/ic_search"
-        android:drawablePadding="@dimen/space_sm"
-        android:hint="@string/search_hint"
-        android:inputType="text"
-        android:maxLines="1"
-        android:padding="@dimen/space_md"
+        android:layout_marginHorizontal="@dimen/space_lg"
+        android:layout_marginTop="@dimen/space_md"
+        android:text="@string/partners_header_title"
         android:textColor="@color/text_primary"
-        android:textColorHint="@color/text_secondary"
+        android:textSize="22sp"
+        android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <RadioGroup
-        android:id="@+id/rgPartnerFilter"
+    <TextView
+        android:id="@+id/tvPartnersSubtitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_md"
-        android:layout_marginTop="@dimen/space_xs"
-        android:orientation="horizontal"
+        android:layout_marginHorizontal="@dimen/space_lg"
+        android:layout_marginTop="@dimen/space_xxs"
+        android:text="@string/partners_header_subtitle"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/edtSearch">
+        app:layout_constraintTop_toBottomOf="@id/tvPartnersTitle" />
 
-        <RadioButton
-            android:id="@+id/rbAllPartners"
+    <!-- Thanh tìm kiếm bo tròn kèm nút xóa nhanh -->
+    <LinearLayout
+        android:id="@+id/layoutSearchBox"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_marginHorizontal="@dimen/space_lg"
+        android:layout_marginTop="@dimen/space_md"
+        android:background="@drawable/bg_search_bar"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_md"
+        android:paddingEnd="@dimen/space_xs"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvPartnersSubtitle">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_search"
+            app:tint="@color/text_secondary" />
+
+        <EditText
+            android:id="@+id/edtSearch"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/space_sm"
+            android:layout_weight="1"
+            android:autofillHints="none"
+            android:background="@android:color/transparent"
+            android:hint="@string/search_partners_hint"
+            android:inputType="text"
+            android:maxLines="1"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary"
+            android:textSize="14sp" />
+
+        <ImageButton
+            android:id="@+id/btnClearSearch"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/desc_clear_search"
+            android:src="@drawable/ic_close_small"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Hàng chip lọc trạng thái & kỹ năng nhanh -->
+    <HorizontalScrollView
+        android:id="@+id/scrollFilterChips"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/space_lg"
+        android:scrollbars="none"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutSearchBox">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupPartnerFilter"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:checked="true"
-            android:text="@string/filter_all_partners"
-            android:textColor="@color/text_primary" />
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true">
 
-        <RadioButton
-            android:id="@+id/rbMyConnections"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_md"
-            android:text="@string/filter_my_connections"
-            android:textColor="@color/text_primary" />
-    </RadioGroup>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipAllPartners"
+                style="@style/Widget.CoStudy.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/filter_all_partners" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipMyConnections"
+                style="@style/Widget.CoStudy.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/filter_my_connections" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvPartners"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:layout_marginTop="@dimen/space_xs"
         android:clipToPadding="false"
         android:paddingTop="@dimen/space_xs"
         android:paddingBottom="@dimen/space_lg"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/rgPartnerFilter" />
+        app:layout_constraintTop_toBottomOf="@id/scrollFilterChips" />
 
     <LinearLayout
         android:id="@+id/layoutEmpty"
@@ -70,16 +137,26 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="vertical"
+        android:padding="@dimen/space_xl"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@id/rvPartners"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/rvPartners">
 
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_study_partners"
+            app:tint="@color/border_stroke" />
+
         <TextView
             android:id="@+id/tvEmpty"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:gravity="center"
             android:text="@string/empty_list"
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />

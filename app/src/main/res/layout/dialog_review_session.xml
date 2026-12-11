@@ -2,6 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
     android:orientation="vertical"
     android:padding="@dimen/space_lg">
 
@@ -14,56 +15,43 @@
         android:textSize="14sp"
         android:textStyle="bold" />
 
-    <RadioGroup
-        android:id="@+id/rgStars"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_xs"
-        android:orientation="horizontal">
-
-        <RadioButton
-            android:id="@+id/rbStar1"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/star_1" />
-
-        <RadioButton
-            android:id="@+id/rbStar2"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/star_2" />
-
-        <RadioButton
-            android:id="@+id/rbStar3"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/star_3" />
-
-        <RadioButton
-            android:id="@+id/rbStar4"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/star_4" />
-
-        <RadioButton
-            android:id="@+id/rbStar5"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:checked="true"
-            android:text="@string/star_5" />
-    </RadioGroup>
-
-    <EditText
-        android:id="@+id/edtComment"
-        android:layout_width="match_parent"
+    <RatingBar
+        android:id="@+id/ratingBarSession"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_sm"
-        android:autofillHints="none"
-        android:background="@drawable/bg_input_box"
-        android:hint="@string/hint_review_comment"
-        android:inputType="textCapSentences|textMultiLine"
-        android:minLines="2"
-        android:padding="@dimen/space_md"
-        android:textColor="@color/text_primary"
-        android:textColorHint="@color/text_secondary" />
+        android:isIndicator="false"
+        android:numStars="5"
+        android:progressTint="@color/star_gold"
+        android:rating="5"
+        android:secondaryProgressTint="@color/star_gold"
+        android:stepSize="1" />
+
+    <TextView
+        android:id="@+id/tvRatingValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:textColor="@color/primary_green"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilComment"
+        style="@style/Widget.CoStudy.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_md"
+        android:hint="@string/hint_review_comment">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/edtComment"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="none"
+            android:gravity="top"
+            android:inputType="textCapSentences|textMultiLine"
+            android:minLines="3"
+            android:textColor="@color/text_primary" />
+    </com.google.android.material.textfield.TextInputLayout>
 </LinearLayout>

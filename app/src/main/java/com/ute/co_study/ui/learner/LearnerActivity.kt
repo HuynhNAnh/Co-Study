@@ -1,6 +1,7 @@
 package com.ute.co_study.ui.learner
 
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -16,6 +17,7 @@ import com.ute.co_study.repository.CoStudyRepository
 import com.ute.co_study.ui.auth.AuthIntentKeys
 import com.ute.co_study.utils.showConfirmDialog
 import com.ute.co_study.utils.toast
+import com.ute.co_study.utils.visibleIf
 import com.ute.co_study.viewmodel.CoStudyViewModel
 import com.ute.co_study.viewmodel.CoStudyViewModelFactory
 
@@ -33,6 +35,7 @@ class LearnerActivity : AppCompatActivity() {
     }
 
     private var selectedTab: String = TAB_PARTNERS
+    private var learnerFullName: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,6 +55,10 @@ class LearnerActivity : AppCompatActivity() {
         observeViewModel()
         updateTabHighlight()
 
+        supportFragmentManager.addOnBackStackChangedListener {
+            syncTopAndBottomChrome()
+        }
+
         // Chỉ nạp Fragment khởi đầu 1 lần khi savedInstanceState == null (Bài 7)
         if (savedInstanceState == null) {
             supportFragmentManager.commit {
@@ -59,6 +66,7 @@ class LearnerActivity : AppCompatActivity() {
                 replace(R.id.fragmentContainer, PartnerListFragment())
             }
         }
+        syncTopAndBottomChrome()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -66,11 +74,24 @@ class LearnerActivity : AppCompatActivity() {
         outState.putString(KEY_SELECTED_TAB, selectedTab)
     }
 
+    fun updateSubScreenHeader(title: String, subtitle: String = "") {
+        if (supportFragmentManager.backStackEntryCount > 0) {
+            binding.tvTopTitle.text = title
+            binding.tvTopTitle.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
+            binding.tvTopSubtitle.text = subtitle
+            binding.tvTopSubtitle.visibleIf(subtitle.isNotBlank())
+        }
+    }
+
     private fun setupListeners() {
         with(binding) {
             btnTabPartners.setOnClickListener { switchTab(TAB_PARTNERS, PartnerListFragment()) }
             btnTabSessions.setOnClickListener { switchTab(TAB_SESSIONS, SessionListFragment()) }
             btnTabProfile.setOnClickListener { switchTab(TAB_PROFILE, LearnerProfileFragment()) }
+
+            btnBackNav.setOnClickListener {
+                supportFragmentManager.popBackStack()
+            }
 
             btnLogout.setOnClickListener {
                 showConfirmDialog(
@@ -92,32 +113,58 @@ class LearnerActivity : AppCompatActivity() {
             setReorderingAllowed(true)
             replace(R.id.fragmentContainer, fragment)
         }
+        syncTopAndBottomChrome()
+    }
+
+    private fun syncTopAndBottomChrome() {
+        val isSubScreen = supportFragmentManager.backStackEntryCount > 0
+        with(binding) {
+            btnBackNav.visibleIf(isSubScreen)
+            imgBrandLogo.visibleIf(!isSubScreen)
+            btnLogout.visibleIf(!isSubScreen)
+            layoutBottomTabs.visibleIf(!isSubScreen)
+            bottomDivider.visibleIf(!isSubScreen)
+
+            if (!isSubScreen) {
+                tvTopTitle.text = getString(R.string.toolbar_learner)
+                tvTopTitle.setTextColor(ContextCompat.getColor(this@LearnerActivity, R.color.primary_green))
+                tvTopSubtitle.text = learnerFullName
+                tvTopSubtitle.visibleIf(learnerFullName.isNotBlank())
+            }
+        }
     }
 
     private fun updateTabHighlight() {
-        val activeColor = ContextCompat.getColor(this, R.color.primary_green)
-        val inactiveColor = ContextCompat.getColor(this, R.color.text_secondary)
-        styleTabButton(binding.btnTabPartners, selectedTab == TAB_PARTNERS, activeColor, inactiveColor)
-        styleTabButton(binding.btnTabSessions, selectedTab == TAB_SESSIONS, activeColor, inactiveColor)
-        styleTabButton(binding.btnTabProfile, selectedTab == TAB_PROFILE, activeColor, inactiveColor)
+        val activeBg = ContextCompat.getColor(this, R.color.primary_green)
+        val activeFg = ContextCompat.getColor(this, R.color.white)
+        val inactiveFg = ContextCompat.getColor(this, R.color.text_secondary)
+        styleTabButton(binding.btnTabPartners, selectedTab == TAB_PARTNERS, activeBg, activeFg, inactiveFg)
+        styleTabButton(binding.btnTabSessions, selectedTab == TAB_SESSIONS, activeBg, activeFg, inactiveFg)
+        styleTabButton(binding.btnTabProfile, selectedTab == TAB_PROFILE, activeBg, activeFg, inactiveFg)
     }
 
     private fun styleTabButton(
         button: MaterialButton,
         active: Boolean,
-        activeColor: Int,
-        inactiveColor: Int
+        activeBg: Int,
+        activeFg: Int,
+        inactiveFg: Int
     ) {
-        val color = if (active) activeColor else inactiveColor
-        button.setTextColor(color)
-        button.iconTint = ColorStateList.valueOf(color)
+        val fgColor = if (active) activeFg else inactiveFg
+        button.setTextColor(fgColor)
+        button.iconTint = ColorStateList.valueOf(fgColor)
+        button.backgroundTintList = ColorStateList.valueOf(if (active) activeBg else Color.TRANSPARENT)
     }
 
     private fun observeViewModel() {
         viewModel.allAccounts.observe(this) { accounts ->
             val me = accounts.find { it.id == currentUserId }
             if (me != null) {
-                binding.toolbar.subtitle = me.fullName
+                learnerFullName = me.fullName
+                if (supportFragmentManager.backStackEntryCount == 0) {
+                    binding.tvTopSubtitle.text = me.fullName
+                    binding.tvTopSubtitle.visibleIf(me.fullName.isNotBlank())
+                }
                 if (me.blocked) {
                     toast(getString(R.string.err_account_blocked))
                     startActivity(AuthIntentKeys.createLogoutIntent(this))

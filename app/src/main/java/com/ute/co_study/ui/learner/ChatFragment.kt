@@ -66,10 +66,6 @@ class ChatFragment : Fragment() {
             adapter = chatAdapter
         }
 
-        binding.btnBackChat.setOnClickListener {
-            parentFragmentManager.popBackStack()
-        }
-
         binding.btnSendMessage.setOnClickListener {
             val content = binding.edtMessage.trimmedText()
             if (content.isNotEmpty() && partnerId > 0L) {
@@ -93,7 +89,12 @@ class ChatFragment : Fragment() {
     private fun updatePartnerHeader() {
         val partner = viewModel.allAccounts.value?.find { it.id == partnerId }
         partnerName = partner?.fullName.orEmpty()
-        binding.tvChatTitle.text = getString(R.string.chat_title, partnerName.ifBlank { "Bạn học" })
+        val displayTitle = getString(R.string.chat_title, partnerName.ifBlank { "Bạn học" })
+        val subtitle = partner?.shareSkills?.takeIf { it.isNotBlank() }?.let { "Bạn học · $it" } ?: "Trò chuyện học tập"
+        (activity as? LearnerActivity)?.updateSubScreenHeader(
+            title = displayTitle,
+            subtitle = subtitle
+        )
     }
 
     private fun startObservingMessages() {
@@ -107,10 +108,9 @@ class ChatFragment : Fragment() {
         source.observe(viewLifecycleOwner) { messages ->
             val items = messages.map { msg ->
                 val isMine = msg.senderId == myId
-                val senderLabel = if (isMine) "Bạn" else partnerName.ifBlank { "Bạn học" }
                 ChatMessageItem(
                     id = msg.id,
-                    header = "$senderLabel · ${formatDateTime(msg.createdAt)}",
+                    timeText = formatDateTime(msg.createdAt),
                     content = msg.content,
                     isMine = isMine
                 )
