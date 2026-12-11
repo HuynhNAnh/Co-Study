@@ -1,7 +1,9 @@
 package com.ute.co_study.ui.adapter
 
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -10,11 +12,81 @@ import com.ute.co_study.R
 import com.ute.co_study.databinding.ItemAccountRowBinding
 import com.ute.co_study.databinding.ItemCardRowBinding
 import com.ute.co_study.databinding.ItemChatMessageBinding
+import com.ute.co_study.databinding.ItemPartnerRowBinding
 import com.ute.co_study.databinding.ItemSessionRowBinding
 import com.ute.co_study.model.Account
 import com.ute.co_study.model.Role
+import com.ute.co_study.utils.bindAvatar
 import com.ute.co_study.utils.toRoleLabel
 import com.ute.co_study.utils.visibleIf
+
+data class PartnerCardItem(
+    val id: Long,
+    val fullName: String,
+    val avatarPath: String,
+    val headline: String,
+    val shareSkillsText: String,
+    val learnSkillsText: String,
+    val topPillText: String,
+    val topPillBgRes: Int,
+    val topPillTextRes: Int,
+    val ratingMeta: String,
+    val hasRating: Boolean
+)
+
+class PartnerListAdapter(
+    private val onPartnerClick: (PartnerCardItem) -> Unit
+) : ListAdapter<PartnerCardItem, PartnerListAdapter.PartnerViewHolder>(PartnerDiffCallback()) {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PartnerViewHolder {
+        val binding = ItemPartnerRowBinding.inflate(
+            LayoutInflater.from(parent.context), parent, false
+        )
+        return PartnerViewHolder(binding)
+    }
+
+    override fun onBindViewHolder(holder: PartnerViewHolder, position: Int) {
+        holder.bind(getItem(position))
+    }
+
+    inner class PartnerViewHolder(
+        private val binding: ItemPartnerRowBinding
+    ) : RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(item: PartnerCardItem) {
+            val ctx = binding.root.context
+            with(binding) {
+                bindAvatar(imgPartnerAvatar, tvPartnerInitial, item.fullName, item.avatarPath)
+                tvPartnerName.text = item.fullName
+                tvPartnerHeadline.text = item.headline
+
+                tvTopPill.text = item.topPillText
+                tvTopPill.background?.mutate()?.setTint(ContextCompat.getColor(ctx, item.topPillBgRes))
+                tvTopPill.setTextColor(ContextCompat.getColor(ctx, item.topPillTextRes))
+
+                tvShareSkillsPill.text = item.shareSkillsText
+                tvShareSkillsPill.background?.mutate()?.setTint(ContextCompat.getColor(ctx, R.color.chip_share_bg))
+
+                tvLearnSkillsPill.text = item.learnSkillsText
+                tvLearnSkillsPill.background?.mutate()?.setTint(ContextCompat.getColor(ctx, R.color.chip_learn_bg))
+
+                tvRatingMeta.text = item.ratingMeta
+                imgStarIcon.alpha = if (item.hasRating) 1f else 0.4f
+
+                root.setOnClickListener { onPartnerClick(item) }
+                btnViewProfile.setOnClickListener { onPartnerClick(item) }
+            }
+        }
+    }
+
+    class PartnerDiffCallback : DiffUtil.ItemCallback<PartnerCardItem>() {
+        override fun areItemsTheSame(oldItem: PartnerCardItem, newItem: PartnerCardItem): Boolean =
+            oldItem.id == newItem.id
+
+        override fun areContentsTheSame(oldItem: PartnerCardItem, newItem: PartnerCardItem): Boolean =
+            oldItem == newItem
+    }
+}
 
 data class CardItem(
     val id: Long,
@@ -23,6 +95,7 @@ data class CardItem(
     val badge: String,
     val avatarColorRes: Int = R.color.primary_green,
     val badgeColorRes: Int = R.color.primary_green,
+    val badgeBgRes: Int = R.color.primary_light,
     val showDelete: Boolean = false
 )
 
@@ -54,6 +127,7 @@ class CardListAdapter(
                 tvBadge.text = item.badge
                 tvBadge.visibleIf(item.badge.isNotEmpty())
                 tvBadge.setTextColor(ContextCompat.getColor(context, item.badgeColorRes))
+                tvBadge.background?.mutate()?.setTint(ContextCompat.getColor(context, item.badgeBgRes))
 
                 tvAvatar.text = item.title.take(1).uppercase()
                 tvAvatar.background.mutate().setTint(ContextCompat.getColor(context, item.avatarColorRes))
@@ -107,8 +181,7 @@ class AdminAccountAdapter(
                 else -> R.color.primary_green
             }
             with(binding) {
-                tvAvatar.text = account.fullName.take(1).uppercase()
-                tvAvatar.background.mutate().setTint(ContextCompat.getColor(context, roleColorRes))
+                bindAvatar(imgAccountAvatar, tvAvatar, account.fullName, account.avatarPath, roleColorRes)
                 tvAccountName.text = account.fullName
                 tvAccountMeta.text = "${account.email} · ${account.role.toRoleLabel()}"
                 tvAccountStatus.text = if (account.blocked) "Đang bị khóa" else "Đang hoạt động"
@@ -116,6 +189,12 @@ class AdminAccountAdapter(
                     ContextCompat.getColor(
                         context,
                         if (account.blocked) R.color.status_danger else R.color.status_success
+                    )
+                )
+                tvAccountStatus.background?.mutate()?.setTint(
+                    ContextCompat.getColor(
+                        context,
+                        if (account.blocked) R.color.status_danger_bg else R.color.status_success_bg
                     )
                 )
 
@@ -144,12 +223,22 @@ class AdminAccountAdapter(
 data class SessionCardItem(
     val sessionId: Long,
     val subject: String,
-    val meta: String,
+    val startTimeText: String,
+    val shortDateText: String,
+    val timeAndPlaceText: String,
+    val peerName: String,
+    val peerAvatarPath: String,
     val statusLabel: String,
+    val statusDotColorRes: Int,
+    val cardBgColorRes: Int,
+    val cardStrokeColorRes: Int,
+    val badgeBgColorRes: Int,
+    val badgeTextColorRes: Int,
     val reviewsSummary: String,
     val canAccept: Boolean,
     val canCancel: Boolean,
     val canComplete: Boolean,
+    val completeReady: Boolean,
     val canReview: Boolean
 )
 
@@ -176,16 +265,34 @@ class SessionListAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: SessionCardItem) {
+            val ctx = binding.root.context
             with(binding) {
+                tvSessionStartTime.text = item.startTimeText
+                tvSessionShortDate.text = item.shortDateText
+                viewTimelineDot.background?.mutate()?.setTint(ContextCompat.getColor(ctx, item.statusDotColorRes))
+
+                cardSession.setCardBackgroundColor(ContextCompat.getColor(ctx, item.cardBgColorRes))
+                cardSession.strokeColor = ContextCompat.getColor(ctx, item.cardStrokeColorRes)
+
                 tvSessionSubject.text = item.subject
-                tvSessionMeta.text = item.meta
                 tvSessionStatus.text = item.statusLabel
+                tvSessionStatus.background?.mutate()?.setTint(ContextCompat.getColor(ctx, item.badgeBgColorRes))
+                tvSessionStatus.setTextColor(ContextCompat.getColor(ctx, item.badgeTextColorRes))
+
+                tvSessionTimePlace.text = item.timeAndPlaceText
+                bindAvatar(imgPeerAvatar, tvPeerInitial, item.peerName, item.peerAvatarPath)
+                tvSessionPartner.text = ctx.getString(R.string.sessions_with_partner, item.peerName)
 
                 tvSessionReviews.text = item.reviewsSummary
                 tvSessionReviews.visibleIf(item.reviewsSummary.isNotEmpty())
 
+                tvWaitEndHint.visibleIf(item.canComplete && !item.completeReady)
+
                 btnAcceptSession.visibleIf(item.canAccept)
                 btnCompleteSession.visibleIf(item.canComplete)
+                btnCompleteSession.isEnabled = item.completeReady
+                btnCompleteSession.alpha = if (item.completeReady) 1f else 0.5f
+
                 btnReviewSession.visibleIf(item.canReview)
                 btnCancelSession.visibleIf(item.canCancel)
                 layoutSessionActions.visibleIf(
@@ -211,7 +318,7 @@ class SessionListAdapter(
 
 data class ChatMessageItem(
     val id: Long,
-    val header: String,
+    val timeText: String,
     val content: String,
     val isMine: Boolean
 )
@@ -235,16 +342,18 @@ class ChatMessageAdapter :
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: ChatMessageItem) {
-            val context = binding.root.context
             with(binding) {
-                tvMessageHeader.text = item.header
                 tvMessageContent.text = item.content
-                cardMessage.setCardBackgroundColor(
-                    ContextCompat.getColor(
-                        context,
-                        if (item.isMine) R.color.primary_light else R.color.card_surface
-                    )
+                tvMessageTime.text = item.timeText
+
+                layoutBubble.setBackgroundResource(
+                    if (item.isMine) R.drawable.bg_chat_bubble_mine else R.drawable.bg_chat_bubble_peer
                 )
+                layoutBubble.gravity = if (item.isMine) Gravity.END else Gravity.START
+
+                val params = layoutBubble.layoutParams as ConstraintLayout.LayoutParams
+                params.horizontalBias = if (item.isMine) 1f else 0f
+                layoutBubble.layoutParams = params
             }
         }
     }

@@ -53,18 +53,22 @@ class RegisterActivity : AppCompatActivity() {
         val email = binding.edtEmail.trimmedText()
         val password = binding.edtPassword.text?.toString().orEmpty()
 
+        binding.tilFullName.error = null
+        binding.tilEmail.error = null
+        binding.tilPassword.error = null
+
         if (fullName.isBlank()) {
-            binding.edtFullName.error = getString(R.string.err_name_empty)
+            binding.tilFullName.error = getString(R.string.err_name_empty)
             binding.edtFullName.requestFocus()
             return
         }
         if (email.isBlank() || !email.contains("@")) {
-            binding.edtEmail.error = getString(R.string.err_email_invalid)
+            binding.tilEmail.error = getString(R.string.err_email_invalid)
             binding.edtEmail.requestFocus()
             return
         }
         if (password.length < 6) {
-            binding.edtPassword.error = getString(R.string.err_password_short)
+            binding.tilPassword.error = getString(R.string.err_password_short)
             binding.edtPassword.requestFocus()
             return
         }

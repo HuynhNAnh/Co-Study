@@ -10,7 +10,6 @@ import androidx.fragment.app.activityViewModels
 import com.ute.co_study.R
 import com.ute.co_study.databinding.DialogSkillBinding
 import com.ute.co_study.model.Skill
-import com.ute.co_study.utils.toast
 import com.ute.co_study.utils.trimmedText
 import com.ute.co_study.viewmodel.CoStudyViewModel
 
@@ -28,21 +27,31 @@ class SkillDialogFragment : DialogFragment() {
 
         val titleRes = if (isEdit) R.string.dialog_edit_skill_title else R.string.dialog_add_skill_title
 
-        return AlertDialog.Builder(requireContext())
+        val dialog = AlertDialog.Builder(requireContext())
             .setTitle(titleRes)
             .setView(binding.root)
-            .setPositiveButton(R.string.action_save) { _, _ ->
+            .setPositiveButton(R.string.action_save, null)
+            .setNegativeButton(R.string.action_cancel, null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val newName = binding.edtSkillName.trimmedText()
                 if (newName.isBlank()) {
-                    requireContext().toast("Tên kỹ năng không được để trống")
-                } else if (isEdit) {
+                    binding.tilSkillName.error = getString(R.string.err_skill_empty)
+                    binding.edtSkillName.requestFocus()
+                    return@setOnClickListener
+                }
+                binding.tilSkillName.error = null
+                if (isEdit) {
                     viewModel.updateSkill(Skill(id = skillId, name = currentName), newName)
                 } else {
                     viewModel.addSkill(newName)
                 }
+                dialog.dismiss()
             }
-            .setNegativeButton(R.string.action_cancel, null)
-            .create()
+        }
+        return dialog
     }
 
     companion object {

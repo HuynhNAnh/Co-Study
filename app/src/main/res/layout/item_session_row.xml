@@ -1,97 +1,246 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="@dimen/space_md"
-    android:layout_marginVertical="@dimen/space_xs"
-    app:cardBackgroundColor="@color/card_surface"
-    app:cardCornerRadius="@dimen/radius_card"
-    app:cardElevation="@dimen/card_elevation"
-    app:strokeColor="@color/border_stroke"
-    app:strokeWidth="@dimen/stroke_width">
+    android:paddingHorizontal="@dimen/space_lg"
+    android:paddingVertical="6dp">
 
+    <!-- Cột giờ & ngày bên trái theo kiểu Timeline -->
     <LinearLayout
-        android:layout_width="match_parent"
+        android:id="@+id/layoutTimeColumn"
+        android:layout_width="48dp"
         android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
         android:orientation="vertical"
-        android:padding="@dimen/space_md">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
         <TextView
-            android:id="@+id/tvSessionSubject"
-            android:layout_width="match_parent"
+            android:id="@+id/tvSessionStartTime"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@color/text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvSessionMeta"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/tvSessionStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
-            android:textColor="@color/primary_green"
             android:textSize="13sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tvSessionReviews"
-            android:layout_width="match_parent"
+            android:id="@+id/tvSessionShortDate"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
+            android:layout_marginTop="2dp"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp"
-            android:visibility="gone" />
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- Trục chấm tròn + đường kẻ dọc -->
+    <View
+        android:id="@+id/viewTimelineDot"
+        android:layout_width="10dp"
+        android:layout_height="10dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_circle_avatar"
+        app:layout_constraintStart_toEndOf="@id/layoutTimeColumn"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <View
+        android:id="@+id/viewTimelineLine"
+        android:layout_width="2dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="4dp"
+        android:background="@color/border_stroke"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@id/viewTimelineDot"
+        app:layout_constraintStart_toStartOf="@id/viewTimelineDot"
+        app:layout_constraintTop_toBottomOf="@id/viewTimelineDot" />
+
+    <!-- Thẻ buổi học nền pastel -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardSession"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_md"
+        app:cardBackgroundColor="@color/session_confirmed_bg"
+        app:cardCornerRadius="@dimen/radius_card"
+        app:cardElevation="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/viewTimelineDot"
+        app:layout_constraintTop_toTopOf="parent"
+        app:strokeColor="@color/session_confirmed_border"
+        app:strokeWidth="@dimen/stroke_width">
 
         <LinearLayout
-            android:id="@+id/layoutSessionActions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_sm"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:padding="@dimen/space_md">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAcceptSession"
-                style="@style/Widget.CoStudy.Button.Primary"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/space_sm"
-                android:text="@string/btn_confirm_session"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvSessionSubject"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_sm"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvSessionStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_badge"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="3dp"
+                    android:textColor="@color/primary_green"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_clock" />
+
+                <TextView
+                    android:id="@+id/tvSessionTimePlace"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="@dimen/avatar_size_mini"
+                    android:layout_height="@dimen/avatar_size_mini">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/imgPeerAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/desc_avatar"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.CoStudy.Circle" />
+
+                    <TextView
+                        android:id="@+id/tvPeerInitial"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_circle_avatar"
+                        android:gravity="center"
+                        android:textColor="@color/white"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvSessionPartner"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_sm"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvSessionReviews"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:background="@drawable/bg_input_box"
+                android:padding="@dimen/space_sm"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
                 android:visibility="gone" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnCompleteSession"
-                style="@style/Widget.CoStudy.Button.Primary"
-                android:layout_width="wrap_content"
+            <TextView
+                android:id="@+id/tvWaitEndHint"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/space_sm"
-                android:text="@string/btn_complete_session"
+                android:layout_marginTop="6dp"
+                android:text="@string/sessions_waiting_end_time"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp"
                 android:visibility="gone" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnReviewSession"
-                style="@style/Widget.CoStudy.Button.Outlined"
-                android:layout_width="wrap_content"
+            <!-- Hàng nút hành động chia đều không tràn màn hình -->
+            <LinearLayout
+                android:id="@+id/layoutSessionActions"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/space_sm"
-                android:text="@string/btn_review_session"
-                android:visibility="gone" />
+                android:layout_marginTop="@dimen/space_sm"
+                android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnCancelSession"
-                style="@style/Widget.CoStudy.Button.Danger"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/btn_cancel_session"
-                android:visibility="gone" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAcceptSession"
+                    style="@style/Widget.CoStudy.Button.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="@string/btn_confirm_session"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCompleteSession"
+                    style="@style/Widget.CoStudy.Button.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="@string/btn_complete_session"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnReviewSession"
+                    style="@style/Widget.CoStudy.Button.Outlined.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/btn_review_session"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCancelSession"
+                    style="@style/Widget.CoStudy.Button.Danger.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/btn_cancel_session"
+                    android:visibility="gone" />
+            </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+    </com.google.android.material.card.MaterialCardView>
+</androidx.constraintlayout.widget.ConstraintLayout>

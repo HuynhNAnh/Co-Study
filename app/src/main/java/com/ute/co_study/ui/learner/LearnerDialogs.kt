@@ -58,19 +58,49 @@ class AddSessionDialogFragment : DialogFragment() {
             ).show()
         }
 
-        return AlertDialog.Builder(requireContext())
+        val dialog = AlertDialog.Builder(requireContext())
             .setTitle(R.string.dialog_add_session_title)
             .setView(binding.root)
-            .setPositiveButton(R.string.action_send) { _, _ ->
+            .setPositiveButton(R.string.action_send, null)
+            .setNegativeButton(R.string.action_cancel, null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val subject = binding.edtSubject.trimmedText()
                 val minutes = binding.edtMinutes.trimmedText().toIntOrNull() ?: 0
                 val place = binding.edtPlace.trimmedText()
-                if (partnerId > 0L) {
-                    viewModel.proposeSession(partnerId, subject, selectedTimeMillis, minutes, place)
+
+                binding.tilSubject.error = null
+                binding.tilMinutes.error = null
+                binding.tilPlace.error = null
+
+                when {
+                    subject.isBlank() -> {
+                        binding.tilSubject.error = getString(R.string.err_session_subject)
+                        binding.edtSubject.requestFocus()
+                    }
+                    minutes !in 15..480 -> {
+                        binding.tilMinutes.error = getString(R.string.err_session_minutes)
+                        binding.edtMinutes.requestFocus()
+                    }
+                    place.isBlank() -> {
+                        binding.tilPlace.error = getString(R.string.err_session_place)
+                        binding.edtPlace.requestFocus()
+                    }
+                    selectedTimeMillis <= System.currentTimeMillis() -> {
+                        requireContext().toast(getString(R.string.err_session_past_time))
+                    }
+                    else -> {
+                        if (partnerId > 0L) {
+                            viewModel.proposeSession(partnerId, subject, selectedTimeMillis, minutes, place)
+                        }
+                        dialog.dismiss()
+                    }
                 }
             }
-            .setNegativeButton(R.string.action_cancel, null)
-            .create()
+        }
+        return dialog
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -96,26 +126,48 @@ class ReviewSessionDialogFragment : DialogFragment() {
         val sessionId = requireArguments().getLong(ARG_SESSION_ID, -1L)
         val binding = DialogReviewSessionBinding.inflate(LayoutInflater.from(requireContext()))
 
-        return AlertDialog.Builder(requireContext())
+        fun updateRatingLabel(stars: Int) {
+            val label = when (stars) {
+                1 -> "Chưa hài lòng"
+                2 -> "Cần cải thiện"
+                3 -> "Bình thường"
+                4 -> "Hài lòng"
+                else -> "Rất hài lòng"
+            }
+            binding.tvRatingValue.text = getString(R.string.rating_value_format, stars, label)
+        }
+
+        updateRatingLabel(5)
+        binding.ratingBarSession.setOnRatingBarChangeListener { _, rating, _ ->
+            val clamped = rating.toInt().coerceIn(1, 5)
+            if (rating < 1f) binding.ratingBarSession.rating = 1f
+            updateRatingLabel(clamped)
+        }
+
+        val dialog = AlertDialog.Builder(requireContext())
             .setTitle(R.string.dialog_review_title)
             .setView(binding.root)
-            .setPositiveButton(R.string.action_save) { _, _ ->
-                val stars = when (binding.rgStars.checkedRadioButtonId) {
-                    R.id.rbStar1 -> 1
-                    R.id.rbStar2 -> 2
-                    R.id.rbStar3 -> 3
-                    R.id.rbStar4 -> 4
-                    else -> 5
-                }
-                val comment = binding.edtComment.trimmedText()
-                if (comment.isBlank()) {
-                    requireContext().toast("Vui lòng nhập nhận xét")
-                } else if (sessionId > 0L) {
-                    viewModel.submitReview(sessionId, stars, comment)
-                }
-            }
+            .setPositiveButton(R.string.action_save, null)
             .setNegativeButton(R.string.action_cancel, null)
             .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val stars = binding.ratingBarSession.rating.toInt().coerceIn(1, 5)
+                val comment = binding.edtComment.trimmedText()
+                if (comment.isBlank()) {
+                    binding.tilComment.error = getString(R.string.err_review_comment)
+                    binding.edtComment.requestFocus()
+                    return@setOnClickListener
+                }
+                binding.tilComment.error = null
+                if (sessionId > 0L) {
+                    viewModel.submitReview(sessionId, stars, comment)
+                }
+                dialog.dismiss()
+            }
+        }
+        return dialog
     }
 
     companion object {
@@ -135,19 +187,29 @@ class ReportUserDialogFragment : DialogFragment() {
         val targetId = requireArguments().getLong(ARG_TARGET_ID, -1L)
         val binding = DialogReportUserBinding.inflate(LayoutInflater.from(requireContext()))
 
-        return AlertDialog.Builder(requireContext())
+        val dialog = AlertDialog.Builder(requireContext())
             .setTitle(R.string.dialog_report_title)
             .setView(binding.root)
-            .setPositiveButton(R.string.action_send) { _, _ ->
-                val reason = binding.edtReason.trimmedText()
-                if (reason.isBlank()) {
-                    requireContext().toast("Vui lòng nhập lý do báo cáo")
-                } else if (targetId > 0L) {
-                    viewModel.createReport(targetId, reason)
-                }
-            }
+            .setPositiveButton(R.string.action_send, null)
             .setNegativeButton(R.string.action_cancel, null)
             .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val reason = binding.edtReason.trimmedText()
+                if (reason.isBlank()) {
+                    binding.tilReason.error = getString(R.string.err_report_reason)
+                    binding.edtReason.requestFocus()
+                    return@setOnClickListener
+                }
+                binding.tilReason.error = null
+                if (targetId > 0L) {
+                    viewModel.createReport(targetId, reason)
+                }
+                dialog.dismiss()
+            }
+        }
+        return dialog
     }
 
     companion object {

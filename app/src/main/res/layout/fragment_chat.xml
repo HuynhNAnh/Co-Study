@@ -6,67 +6,37 @@
     android:layout_height="match_parent"
     android:background="@color/bg_surface">
 
-    <LinearLayout
-        android:id="@+id/layoutChatHeader"
+    <TextView
+        android:id="@+id/tvChatNote"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@color/card_surface"
-        android:orientation="vertical"
-        android:padding="@dimen/space_md"
+        android:background="@color/primary_light"
+        android:gravity="center"
+        android:paddingHorizontal="@dimen/space_lg"
+        android:paddingVertical="6dp"
+        android:text="@string/chat_offline_note"
+        android:textColor="@color/primary_green"
+        android:textSize="12sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageButton
-                android:id="@+id/btnBackChat"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/action_back"
-                android:src="@drawable/ic_back" />
-
-            <TextView
-                android:id="@+id/tvChatTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_sm"
-                android:layout_weight="1"
-                android:textColor="@color/text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvChatNote"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
-            android:text="@string/chat_offline_note"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
-    </LinearLayout>
+        app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvMessages"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:clipToPadding="false"
-        android:paddingVertical="@dimen/space_sm"
-        app:layout_constraintBottom_toTopOf="@id/layoutComposer"
+        android:paddingVertical="@dimen/space_md"
+        app:layout_constraintBottom_toTopOf="@id/composerDivider"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/layoutChatHeader" />
+        app:layout_constraintTop_toBottomOf="@id/tvChatNote" />
 
     <TextView
         android:id="@+id/tvChatEmpty"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:padding="@dimen/space_xl"
         android:text="@string/chat_empty"
         android:textColor="@color/text_secondary"
         android:textSize="14sp"
@@ -76,6 +46,15 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/rvMessages" />
 
+    <View
+        android:id="@+id/composerDivider"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="@color/border_stroke"
+        app:layout_constraintBottom_toTopOf="@id/layoutComposer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
     <LinearLayout
         android:id="@+id/layoutComposer"
         android:layout_width="0dp"
@@ -83,7 +62,8 @@
         android:background="@color/card_surface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="@dimen/space_sm"
+        android:paddingHorizontal="@dimen/space_md"
+        android:paddingVertical="@dimen/space_sm"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
@@ -94,21 +74,27 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:autofillHints="none"
-            android:background="@drawable/bg_input_box"
+            android:background="@drawable/bg_search_bar"
             android:hint="@string/chat_hint"
             android:inputType="textCapSentences|textMultiLine"
-            android:maxLines="3"
-            android:padding="@dimen/space_md"
+            android:maxLines="4"
+            android:minHeight="44dp"
+            android:paddingHorizontal="@dimen/space_lg"
+            android:paddingVertical="10dp"
             android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_secondary" />
+            android:textColorHint="@color/text_secondary"
+            android:textSize="15sp" />
 
         <ImageButton
             android:id="@+id/btnSendMessage"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="@dimen/touch_min"
+            android:layout_height="@dimen/touch_min"
             android:layout_marginStart="@dimen/space_sm"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:background="@drawable/bg_circle_send"
             android:contentDescription="@string/action_send"
-            android:src="@drawable/ic_chat_send" />
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:padding="12dp"
+            android:src="@drawable/ic_chat_send"
+            app:tint="@color/white" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

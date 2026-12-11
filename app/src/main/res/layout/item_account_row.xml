@@ -3,8 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="@dimen/space_md"
-    android:layout_marginVertical="@dimen/space_xs"
+    android:layout_marginHorizontal="@dimen/space_lg"
+    android:layout_marginVertical="5dp"
     app:cardBackgroundColor="@color/card_surface"
     app:cardCornerRadius="@dimen/radius_card"
     app:cardElevation="@dimen/card_elevation"
@@ -16,18 +16,33 @@
         android:layout_height="wrap_content"
         android:padding="@dimen/space_md">
 
-        <TextView
-            android:id="@+id/tvAvatar"
+        <FrameLayout
+            android:id="@+id/layoutAccountAvatar"
             android:layout_width="@dimen/avatar_size_item"
             android:layout_height="@dimen/avatar_size_item"
-            android:background="@drawable/bg_circle_avatar"
-            android:gravity="center"
-            android:textColor="@color/white"
-            android:textSize="17sp"
-            android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/imgAccountAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/desc_avatar"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.CoStudy.Circle" />
+
+            <TextView
+                android:id="@+id/tvAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_circle_avatar"
+                android:gravity="center"
+                android:textColor="@color/white"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/tvAccountName"
@@ -35,32 +50,38 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/space_md"
             android:layout_marginEnd="@dimen/space_sm"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:textColor="@color/text_primary"
             android:textSize="15sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toStartOf="@id/switchBlocked"
-            app:layout_constraintStart_toEndOf="@id/tvAvatar"
+            app:layout_constraintStart_toEndOf="@id/layoutAccountAvatar"
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/tvAccountMeta"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:textColor="@color/text_secondary"
-            android:textSize="13sp"
+            android:textSize="12sp"
             app:layout_constraintEnd_toEndOf="@id/tvAccountName"
             app:layout_constraintStart_toStartOf="@id/tvAccountName"
             app:layout_constraintTop_toBottomOf="@id/tvAccountName" />
 
         <TextView
             android:id="@+id/tvAccountStatus"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
-            android:textSize="12sp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_pill_badge"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="3dp"
+            android:textSize="11sp"
             android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="@id/tvAccountName"
             app:layout_constraintStart_toStartOf="@id/tvAccountName"
             app:layout_constraintTop_toBottomOf="@id/tvAccountMeta" />
 

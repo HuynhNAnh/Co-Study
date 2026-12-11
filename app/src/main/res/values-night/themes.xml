@@ -5,6 +5,9 @@
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorSecondary">@color/primary_teal</item>
         <item name="colorSurface">@color/card_surface</item>
+        <item name="colorOutline">@color/border_stroke</item>
         <item name="android:windowBackground">@color/bg_surface</item>
+        <item name="android:statusBarColor">@color/card_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

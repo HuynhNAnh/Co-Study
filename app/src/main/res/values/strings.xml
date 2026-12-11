@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Co-Study</string>
+    <string name="app_slogan">Học cùng nhau. Tiến xa hơn.</string>
     <string name="app_tagline">Ứng dụng ghép cặp học tập ngoại tuyến (Room + MVVM)</string>
 
     <!-- Dùng chung -->
@@ -15,15 +16,19 @@
     <string name="confirm_logout_message">Bạn có chắc muốn đăng xuất và quay về màn hình đăng nhập?</string>
     <string name="empty_list">Chưa có dữ liệu phù hợp</string>
     <string name="search_hint">Tìm kiếm theo tên, kỹ năng hoặc nội dung…</string>
+    <string name="search_partners_hint">Tìm kỹ năng, tên bạn học…</string>
+    <string name="desc_clear_search">Xóa từ khóa tìm kiếm</string>
+    <string name="desc_prev_week">Tuần trước</string>
+    <string name="desc_next_week">Tuần sau</string>
 
     <!-- Đăng nhập & phân quyền -->
     <string name="login_title">Đăng nhập Co-Study</string>
     <string name="login_subtitle">Hệ thống tự động phân quyền vào giao diện Học viên, Kiểm duyệt viên hoặc Quản trị viên theo tài khoản.</string>
-    <string name="hint_email">Nhập địa chỉ email</string>
-    <string name="hint_password">Nhập mật khẩu</string>
+    <string name="hint_email">Địa chỉ email</string>
+    <string name="hint_password">Mật khẩu</string>
     <string name="btn_login">Đăng nhập</string>
     <string name="btn_go_register">Chưa có tài khoản? Đăng ký Học viên</string>
-    <string name="label_demo_accounts">Điền nhanh tài khoản mẫu (mật khẩu: 123456)</string>
+    <string name="label_demo_accounts">Chọn nhanh tài khoản mẫu (mật khẩu: 123456)</string>
     <string name="demo_learner_anh">Học viên (Anh)</string>
     <string name="demo_learner_binh">Học viên (Bình)</string>
     <string name="demo_moderator">Kiểm duyệt</string>
@@ -38,8 +43,8 @@
 
     <!-- Đăng ký Học viên -->
     <string name="register_title">Đăng ký tài khoản Học viên</string>
-    <string name="register_subtitle">Tài khoản đăng ký mới được cấp quyền Học viên (Learner).</string>
-    <string name="hint_full_name">Nhập họ và tên</string>
+    <string name="register_subtitle">Tạo tài khoản Học viên mới để tìm bạn học và trao đổi kỹ năng.</string>
+    <string name="hint_full_name">Họ và tên</string>
     <string name="hint_password_min">Mật khẩu (tối thiểu 6 ký tự)</string>
     <string name="cb_agree_terms">Tôi đồng ý với quy tắc trao đổi học tập của Co-Study</string>
     <string name="btn_register">Tạo tài khoản</string>
@@ -50,9 +55,11 @@
     <string name="role_learner">Học viên</string>
     <string name="role_moderator">Kiểm duyệt viên</string>
     <string name="role_admin">Quản trị viên</string>
-    <string name="toolbar_learner">Co-Study · Học viên</string>
+    <string name="toolbar_learner">Co-Study</string>
     <string name="toolbar_moderator">Co-Study · Kiểm duyệt</string>
     <string name="toolbar_admin">Co-Study · Quản trị</string>
+    <string name="greeting_learner">Chào %1$s!</string>
+    <string name="greeting_sub">Hôm nay mình cùng học gì?</string>
 
     <!-- Tabs Học viên -->
     <string name="tab_partners">Bạn học</string>
@@ -60,9 +67,20 @@
     <string name="tab_profile">Hồ sơ</string>
 
     <!-- Màn hình Bạn học & Chi tiết -->
-    <string name="filter_all_partners">Tất cả bạn học</string>
+    <string name="partners_header_title">Tìm bạn cùng tiến</string>
+    <string name="partners_header_subtitle">Kết nối đúng người, học điều bạn thích</string>
+    <string name="filter_all_partners">Tất cả</string>
     <string name="filter_my_connections">Lời mời &amp; Kết nối</string>
+    <string name="label_share_skills">Có thể chia sẻ:</string>
+    <string name="label_learn_skills">Muốn học:</string>
+    <string name="label_not_updated">Chưa cập nhật</string>
+    <string name="label_no_reviews">Chưa có đánh giá</string>
+    <string name="label_rating_summary">%1$.1f (%2$d đánh giá)</string>
+    <string name="label_match_percent">Phù hợp %1$d%%</string>
+    <string name="btn_view_profile">Xem hồ sơ</string>
     <string name="partner_detail_title">Hồ sơ bạn học</string>
+    <string name="partner_section_about">Giới thiệu</string>
+    <string name="partner_section_skills">Kỹ năng trao đổi</string>
     <string name="btn_send_invite">Gửi lời mời kết nối</string>
     <string name="btn_accept_invite">Chấp nhận lời mời</string>
     <string name="btn_decline_invite">Từ chối</string>
@@ -74,42 +92,63 @@
     <string name="email_subject_study">Trao đổi học tập trên Co-Study</string>
 
     <!-- Màn hình Trò chuyện -->
-    <string name="chat_title">Trò chuyện · %1$s</string>
+    <string name="chat_title">%1$s</string>
     <string name="chat_hint">Nhập tin nhắn…</string>
     <string name="chat_empty">Chưa có tin nhắn. Hãy gửi lời chào đầu tiên!</string>
     <string name="chat_offline_note">Tin nhắn lưu trong Room. Đổi tài khoản trên cùng thiết bị để phản hồi.</string>
 
     <!-- Màn hình Lịch học & Dialogs -->
+    <string name="sessions_header_title">Lịch học của tôi</string>
+    <string name="sessions_header_subtitle">Mỗi buổi học, một bước tiến</string>
+    <string name="sessions_tab_upcoming">Sắp tới</string>
+    <string name="sessions_tab_history">Đã hoàn thành</string>
     <string name="sessions_empty">Chưa có buổi học nào. Hãy kết nối bạn học để đề xuất lịch.</string>
+    <string name="sessions_empty_filter">Không có buổi học nào trong mục này.</string>
+    <string name="sessions_clear_day_filter">Xem cả tuần</string>
+    <string name="sessions_with_partner">Cùng %1$s</string>
+    <string name="sessions_waiting_end_time">Chờ qua giờ kết thúc để hoàn thành</string>
     <string name="dialog_add_session_title">Đề xuất lịch học mới</string>
     <string name="hint_session_subject">Chủ đề buổi học</string>
     <string name="hint_session_minutes">Thời lượng (15–480 phút)</string>
     <string name="hint_session_place">Địa điểm / Hình thức học</string>
     <string name="btn_pick_datetime">Chọn ngày &amp; giờ học</string>
-    <string name="btn_confirm_session">Xác nhận lịch</string>
+    <string name="btn_confirm_session">Xác nhận</string>
     <string name="btn_cancel_session">Hủy lịch</string>
     <string name="btn_complete_session">Hoàn thành</string>
     <string name="btn_review_session">Đánh giá</string>
     <string name="confirm_cancel_session">Bạn có chắc muốn hủy buổi học này?</string>
+    <string name="err_session_subject">Vui lòng nhập chủ đề buổi học</string>
+    <string name="err_session_minutes">Thời lượng phải từ 15 đến 480 phút</string>
+    <string name="err_session_place">Vui lòng nhập địa điểm hoặc hình thức học</string>
+    <string name="err_session_past_time">Thời gian bắt đầu phải ở tương lai</string>
 
     <!-- Đánh giá buổi học -->
     <string name="dialog_review_title">Đánh giá buổi học</string>
-    <string name="label_rating">Chọn mức độ hài lòng (số sao):</string>
-    <string name="star_1">1★</string>
-    <string name="star_2">2★</string>
-    <string name="star_3">3★</string>
-    <string name="star_4">4★</string>
-    <string name="star_5">5★</string>
-    <string name="hint_review_comment">Nhập nhận xét về buổi học</string>
+    <string name="label_rating">Mức độ hài lòng của bạn:</string>
+    <string name="rating_value_format">%1$d/5 sao · %2$s</string>
+    <string name="hint_review_comment">Nhận xét về buổi học</string>
+    <string name="err_review_comment">Vui lòng nhập nhận xét về buổi học</string>
 
     <!-- Báo cáo vi phạm -->
     <string name="dialog_report_title">Báo cáo vi phạm</string>
     <string name="hint_report_reason">Mô tả lý do báo cáo…</string>
+    <string name="err_report_reason">Vui lòng nhập lý do báo cáo</string>
 
-    <!-- Hồ sơ Học viên -->
+    <!-- Hồ sơ Học viên & Streak -->
     <string name="profile_progress_title">Chuỗi học tập &amp; Huy hiệu</string>
+    <string name="streak_days_active">%1$d ngày học liên tiếp</string>
+    <string name="streak_days_empty">Bắt đầu chuỗi học tập</string>
+    <string name="streak_record_badge">Kỷ lục: %1$d ngày</string>
+    <string name="streak_kpi_current">Chuỗi hiện tại</string>
+    <string name="streak_kpi_longest">Kỷ lục</string>
+    <string name="streak_kpi_completed">Buổi đã học</string>
+    <string name="streak_badges_label">Huy hiệu đạt được</string>
+    <string name="streak_empty_hint">Hoàn thành buổi học đầu tiên để thắp sáng chuỗi tuần này.</string>
     <string name="profile_info_title">Cập nhật hồ sơ cá nhân</string>
-    <string name="btn_pick_avatar">Chọn ảnh đại diện</string>
+    <string name="profile_skill_suggestions_label">Chạm kỹ năng để thêm nhanh vào hồ sơ:</string>
+    <string name="profile_target_share">Đang chọn thêm cho: Chia sẻ</string>
+    <string name="profile_target_learn">Đang chọn thêm cho: Muốn học</string>
+    <string name="btn_pick_avatar">Đổi ảnh đại diện</string>
     <string name="desc_avatar">Ảnh đại diện người dùng</string>
     <string name="hint_bio">Giới thiệu ngắn và mục tiêu học tập</string>
     <string name="hint_share_skill">Kỹ năng có thể chia sẻ</string>
@@ -120,6 +159,9 @@
 
     <!-- Kiểm duyệt viên (Moderator) -->
     <string name="mod_stats_title">Tổng quan hàng đợi báo cáo</string>
+    <string name="mod_kpi_new">Mới tiếp nhận</string>
+    <string name="mod_kpi_in_review">Đang xử lý</string>
+    <string name="mod_kpi_escalated">Chuyển Quản trị</string>
     <string name="filter_reports_all">Tất cả</string>
     <string name="filter_reports_open">Cần xử lý</string>
     <string name="filter_reports_closed">Đã đóng</string>
@@ -136,13 +178,24 @@
     <string name="tab_admin_skills">Kỹ năng</string>
     <string name="tab_admin_reports">Báo cáo</string>
     <string name="admin_accounts_summary">Tổng: %1$d tài khoản · Đang khóa: %2$d</string>
+    <string name="admin_kpi_total">Tổng tài khoản</string>
+    <string name="admin_kpi_active">Hoạt động</string>
+    <string name="admin_kpi_blocked">Đang khóa</string>
     <string name="switch_blocked">Khóa</string>
     <string name="confirm_toggle_block">Bạn có chắc muốn thay đổi trạng thái khóa của %1$s?</string>
     <string name="dialog_add_skill_title">Thêm kỹ năng mới</string>
     <string name="dialog_edit_skill_title">Cập nhật kỹ năng</string>
     <string name="hint_skill_name">Tên kỹ năng (ví dụ: Kotlin, SQL…)</string>
+    <string name="err_skill_empty">Tên kỹ năng không được để trống</string>
     <string name="confirm_delete_skill">Xóa kỹ năng "%1$s" khỏi danh mục?</string>
     <string name="desc_add_skill">Thêm kỹ năng mới</string>
     <string name="desc_delete_item">Xóa mục</string>
     <string name="desc_logout">Đăng xuất</string>
+    <string name="day_mon">T2</string>
+    <string name="day_tue">T3</string>
+    <string name="day_wed">T4</string>
+    <string name="day_thu">T5</string>
+    <string name="day_fri">T6</string>
+    <string name="day_sat">T7</string>
+    <string name="day_sun">CN</string>
 </resources>

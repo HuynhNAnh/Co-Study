@@ -7,6 +7,21 @@ data class LearningProgress(
     val badges: List<String>
 )
 
+data class WeekDayProgress(
+    val dayIndex: Int,
+    val studied: Boolean,
+    val isToday: Boolean
+)
+
+val ALL_LEARNING_BADGES = listOf(
+    "Chuỗi 3 ngày",
+    "Chuỗi 7 ngày",
+    "Chuỗi 30 ngày",
+    "5 buổi cùng bạn"
+)
+
+private fun toVietnamDayNumber(timestamp: Long): Long = (timestamp + 7 * 3_600_000L) / 86_400_000L
+
 /** Tính chuỗi học tập và huy hiệu từ các buổi học đã hoàn thành (theo ngày Việt Nam UTC+7). */
 fun calculateLearningProgress(
     sessions: List<StudySession>,
@@ -17,11 +32,9 @@ fun calculateLearningProgress(
         it.status == SessionStatus.COMPLETED && (it.ownerId == userId || it.partnerId == userId)
     }
 
-    fun toDayNumber(timestamp: Long): Long = (timestamp + 7 * 3_600_000L) / 86_400_000L
-
-    val today = toDayNumber(now)
+    val today = toVietnamDayNumber(now)
     val studyDays = completed
-        .map { toDayNumber(it.startAt + it.minutes * 60_000L) }
+        .map { toVietnamDayNumber(it.startAt + it.minutes * 60_000L) }
         .filter { it <= today }
         .distinct()
         .sorted()
@@ -63,4 +76,31 @@ fun calculateLearningProgress(
         completedSessions = completed.size,
         badges = badges
     )
+}
+
+/** Trả về trạng thái 7 ngày (T2..CN) trong tuần hiện tại theo giờ Việt Nam (UTC+7). */
+fun calculateWeekProgress(
+    sessions: List<StudySession>,
+    userId: Long,
+    now: Long = System.currentTimeMillis()
+): List<WeekDayProgress> {
+    val today = toVietnamDayNumber(now)
+    // 1970-01-01 là Thứ 5 (index 3 nếu T2 = 0)
+    val todayIndexInWeek = ((today + 3) % 7 + 7).toInt() % 7
+    val mondayDayNumber = today - todayIndexInWeek
+
+    val completedDaySet = sessions
+        .asSequence()
+        .filter { it.status == SessionStatus.COMPLETED && (it.ownerId == userId || it.partnerId == userId) }
+        .map { toVietnamDayNumber(it.startAt + it.minutes * 60_000L) }
+        .toSet()
+
+    return (0..6).map { offset ->
+        val dayNum = mondayDayNumber + offset
+        WeekDayProgress(
+            dayIndex = offset,
+            studied = dayNum in completedDaySet,
+            isToday = offset == todayIndexInWeek
+        )
+    }
 }
