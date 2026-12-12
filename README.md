@@ -36,11 +36,12 @@ Tất cả tài khoản mẫu dùng chung mật khẩu **`123456`** (có sẵn `
     - `ADMIN` → `AdminActivity` (xanh dương `#1D4ED8`)
   - Đăng ký tài khoản Học viên mới dùng **Activity Result API (`StartActivityForResult`)**, tự điền lại email sau khi tạo thành công.
 
-- **Giao diện Học viên — `LearnerActivity` (3 tab dạng pill: Bạn học · Lịch học · Hồ sơ)**:
-  - **Bạn học (`PartnerListFragment`, `PartnerDetailFragment`)**: tìm kiếm theo tên/kỹ năng có nút xóa nhanh; lọc bằng `ChipGroup` (*Tất cả*, *Lời mời & Kết nối* và lọc nhanh theo danh mục kỹ năng); thẻ bạn học hiển thị ảnh đại diện cắt tròn (`ShapeableImageView`), nhãn kỹ năng *Chia sẻ* / *Muốn học*, trạng thái kết nối hoặc `% phù hợp`, điểm đánh giá trung bình từ bảng `Review`; gửi/chấp nhận/từ chối lời mời, gửi email qua **Implicit Intent (`ACTION_SENDTO`)**, gửi báo cáo vi phạm.
-  - **Trò chuyện (`ChatFragment`)**: bong bóng tin nhắn căn trái/phải lưu trong Room, tự ẩn thanh tab đáy khi mở hội thoại (đổi tài khoản trên cùng thiết bị để phản hồi).
+- **Giao diện Học viên — `LearnerActivity` (5 tab dạng pill: Trang chủ · Ghép cặp · Tin nhắn · Lịch học · Cá nhân)**:
+  - **Trang chủ (`LearnerHomeFragment`)**: lời chào kèm ảnh đại diện cắt tròn, banner mở nhanh Ghép cặp, thẻ Streak 7 ngày (`T2–CN`), gợi ý bạn học phù hợp và buổi học sắp tới gần nhất.
+  - **Ghép cặp (`PartnerListFragment`, `PartnerDetailFragment`)**: tìm kiếm theo tên/kỹ năng có nút xóa nhanh; lọc bằng `ChipGroup` (*Tất cả*, *Lời mời & Kết nối* và lọc nhanh theo danh mục kỹ năng); thẻ bạn học hiển thị ảnh đại diện cắt tròn (`ShapeableImageView`), nhãn kỹ năng *Chia sẻ* / *Muốn học*, trạng thái kết nối hoặc `% phù hợp`, điểm đánh giá trung bình từ bảng `Review`; gửi/chấp nhận/từ chối lời mời, gửi email qua **Implicit Intent (`ACTION_SENDTO`)**, gửi báo cáo vi phạm.
+  - **Tin nhắn (`ChatListFragment`, `ChatFragment`)**: danh sách cuộc trò chuyện với bạn học đã kết nối kèm tin nhắn cuối và thời gian; màn hình trò chuyện bong bóng căn trái/phải lưu trong Room, tự ẩn thanh tab đáy khi mở hội thoại (đổi tài khoản trên cùng thiết bị để phản hồi).
   - **Lịch học (`SessionListFragment`)**: dải lịch tuần 7 ngày (`T2–CN`) có chấm đánh dấu ngày có lịch và lọc nhanh theo ngày; bộ chuyển đổi *Sắp tới / Đã hoàn thành*; thẻ buổi học kiểu Timeline theo màu trạng thái; đề xuất lịch (`DatePickerDialog` + `TimePickerDialog`), xác nhận, hủy, hoàn thành sau giờ kết thúc và đánh giá 1–5 sao bằng `RatingBar` (mỗi người 1 lần/buổi).
-  - **Hồ sơ & Chuỗi học tập (`LearnerProfileFragment`)**: ảnh đại diện cắt tròn chọn bằng `ActivityResultContracts.GetContent()` (lưu vào **Internal Storage** `filesDir`); **thẻ Streak cam đào có dòng 7 ngày học trong tuần (`T2–CN`)**, 3 thẻ KPI (*Chuỗi hiện tại / Kỷ lục / Buổi đã học*), bộ huy hiệu (`Chuỗi 3/7/30 ngày`, `5 buổi cùng bạn`); form `TextInputLayout` kèm chip kỹ năng chạm để thêm/bớt nhanh.
+  - **Cá nhân (`LearnerProfileFragment`)**: ảnh đại diện cắt tròn chọn bằng `ActivityResultContracts.GetContent()` (lưu vào **Internal Storage** `filesDir`); **thẻ Streak cam đào có dòng 7 ngày học trong tuần (`T2–CN`)**, 3 thẻ KPI (*Chuỗi hiện tại / Kỷ lục / Buổi đã học*), bộ huy hiệu (`Chuỗi 3/7/30 ngày`, `5 buổi cùng bạn`); form `TextInputLayout` kèm chip kỹ năng chạm để thêm/bớt nhanh.
 
 - **Giao diện Kiểm duyệt viên — `ModeratorActivity`**:
   - 3 thẻ KPI hàng đợi báo cáo (*Mới tiếp nhận / Đang xử lý / Chuyển Quản trị*).
@@ -87,10 +88,10 @@ Tất cả tài khoản mẫu dùng chung mật khẩu **`123456`** (có sẵn `
   - `ViewExtensions.kt`: các hàm mở rộng Kotlin cho `Context`, `View`, `EditText`, hộp thoại xác nhận, định dạng ngày/giờ/nhãn, hiển thị avatar tròn, tính `% phù hợp` kỹ năng và lưu ảnh vào `filesDir`.
 - `ui/`
   - `auth/`: `LoginActivity`, `RegisterActivity`, `AuthIntentKeys`.
-  - `learner/`: `LearnerActivity`, `PartnerListFragment`, `PartnerDetailFragment`, `ChatFragment`, `SessionListFragment`, `LearnerProfileFragment`, `LearnerDialogs`.
+  - `learner/`: `LearnerActivity`, `LearnerHomeFragment`, `PartnerListFragment`, `PartnerDetailFragment`, `ChatListFragment`, `ChatFragment`, `SessionListFragment`, `LearnerProfileFragment`, `LearnerDialogs`.
   - `moderator/`: `ModeratorActivity`, `ModerationListFragment`, `ReportDetailFragment`.
   - `admin/`: `AdminActivity`, `AdminAccountsFragment`, `AdminSkillsFragment`, `SkillDialogFragment`.
-  - `adapter/`: `CourseAdapters.kt` (`PartnerListAdapter`, `CardListAdapter`, `AdminAccountAdapter`, `SessionListAdapter`, `ChatMessageAdapter`).
+  - `adapter/`: `CourseAdapters.kt` (`PartnerListAdapter`, `ConversationListAdapter`, `CardListAdapter`, `AdminAccountAdapter`, `SessionListAdapter`, `ChatMessageAdapter`).
 
 Các ảnh thiết kế tham khảo trong thư mục `figma/` được giữ nguyên để đối chiếu giao diện.
 
