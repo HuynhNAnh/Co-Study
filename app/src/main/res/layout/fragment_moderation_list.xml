@@ -128,6 +128,39 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/layoutErrorBanner"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_lg"
+        android:layout_marginTop="@dimen/space_sm"
+        android:background="@drawable/bg_input_box"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_md"
+        android:paddingVertical="@dimen/space_sm"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutModKpis">
+
+        <TextView
+            android:id="@+id/tvErrorBanner"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/status_danger"
+            android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRetryReports"
+            style="@style/Widget.CoStudy.Button.Outlined.Compact"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_sm"
+            android:text="@string/action_retry" />
+    </LinearLayout>
+
+    <LinearLayout
         android:id="@+id/layoutSearchReports"
         android:layout_width="0dp"
         android:layout_height="48dp"
@@ -140,7 +173,7 @@
         android:paddingEnd="@dimen/space_xs"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/layoutModKpis">
+        app:layout_constraintTop_toBottomOf="@id/layoutErrorBanner">
 
         <ImageView
             android:layout_width="20dp"
@@ -163,43 +196,74 @@
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_secondary"
             android:textSize="14sp" />
+
+        <ImageButton
+            android:id="@+id/btnClearSearchReports"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/desc_clear_search"
+            android:src="@drawable/ic_close_small"
+            android:visibility="gone" />
     </LinearLayout>
 
-    <com.google.android.material.chip.ChipGroup
-        android:id="@+id/chipGroupReportFilter"
+    <HorizontalScrollView
+        android:id="@+id/scrollReportChips"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_lg"
         android:layout_marginTop="@dimen/space_sm"
-        app:selectionRequired="true"
-        app:singleLine="true"
-        app:singleSelection="true"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/space_lg"
+        android:scrollbars="none"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/layoutSearchReports">
 
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chipReportsAll"
-            style="@style/Widget.CoStudy.FilterChip"
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupReportFilter"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:checked="true"
-            android:text="@string/filter_reports_all" />
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true">
 
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chipReportsOpen"
-            style="@style/Widget.CoStudy.FilterChip"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/filter_reports_open" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipReportsAll"
+                style="@style/Widget.CoStudy.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/filter_reports_all" />
 
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chipReportsClosed"
-            style="@style/Widget.CoStudy.FilterChip"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/filter_reports_closed" />
-    </com.google.android.material.chip.ChipGroup>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipReportsOpen"
+                style="@style/Widget.CoStudy.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/filter_reports_open" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipReportsNeedInfo"
+                style="@style/Widget.CoStudy.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/filter_reports_need_info" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipReportsEscalated"
+                style="@style/Widget.CoStudy.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/filter_reports_escalated" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipReportsClosed"
+                style="@style/Widget.CoStudy.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/filter_reports_closed" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvReports"
@@ -208,14 +272,14 @@
         android:layout_marginTop="@dimen/space_xs"
         android:clipToPadding="false"
         android:paddingTop="@dimen/space_xs"
-        android:paddingBottom="@dimen/space_lg"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:paddingBottom="@dimen/space_sm"
+        app:layout_constraintBottom_toTopOf="@id/layoutPagination"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/chipGroupReportFilter" />
+        app:layout_constraintTop_toBottomOf="@id/scrollReportChips" />
 
     <LinearLayout
-        android:id="@+id/layoutEmpty"
+        android:id="@+id/layoutLoading"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"
@@ -226,12 +290,85 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/rvReports">
 
+        <ProgressBar
+            android:layout_width="32dp"
+            android:layout_height="32dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:text="@string/state_loading"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/layoutEmpty"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/space_lg"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/rvReports"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/rvReports">
+
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_report_flag"
+            app:tint="@color/border_stroke" />
+
         <TextView
             android:id="@+id/tvEmptyReports"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
             android:text="@string/empty_list"
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/layoutPagination"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/card_surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_lg"
+        android:paddingVertical="@dimen/space_xs"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPrevPage"
+            style="@style/Widget.CoStudy.Button.Outlined.Compact"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/page_prev" />
+
+        <TextView
+            android:id="@+id/tvPageIndicator"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnNextPage"
+            style="@style/Widget.CoStudy.Button.Outlined.Compact"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/page_next" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
