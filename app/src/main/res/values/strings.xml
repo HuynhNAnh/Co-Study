@@ -186,14 +186,123 @@
     <string name="mod_kpi_escalated">Chuyển Quản trị</string>
     <string name="filter_reports_all">Tất cả</string>
     <string name="filter_reports_open">Cần xử lý</string>
+    <string name="filter_reports_need_info">Chờ bổ sung</string>
+    <string name="filter_reports_escalated">Chuyển Quản trị</string>
     <string name="filter_reports_closed">Đã đóng</string>
     <string name="report_detail_title">Chi tiết báo cáo #%1$d</string>
     <string name="hint_decision">Nhập ghi chú quyết định xử lý…</string>
     <string name="btn_mark_in_review">Tiếp nhận xử lý</string>
+    <string name="btn_request_user_info">Yêu cầu User bổ sung</string>
     <string name="btn_escalate_admin">Chuyển Quản trị</string>
-    <string name="btn_resolve_report">Đã xử lý</string>
-    <string name="btn_dismiss_report">Bác bỏ</string>
+    <string name="btn_resubmit_admin">Bổ sung &amp; Chuyển lại Admin</string>
+    <string name="btn_admin_request_info">Yêu cầu KDV bổ sung</string>
+    <string name="btn_resolve_report">Xử lý vi phạm &amp; Đóng</string>
+    <string name="btn_dismiss_report">Bác bỏ báo cáo</string>
     <string name="confirm_report_action">Xác nhận cập nhật trạng thái báo cáo thành "%1$s"?</string>
+
+    <!-- Tabs & Màn hình mở rộng của Kiểm duyệt viên -->
+    <string name="tab_mod_home">Tổng quan</string>
+    <string name="tab_mod_reports">Báo cáo</string>
+    <string name="tab_mod_proofs">Minh chứng</string>
+    <string name="tab_mod_alerts">Thông báo</string>
+    <string name="tab_mod_profile">Hồ sơ</string>
+
+    <string name="mod_home_greeting">Xin chào, %1$s!</string>
+    <string name="mod_home_sub">Hôm nay có gì cần kiểm duyệt?</string>
+    <string name="mod_hero_title">Giữ môi trường học tập\nan toàn &amp; minh bạch.</string>
+    <string name="mod_hero_desc">Theo dõi hàng đợi báo cáo, duyệt minh chứng kỹ năng và đối chiếu phản ánh buổi học.</string>
+    <string name="mod_hero_cta">Mở hàng đợi báo cáo</string>
+    <string name="mod_kpi_pending_proofs">Minh chứng chờ</string>
+    <string name="mod_kpi_need_info">Chờ bổ sung</string>
+    <string name="mod_section_priority">Hồ sơ cần ưu tiên xử lý</string>
+    <string name="mod_section_tools">Công cụ kiểm duyệt nhanh</string>
+    <string name="mod_tool_lookup_title">Tra cứu buổi học &amp; huy hiệu</string>
+    <string name="mod_tool_lookup_desc">Đối chiếu phản ánh của học viên về kết quả ghi nhận buổi học và chuỗi ngày học.</string>
+    <string name="mod_tool_proofs_title">Hàng đợi minh chứng kỹ năng</string>
+    <string name="mod_tool_proofs_desc">Có %1$d hồ sơ minh chứng đang chờ kiểm duyệt.</string>
+    <string name="mod_home_no_urgent">Hiện không có hồ sơ báo cáo nào đang chờ xử lý.</string>
+
+    <!-- Phân trang & Trạng thái tải / lỗi -->
+    <string name="page_prev">Trang trước</string>
+    <string name="page_next">Trang sau</string>
+    <string name="page_indicator">Trang %1$d / %2$d (%3$d mục)</string>
+    <string name="state_loading">Đang tải dữ liệu…</string>
+    <string name="action_retry">Thử lại</string>
+
+    <!-- Chi tiết báo cáo: Bằng chứng, Hành động, Lịch sử -->
+    <string name="report_section_evidence">Bằng chứng đính kèm</string>
+    <string name="report_no_evidence">Người báo cáo chưa cung cấp bằng chứng chi tiết.</string>
+    <string name="report_section_history">Lịch sử xử lý</string>
+    <string name="report_history_empty">Chưa có lịch sử xử lý nào cho báo cáo này.</string>
+    <string name="report_action_taken_label">Biện pháp đã áp dụng: %1$s</string>
+    <string name="report_category_format">Phân loại: %1$s · %2$s</string>
+    <string name="report_parties_format">Người báo cáo: %1$s\nNgười bị báo cáo: %2$s</string>
+    <string name="report_reason_format">Nội dung: %1$s</string>
+    <string name="report_decision_format">Ghi chú gần nhất: %1$s</string>
+    <string name="report_notice_escalated">Báo cáo đã được chuyển Quản trị viên xử lý. Kiểm duyệt viên chỉ có quyền theo dõi.</string>
+    <string name="report_notice_admin_return">Quản trị viên đã trả hồ sơ và yêu cầu Kiểm duyệt viên bổ sung thông tin trước khi chuyển lại.</string>
+    <string name="report_notice_closed">Báo cáo này đã đóng và lưu vào lịch sử xử lý.</string>
+    <string name="dialog_resolve_title">Chọn biện pháp xử lý vi phạm</string>
+    <string name="dialog_request_info_title">Yêu cầu người dùng bổ sung thông tin</string>
+    <string name="dialog_admin_return_title">Yêu cầu Kiểm duyệt viên bổ sung</string>
+    <string name="dialog_resubmit_admin_title">Bổ sung &amp; Chuyển lại Quản trị viên</string>
+    <string name="dialog_escalate_title">Chuyển báo cáo lên Quản trị viên</string>
+    <string name="dialog_dismiss_title">Xác nhận bác bỏ báo cáo</string>
+    <string name="action_warning_only">Gửi cảnh báo tài khoản</string>
+    <string name="action_hide_content">Ẩn nội dung vi phạm</string>
+    <string name="action_warning_and_hide">Cảnh báo và ẩn nội dung</string>
+    <string name="err_note_required">Vui lòng nhập ghi chú hoặc lý do cụ thể</string>
+
+    <!-- Minh chứng kỹ năng -->
+    <string name="proofs_header_title">Duyệt minh chứng kỹ năng</string>
+    <string name="proofs_header_subtitle">Xác minh năng lực thực tế trước khi gắn nhãn kỹ năng</string>
+    <string name="proofs_search_hint">Tìm theo học viên, kỹ năng hoặc tiêu đề…</string>
+    <string name="proofs_kpi_pending">Chờ duyệt</string>
+    <string name="proofs_kpi_approved">Đã duyệt</string>
+    <string name="proofs_kpi_rejected">Đã từ chối</string>
+    <string name="proofs_empty">Chưa có hồ sơ minh chứng kỹ năng phù hợp.</string>
+    <string name="proof_detail_title">Minh chứng #%1$d</string>
+    <string name="proof_section_evidence">Nội dung minh chứng</string>
+    <string name="proof_learner_format">Học viên: %1$s (%2$s)</string>
+    <string name="proof_skill_format">Kỹ năng đề xuất: %1$s</string>
+    <string name="proof_review_result_format">Người duyệt: %1$s\nGhi chú: %2$s</string>
+    <string name="hint_proof_note">Nhập nhận xét duyệt hoặc lý do từ chối…</string>
+    <string name="btn_approve_proof">Duyệt minh chứng</string>
+    <string name="btn_reject_proof">Từ chối minh chứng</string>
+    <string name="dialog_approve_proof_title">Xác nhận duyệt minh chứng</string>
+    <string name="dialog_reject_proof_title">Từ chối minh chứng kỹ năng</string>
+
+    <!-- Tra cứu phản ánh buổi học & huy hiệu -->
+    <string name="lookup_header_title">Tra cứu buổi học &amp; huy hiệu</string>
+    <string name="lookup_header_subtitle">Đối chiếu số buổi hoàn thành, chuỗi ngày học và huy hiệu của từng học viên</string>
+    <string name="lookup_search_hint">Tìm học viên theo tên hoặc email…</string>
+    <string name="lookup_select_learner">Chọn học viên để đối chiếu:</string>
+    <string name="lookup_sessions_title">Danh sách buổi học ghi nhận (%1$d)</string>
+    <string name="lookup_no_learner">Không tìm thấy học viên phù hợp.</string>
+    <string name="lookup_no_sessions">Học viên này chưa có buổi học nào trong hệ thống.</string>
+    <string name="lookup_counted_streak">Được tính vào chuỗi ngày &amp; huy hiệu (UTC+7)</string>
+    <string name="lookup_counted_same_day">Trùng ngày với buổi khác — chỉ tính 1 ngày chuỗi (UTC+7)</string>
+    <string name="lookup_future_not_counted">Chưa tính chuỗi (giờ kết thúc đang ở tương lai)</string>
+    <string name="lookup_not_counted_streak">Chưa tính chuỗi (chỉ buổi đã hoàn thành mới được tính)</string>
+
+    <!-- Thông báo kiểm duyệt -->
+    <string name="alerts_header_title">Thông báo kiểm duyệt</string>
+    <string name="alerts_header_subtitle">Cập nhật báo cáo mới, yêu cầu từ Admin và minh chứng chờ duyệt</string>
+    <string name="alerts_filter_all">Tất cả</string>
+    <string name="alerts_filter_unread">Chưa đọc (%1$d)</string>
+    <string name="alerts_mark_all_read">Đọc tất cả</string>
+    <string name="alerts_empty">Hiện chưa có thông báo kiểm duyệt nào.</string>
+    <string name="alerts_unread_badge">Mới</string>
+    <string name="mod_unread_pill">%1$d mới</string>
+
+    <!-- Hồ sơ & Cài đặt Kiểm duyệt viên -->
+    <string name="mod_profile_permissions_title">Phạm vi quyền hạn Kiểm duyệt viên</string>
+    <string name="mod_profile_permissions_body">• Tiếp nhận, yêu cầu User bổ sung thông tin, cảnh báo/ẩn nội dung và bác bỏ báo cáo trong thẩm quyền.\n• Chuyển hồ sơ vi phạm nghiêm trọng lên Quản trị viên và bổ sung lại khi Admin yêu cầu.\n• Duyệt hoặc từ chối minh chứng kỹ năng của học viên.\n• Tra cứu kết quả buổi học, chuỗi ngày học và huy hiệu khi có phản ánh.\n• Không có quyền khóa/mở tài khoản hoặc sửa danh mục kỹ năng hệ thống.</string>
+    <string name="mod_settings_title">Cài đặt kiểm duyệt</string>
+    <string name="mod_setting_confirm_action">Hỏi xác nhận trước khi cập nhật báo cáo</string>
+    <string name="mod_setting_default_open">Mặc định lọc "Cần xử lý" khi mở Báo cáo</string>
+    <string name="mod_profile_edit_title">Cập nhật thông tin cá nhân</string>
+    <string name="mod_btn_logout">Đăng xuất tài khoản</string>
 
     <!-- Quản trị viên (Admin) -->
     <string name="tab_admin_accounts">Tài khoản</string>
