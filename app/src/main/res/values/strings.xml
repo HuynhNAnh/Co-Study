@@ -61,10 +61,32 @@
     <string name="greeting_learner">Chào %1$s!</string>
     <string name="greeting_sub">Hôm nay mình cùng học gì?</string>
 
-    <!-- Tabs Học viên -->
-    <string name="tab_partners">Bạn học</string>
+    <!-- Tabs Học viên (5 tab) -->
+    <string name="tab_home">Trang chủ</string>
+    <string name="tab_partners">Ghép cặp</string>
+    <string name="tab_messages">Tin nhắn</string>
     <string name="tab_sessions">Lịch học</string>
-    <string name="tab_profile">Hồ sơ</string>
+    <string name="tab_profile">Cá nhân</string>
+
+    <!-- Trang chủ Học viên -->
+    <string name="home_hero_title">Trao kỹ năng.\nNhận kiến thức.</string>
+    <string name="home_hero_desc">Kết nối bạn học cùng chí hướng, trao đổi kỹ năng và tiến bộ cùng nhau.</string>
+    <string name="home_hero_cta">Tìm bạn học</string>
+    <string name="home_section_partners">Bạn học phù hợp</string>
+    <string name="home_section_upcoming">Buổi học sắp tới</string>
+    <string name="home_see_all">Xem tất cả</string>
+    <string name="home_btn_connect">Kết nối</string>
+    <string name="home_no_partner">Chưa có bạn học gợi ý khác.</string>
+    <string name="home_no_upcoming">Chưa có buổi học sắp tới. Kết nối bạn học để đề xuất lịch ngay!</string>
+
+    <!-- Danh sách Tin nhắn -->
+    <string name="messages_header_title">Tin nhắn</string>
+    <string name="messages_header_subtitle">Trò chuyện trực tiếp với bạn học đã kết nối</string>
+    <string name="messages_search_hint">Tìm kiếm theo tên hoặc nội dung tin nhắn…</string>
+    <string name="messages_empty">Chưa có cuộc trò chuyện nào.\nHãy kết nối bạn học ở tab Ghép cặp để bắt đầu nhắn tin.</string>
+    <string name="messages_go_partners">Đi tới Ghép cặp</string>
+    <string name="messages_no_message_yet">Đã kết nối · Chạm để gửi lời chào đầu tiên!</string>
+    <string name="messages_you_prefix">Bạn: %1$s</string>
 
     <!-- Màn hình Bạn học & Chi tiết -->
     <string name="partners_header_title">Tìm bạn cùng tiến</string>

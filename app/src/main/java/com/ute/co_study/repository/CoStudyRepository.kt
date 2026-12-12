@@ -20,6 +20,7 @@ class CoStudyRepository(private val dao: CoStudyDao) {
     val allSkills: Flow<List<Skill>> = dao.getAllSkills()
     val allConnections: Flow<List<Connection>> = dao.getAllConnections()
     val allSessions: Flow<List<StudySession>> = dao.getAllSessions()
+    val allMessages: Flow<List<ChatMessage>> = dao.getAllMessages()
     val allReports: Flow<List<Report>> = dao.getAllReports()
     val allReviews: Flow<List<Review>> = dao.getAllReviews()
 

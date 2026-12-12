@@ -12,6 +12,7 @@ import com.ute.co_study.R
 import com.ute.co_study.databinding.ItemAccountRowBinding
 import com.ute.co_study.databinding.ItemCardRowBinding
 import com.ute.co_study.databinding.ItemChatMessageBinding
+import com.ute.co_study.databinding.ItemConversationRowBinding
 import com.ute.co_study.databinding.ItemPartnerRowBinding
 import com.ute.co_study.databinding.ItemSessionRowBinding
 import com.ute.co_study.model.Account
@@ -363,6 +364,60 @@ class ChatMessageAdapter :
             oldItem.id == newItem.id
 
         override fun areContentsTheSame(oldItem: ChatMessageItem, newItem: ChatMessageItem): Boolean =
+            oldItem == newItem
+    }
+}
+
+data class ConversationItem(
+    val partnerId: Long,
+    val partnerName: String,
+    val avatarPath: String,
+    val lastMessagePreview: String,
+    val timeLabel: String,
+    val skillTag: String,
+    val sortTimestamp: Long
+)
+
+class ConversationListAdapter(
+    private val onConversationClick: (ConversationItem) -> Unit
+) : ListAdapter<ConversationItem, ConversationListAdapter.ConversationViewHolder>(ConversationDiffCallback()) {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ConversationViewHolder {
+        val binding = ItemConversationRowBinding.inflate(
+            LayoutInflater.from(parent.context), parent, false
+        )
+        return ConversationViewHolder(binding)
+    }
+
+    override fun onBindViewHolder(holder: ConversationViewHolder, position: Int) {
+        holder.bind(getItem(position))
+    }
+
+    inner class ConversationViewHolder(
+        private val binding: ItemConversationRowBinding
+    ) : RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(item: ConversationItem) {
+            val ctx = binding.root.context
+            with(binding) {
+                bindAvatar(imgConvAvatar, tvConvInitial, item.partnerName, item.avatarPath)
+                tvConvName.text = item.partnerName
+                tvConvTime.text = item.timeLabel
+                tvConvTime.visibleIf(item.timeLabel.isNotEmpty())
+                tvConvPreview.text = item.lastMessagePreview
+                tvConvSkill.text = item.skillTag
+                tvConvSkill.visibleIf(item.skillTag.isNotEmpty())
+                tvConvSkill.background?.mutate()?.setTint(ContextCompat.getColor(ctx, R.color.chip_share_bg))
+                root.setOnClickListener { onConversationClick(item) }
+            }
+        }
+    }
+
+    class ConversationDiffCallback : DiffUtil.ItemCallback<ConversationItem>() {
+        override fun areItemsTheSame(oldItem: ConversationItem, newItem: ConversationItem): Boolean =
+            oldItem.partnerId == newItem.partnerId
+
+        override fun areContentsTheSame(oldItem: ConversationItem, newItem: ConversationItem): Boolean =
             oldItem == newItem
     }
 }

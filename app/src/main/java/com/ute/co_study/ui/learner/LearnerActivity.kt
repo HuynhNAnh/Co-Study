@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
@@ -34,7 +35,7 @@ class LearnerActivity : AppCompatActivity() {
         CoStudyViewModelFactory(repository)
     }
 
-    private var selectedTab: String = TAB_PARTNERS
+    private var selectedTab: String = TAB_HOME
     private var learnerFullName: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,7 +50,7 @@ class LearnerActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         viewModel.setCurrentUserId(currentUserId)
-        selectedTab = savedInstanceState?.getString(KEY_SELECTED_TAB) ?: TAB_PARTNERS
+        selectedTab = savedInstanceState?.getString(KEY_SELECTED_TAB) ?: TAB_HOME
 
         setupListeners()
         observeViewModel()
@@ -63,7 +64,7 @@ class LearnerActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             supportFragmentManager.commit {
                 setReorderingAllowed(true)
-                replace(R.id.fragmentContainer, PartnerListFragment())
+                replace(R.id.fragmentContainer, LearnerHomeFragment())
             }
         }
         syncTopAndBottomChrome()
@@ -72,6 +73,40 @@ class LearnerActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(KEY_SELECTED_TAB, selectedTab)
+    }
+
+    fun openHomeTab() = switchTab(TAB_HOME, LearnerHomeFragment())
+
+    fun openPartnersTab() = switchTab(TAB_PARTNERS, PartnerListFragment())
+
+    fun openMessagesTab() = switchTab(TAB_MESSAGES, ChatListFragment())
+
+    fun openSessionsTab() = switchTab(TAB_SESSIONS, SessionListFragment())
+
+    fun openProfileTab() = switchTab(TAB_PROFILE, LearnerProfileFragment())
+
+    fun openPartnerDetail(partnerId: Long) {
+        supportFragmentManager.setFragmentResult(
+            PartnerDetailFragment.RESULT_KEY_PARTNER,
+            bundleOf(PartnerDetailFragment.KEY_PARTNER_ID to partnerId)
+        )
+        supportFragmentManager.commit {
+            setReorderingAllowed(true)
+            replace(R.id.fragmentContainer, PartnerDetailFragment())
+            addToBackStack(null)
+        }
+    }
+
+    fun openChatWithPartner(partnerId: Long) {
+        supportFragmentManager.setFragmentResult(
+            ChatFragment.RESULT_KEY_CHAT,
+            bundleOf(ChatFragment.KEY_PARTNER_ID to partnerId)
+        )
+        supportFragmentManager.commit {
+            setReorderingAllowed(true)
+            replace(R.id.fragmentContainer, ChatFragment())
+            addToBackStack(null)
+        }
     }
 
     fun updateSubScreenHeader(title: String, subtitle: String = "") {
@@ -85,9 +120,11 @@ class LearnerActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         with(binding) {
-            btnTabPartners.setOnClickListener { switchTab(TAB_PARTNERS, PartnerListFragment()) }
-            btnTabSessions.setOnClickListener { switchTab(TAB_SESSIONS, SessionListFragment()) }
-            btnTabProfile.setOnClickListener { switchTab(TAB_PROFILE, LearnerProfileFragment()) }
+            btnTabHome.setOnClickListener { openHomeTab() }
+            btnTabPartners.setOnClickListener { openPartnersTab() }
+            btnTabMessages.setOnClickListener { openMessagesTab() }
+            btnTabSessions.setOnClickListener { openSessionsTab() }
+            btnTabProfile.setOnClickListener { openProfileTab() }
 
             btnBackNav.setOnClickListener {
                 supportFragmentManager.popBackStack()
@@ -138,7 +175,9 @@ class LearnerActivity : AppCompatActivity() {
         val activeBg = ContextCompat.getColor(this, R.color.primary_green)
         val activeFg = ContextCompat.getColor(this, R.color.white)
         val inactiveFg = ContextCompat.getColor(this, R.color.text_secondary)
+        styleTabButton(binding.btnTabHome, selectedTab == TAB_HOME, activeBg, activeFg, inactiveFg)
         styleTabButton(binding.btnTabPartners, selectedTab == TAB_PARTNERS, activeBg, activeFg, inactiveFg)
+        styleTabButton(binding.btnTabMessages, selectedTab == TAB_MESSAGES, activeBg, activeFg, inactiveFg)
         styleTabButton(binding.btnTabSessions, selectedTab == TAB_SESSIONS, activeBg, activeFg, inactiveFg)
         styleTabButton(binding.btnTabProfile, selectedTab == TAB_PROFILE, activeBg, activeFg, inactiveFg)
     }
@@ -183,7 +222,9 @@ class LearnerActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_SELECTED_TAB = "KEY_SELECTED_TAB"
+        private const val TAB_HOME = "HOME"
         private const val TAB_PARTNERS = "PARTNERS"
+        private const val TAB_MESSAGES = "MESSAGES"
         private const val TAB_SESSIONS = "SESSIONS"
         private const val TAB_PROFILE = "PROFILE"
     }

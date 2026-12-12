@@ -31,6 +31,9 @@ interface CoStudyDao {
     @Query("SELECT * FROM sessions ORDER BY start_at DESC")
     fun getAllSessions(): Flow<List<StudySession>>
 
+    @Query("SELECT * FROM messages ORDER BY created_at DESC, id DESC")
+    fun getAllMessages(): Flow<List<ChatMessage>>
+
     @Query(
         "SELECT * FROM messages WHERE (sender_id = :userA AND recipient_id = :userB) " +
             "OR (sender_id = :userB AND recipient_id = :userA) ORDER BY created_at ASC, id ASC"
