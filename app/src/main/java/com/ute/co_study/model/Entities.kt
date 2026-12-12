@@ -29,6 +29,8 @@ data class Account(
     val learnSkills: String = "",
     @ColumnInfo(name = "blocked")
     val blocked: Boolean = false,
+    @ColumnInfo(name = "lock_reason")
+    val lockReason: String = "",
     @ColumnInfo(name = "avatar_path")
     val avatarPath: String = ""
 )
@@ -236,4 +238,44 @@ data class Review(
     val stars: Int,
     @ColumnInfo(name = "comment")
     val comment: String
+)
+
+@Entity(tableName = "system_config")
+data class SystemConfig(
+    @PrimaryKey
+    val id: Long = 1L,
+    @ColumnInfo(name = "daily_invite_limit")
+    val dailyInviteLimit: Int = 10,
+    @ColumnInfo(name = "min_study_minutes")
+    val minStudyMinutes: Int = 25,
+    @ColumnInfo(name = "confirm_hours")
+    val confirmHours: Int = 48,
+    @ColumnInfo(name = "streak_milestone_1")
+    val streakMilestone1: Int = 3,
+    @ColumnInfo(name = "streak_milestone_2")
+    val streakMilestone2: Int = 7,
+    @ColumnInfo(name = "streak_milestone_3")
+    val streakMilestone3: Int = 30,
+    @ColumnInfo(name = "partner_session_badge_count")
+    val partnerSessionBadgeCount: Int = 5,
+    @ColumnInfo(name = "report_deadline_hours")
+    val reportDeadlineHours: Int = 168
+)
+
+@Entity(tableName = "audit_logs")
+data class AuditLog(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    @ColumnInfo(name = "actor_id")
+    val actorId: Long,
+    @ColumnInfo(name = "actor_name")
+    val actorName: String,
+    @ColumnInfo(name = "action")
+    val action: String,
+    @ColumnInfo(name = "target_label")
+    val targetLabel: String,
+    @ColumnInfo(name = "reason")
+    val reason: String,
+    @ColumnInfo(name = "created_at")
+    val createdAt: Long = System.currentTimeMillis()
 )

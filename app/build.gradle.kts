@@ -43,6 +43,7 @@ dependencies {
 
     // Room Persistence Library + KSP
     implementation("androidx.room:room-runtime:$roomVersion")
+    implementation("androidx.room:room-ktx:$roomVersion")
     ksp("androidx.room:room-compiler:$roomVersion")
 
     // Fragment, RecyclerView & Lifecycle (ViewModel + LiveData)
@@ -60,6 +61,7 @@ dependencies {
 
     // Testing
     testImplementation(libs.junit)
+    androidTestImplementation("androidx.room:room-testing:$roomVersion")
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 }

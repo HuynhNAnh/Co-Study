@@ -155,7 +155,8 @@ data class AccountRow(
 )
 
 class AdminAccountAdapter(
-    private val onToggleBlock: (Account) -> Unit
+    private val onToggleBlock: (Account) -> Unit,
+    private val onItemClick: (Account) -> Unit = {}
 ) : ListAdapter<AccountRow, AdminAccountAdapter.AccountViewHolder>(AccountDiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AccountViewHolder {
@@ -177,11 +178,12 @@ class AdminAccountAdapter(
             val account = row.account
             val context = binding.root.context
             val roleColorRes = when (account.role) {
-                Role.ADMIN -> R.color.role_admin
+                Role.ADMIN -> R.color.primary_green
                 Role.MODERATOR -> R.color.role_moderator
                 else -> R.color.primary_green
             }
             with(binding) {
+                root.setOnClickListener { onItemClick(account) }
                 bindAvatar(imgAccountAvatar, tvAvatar, account.fullName, account.avatarPath, roleColorRes)
                 tvAccountName.text = account.fullName
                 tvAccountMeta.text = "${account.email} · ${account.role.toRoleLabel()}"

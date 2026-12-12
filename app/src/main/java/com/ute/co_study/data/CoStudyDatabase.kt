@@ -7,6 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.ute.co_study.model.Account
+import com.ute.co_study.model.AuditLog
 import com.ute.co_study.model.ChatMessage
 import com.ute.co_study.model.Connection
 import com.ute.co_study.model.ModerationNotification
@@ -16,6 +17,7 @@ import com.ute.co_study.model.Review
 import com.ute.co_study.model.Skill
 import com.ute.co_study.model.SkillProof
 import com.ute.co_study.model.StudySession
+import com.ute.co_study.model.SystemConfig
 
 @Database(
     entities = [
@@ -28,9 +30,11 @@ import com.ute.co_study.model.StudySession
         ReportHistory::class,
         SkillProof::class,
         ModerationNotification::class,
-        Review::class
+        Review::class,
+        SystemConfig::class,
+        AuditLog::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class CoStudyDatabase : RoomDatabase() {
@@ -102,13 +106,51 @@ abstract class CoStudyDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE accounts ADD COLUMN lock_reason TEXT NOT NULL DEFAULT ''")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `system_config` (
+                        `id` INTEGER NOT NULL,
+                        `daily_invite_limit` INTEGER NOT NULL,
+                        `min_study_minutes` INTEGER NOT NULL,
+                        `confirm_hours` INTEGER NOT NULL,
+                        `streak_milestone_1` INTEGER NOT NULL,
+                        `streak_milestone_2` INTEGER NOT NULL,
+                        `streak_milestone_3` INTEGER NOT NULL,
+                        `partner_session_badge_count` INTEGER NOT NULL,
+                        `report_deadline_hours` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `audit_logs` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `actor_id` INTEGER NOT NULL,
+                        `actor_name` TEXT NOT NULL,
+                        `action` TEXT NOT NULL,
+                        `target_label` TEXT NOT NULL,
+                        `reason` TEXT NOT NULL,
+                        `created_at` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun getDatabase(context: Context): CoStudyDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     CoStudyDatabase::class.java,
                     "costudy_database.db"
-                ).addMigrations(MIGRATION_1_2).build()
+                )
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .fallbackToDestructiveMigration(dropAllTables = true)
+                    .build()
                 INSTANCE = instance
                 instance
             }

@@ -6,6 +6,7 @@
     android:background="@color/bg_surface"
     android:fitsSystemWindows="true">
 
+    <!-- Thanh tiêu đề sáng đồng bộ với giao diện Người dùng Co-Study -->
     <LinearLayout
         android:id="@+id/layoutTopBar"
         android:layout_width="0dp"
@@ -36,7 +37,7 @@
             android:layout_height="28dp"
             android:contentDescription="@string/app_name"
             android:src="@drawable/ic_book_logo"
-            app:tint="@color/role_admin" />
+            app:tint="@color/primary_green" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -52,8 +53,8 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/toolbar_admin"
-                android:textColor="@color/role_admin"
-                android:textSize="18sp"
+                android:textColor="@color/primary_green"
+                android:textSize="19sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -105,6 +106,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
+    <!-- Thanh điều hướng 5 tab dạng pill xanh ngọc đồng bộ với Học viên -->
     <LinearLayout
         android:id="@+id/layoutBottomTabs"
         android:layout_width="0dp"
@@ -112,30 +114,41 @@
         android:background="@color/card_surface"
         android:elevation="8dp"
         android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/space_md"
-        android:paddingVertical="@dimen/space_sm"
-        android:weightSum="3"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="6dp"
+        android:weightSum="5"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnTabAccounts"
-            style="@style/Widget.CoStudy.TabButton"
+            android:id="@+id/btnTabHome"
+            style="@style/Widget.CoStudy.TabButton.Nav5"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/space_xs"
+            android:layout_marginHorizontal="2dp"
+            android:layout_weight="1"
+            android:text="@string/tab_admin_home"
+            app:icon="@drawable/ic_home"
+            app:iconGravity="textTop" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTabAccounts"
+            style="@style/Widget.CoStudy.TabButton.Nav5"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="2dp"
             android:layout_weight="1"
             android:text="@string/tab_admin_accounts"
-            app:icon="@drawable/ic_person"
+            app:icon="@drawable/ic_study_partners"
             app:iconGravity="textTop" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnTabSkills"
-            style="@style/Widget.CoStudy.TabButton"
+            style="@style/Widget.CoStudy.TabButton.Nav5"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/space_xs"
+            android:layout_marginHorizontal="2dp"
             android:layout_weight="1"
             android:text="@string/tab_admin_skills"
             app:icon="@drawable/ic_check"
@@ -143,13 +156,24 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnTabReports"
-            style="@style/Widget.CoStudy.TabButton"
+            style="@style/Widget.CoStudy.TabButton.Nav5"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/space_xs"
+            android:layout_marginHorizontal="2dp"
             android:layout_weight="1"
             android:text="@string/tab_admin_reports"
             app:icon="@drawable/ic_message"
+            app:iconGravity="textTop" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTabProfile"
+            style="@style/Widget.CoStudy.TabButton.Nav5"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="2dp"
+            android:layout_weight="1"
+            android:text="@string/tab_admin_profile"
+            app:icon="@drawable/ic_person"
             app:iconGravity="textTop" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

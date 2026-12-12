@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.ute.co_study.model.Account
+import com.ute.co_study.model.AuditLog
 import com.ute.co_study.model.ChatMessage
 import com.ute.co_study.model.Connection
 import com.ute.co_study.model.ModerationNotification
@@ -16,6 +17,7 @@ import com.ute.co_study.model.Review
 import com.ute.co_study.model.Skill
 import com.ute.co_study.model.SkillProof
 import com.ute.co_study.model.StudySession
+import com.ute.co_study.model.SystemConfig
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -57,6 +59,15 @@ interface CoStudyDao {
 
     @Query("SELECT * FROM reviews ORDER BY id DESC")
     fun getAllReviews(): Flow<List<Review>>
+
+    @Query("SELECT * FROM system_config WHERE id = 1 LIMIT 1")
+    fun getSystemConfig(): Flow<SystemConfig?>
+
+    @Query("SELECT * FROM system_config WHERE id = 1 LIMIT 1")
+    suspend fun getSystemConfigOnce(): SystemConfig?
+
+    @Query("SELECT * FROM audit_logs ORDER BY created_at DESC, id DESC")
+    fun getAllAuditLogs(): Flow<List<AuditLog>>
 
     // 2. Truy vấn đọc đơn lẻ (suspend fun)
     @Query("SELECT * FROM accounts WHERE id = :id LIMIT 1")
@@ -155,4 +166,10 @@ interface CoStudyDao {
 
     @Delete
     suspend fun deleteSkill(skill: Skill)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertSystemConfig(config: SystemConfig)
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertAuditLog(log: AuditLog): Long
 }

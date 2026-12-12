@@ -205,7 +205,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/demo_admin"
-                        android:textColor="@color/role_admin"
+                        android:textColor="@color/primary_green"
                         android:textStyle="bold" />
                 </RadioGroup>
             </LinearLayout>

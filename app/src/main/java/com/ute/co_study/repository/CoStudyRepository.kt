@@ -2,6 +2,7 @@ package com.ute.co_study.repository
 
 import com.ute.co_study.data.CoStudyDao
 import com.ute.co_study.model.Account
+import com.ute.co_study.model.AuditLog
 import com.ute.co_study.model.ChatMessage
 import com.ute.co_study.model.Connection
 import com.ute.co_study.model.ConnectionStatus
@@ -18,6 +19,7 @@ import com.ute.co_study.model.Skill
 import com.ute.co_study.model.SkillProof
 import com.ute.co_study.model.SkillProofStatus
 import com.ute.co_study.model.StudySession
+import com.ute.co_study.model.SystemConfig
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -33,6 +35,8 @@ class CoStudyRepository(private val dao: CoStudyDao) {
     val allSkillProofs: Flow<List<SkillProof>> = dao.getAllSkillProofs()
     val allModerationNotifications: Flow<List<ModerationNotification>> = dao.getAllModerationNotifications()
     val allReviews: Flow<List<Review>> = dao.getAllReviews()
+    val systemConfig: Flow<SystemConfig?> = dao.getSystemConfig()
+    val allAuditLogs: Flow<List<AuditLog>> = dao.getAllAuditLogs()
 
     fun getMessagesBetween(userA: Long, userB: Long): Flow<List<ChatMessage>> {
         return dao.getMessagesBetween(userA, userB)
@@ -1231,6 +1235,17 @@ class CoStudyRepository(private val dao: CoStudyDao) {
                 actionTaken = effectiveAction
             )
         )
+        if (actor.role == Role.ADMIN) {
+            dao.insertAuditLog(
+                AuditLog(
+                    actorId = actor.id,
+                    actorName = actor.fullName,
+                    action = "Xử lý báo cáo ($nextStatus)",
+                    targetLabel = "Báo cáo #${report.id}",
+                    reason = cleanDecision
+                )
+            )
+        }
         dao.insertReportHistory(
             ReportHistory(
                 reportId = reportId,
@@ -1299,33 +1314,199 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         dao.markAllNotificationsRead()
     }
 
-    suspend fun toggleBlockAccount(adminId: Long, targetId: Long) {
+    suspend fun returnReportToModerator(adminId: Long, reportId: Long, reason: String) {
+        val admin = requireActiveActor(adminId)
+        require(admin.role == Role.ADMIN) { "Chỉ Quản trị viên mới được trả báo cáo cho Kiểm duyệt" }
+        val report = dao.getReportById(reportId)
+            ?: throw IllegalStateException("Không tìm thấy báo cáo")
+        require(report.status == ReportStatus.ESCALATED) {
+            "Chỉ trả lại báo cáo đang ở trạng thái Chuyển Quản trị"
+        }
+        require(reason.isNotBlank()) { "Vui lòng nhập lý do yêu cầu bổ sung" }
+
+        dao.updateReport(
+            report.copy(
+                status = ReportStatus.IN_REVIEW,
+                decision = "${admin.fullName} (Trả bổ sung): ${reason.trim()}"
+            )
+        )
+        dao.insertAuditLog(
+            AuditLog(
+                actorId = admin.id,
+                actorName = admin.fullName,
+                action = "Trả báo cáo bổ sung",
+                targetLabel = "Báo cáo #${report.id}",
+                reason = reason.trim()
+            )
+        )
+    }
+
+    suspend fun resolveReportAndLock(
+        adminId: Long,
+        reportId: Long,
+        decision: String,
+        lockReason: String
+    ) {
+        val admin = requireActiveActor(adminId)
+        require(admin.role == Role.ADMIN) { "Chỉ Quản trị viên mới có quyền xử lý và khóa tài khoản" }
+        val report = dao.getReportById(reportId)
+            ?: throw IllegalStateException("Không tìm thấy báo cáo")
+        require(report.status != ReportStatus.RESOLVED && report.status != ReportStatus.DISMISSED) {
+            "Báo cáo này đã đóng"
+        }
+        require(decision.isNotBlank()) { "Vui lòng nhập ghi chú xử lý" }
+        val effectiveLockReason = lockReason.ifBlank { decision }.trim()
+        val target = dao.getAccountById(report.targetId)
+            ?: throw IllegalStateException("Không tìm thấy tài khoản bị báo cáo")
+        require(target.id != adminId && target.role != Role.ADMIN) {
+            "Không thể khóa tài khoản Quản trị viên"
+        }
+
+        if (!target.blocked) {
+            dao.updateAccount(target.copy(blocked = true, lockReason = effectiveLockReason))
+        }
+        dao.updateReport(
+            report.copy(
+                status = ReportStatus.RESOLVED,
+                decision = "${admin.fullName} (Đã khóa tài khoản): ${decision.trim()}"
+            )
+        )
+        dao.insertAuditLog(
+            AuditLog(
+                actorId = admin.id,
+                actorName = admin.fullName,
+                action = "Xử lý & Khóa tài khoản",
+                targetLabel = "${target.fullName} · Báo cáo #${report.id}",
+                reason = effectiveLockReason
+            )
+        )
+    }
+
+    suspend fun toggleBlockAccount(adminId: Long, targetId: Long, reason: String = "") {
         val admin = requireActiveActor(adminId)
         require(admin.role == Role.ADMIN) { "Chỉ Quản trị viên mới có quyền khóa/mở tài khoản" }
         require(adminId != targetId) { "Không thể tự khóa tài khoản đang đăng nhập" }
         val target = dao.getAccountById(targetId)
             ?: throw IllegalStateException("Không tìm thấy tài khoản")
-        dao.updateAccount(target.copy(blocked = !target.blocked))
+        val nextBlocked = !target.blocked
+        val note = reason.trim().ifBlank {
+            if (nextBlocked) "Khóa tài khoản vi phạm" else "Mở khóa tài khoản"
+        }
+        dao.updateAccount(
+            target.copy(
+                blocked = nextBlocked,
+                lockReason = if (nextBlocked) note else ""
+            )
+        )
+        dao.insertAuditLog(
+            AuditLog(
+                actorId = admin.id,
+                actorName = admin.fullName,
+                action = if (nextBlocked) "Khóa tài khoản" else "Mở khóa tài khoản",
+                targetLabel = "${target.fullName} (${target.email})",
+                reason = note
+            )
+        )
+    }
+
+    suspend fun changeAccountRole(adminId: Long, targetId: Long, newRole: String) {
+        val admin = requireActiveActor(adminId)
+        require(admin.role == Role.ADMIN) { "Chỉ Quản trị viên mới có quyền phân quyền" }
+        require(adminId != targetId) { "Không thể tự thay đổi vai trò tài khoản đang đăng nhập" }
+        require(newRole == Role.LEARNER || newRole == Role.MODERATOR) {
+            "Chỉ có thể chuyển đổi giữa Học viên và Kiểm duyệt viên"
+        }
+        val target = dao.getAccountById(targetId)
+            ?: throw IllegalStateException("Không tìm thấy tài khoản")
+        require(target.role != Role.ADMIN) { "Không thể thay đổi vai trò của Quản trị viên" }
+        require(!target.blocked) { "Hãy mở khóa tài khoản trước khi phân quyền" }
+        require(target.role != newRole) { "Tài khoản đang giữ vai trò này" }
+        dao.updateAccount(target.copy(role = newRole))
+        dao.insertAuditLog(
+            AuditLog(
+                actorId = admin.id,
+                actorName = admin.fullName,
+                action = "Phân quyền (${target.role} → $newRole)",
+                targetLabel = "${target.fullName} (${target.email})",
+                reason = "Cập nhật vai trò thành $newRole"
+            )
+        )
     }
 
     suspend fun addSkill(adminId: Long, skillName: String) {
         val admin = requireActiveActor(adminId)
         require(admin.role == Role.ADMIN) { "Chỉ Quản trị viên mới được thêm kỹ năng" }
         require(skillName.isNotBlank()) { "Tên kỹ năng không được để trống" }
-        dao.insertSkill(Skill(name = skillName.trim()))
+        val trimmed = skillName.trim()
+        dao.insertSkill(Skill(name = trimmed))
+        dao.insertAuditLog(
+            AuditLog(
+                actorId = admin.id,
+                actorName = admin.fullName,
+                action = "Thêm kỹ năng",
+                targetLabel = trimmed,
+                reason = "Bổ sung vào danh mục kỹ năng"
+            )
+        )
     }
 
     suspend fun updateSkill(adminId: Long, skill: Skill, newName: String) {
         val admin = requireActiveActor(adminId)
         require(admin.role == Role.ADMIN) { "Chỉ Quản trị viên mới được sửa kỹ năng" }
         require(newName.isNotBlank()) { "Tên kỹ năng không được để trống" }
-        dao.updateSkill(skill.copy(name = newName.trim()))
+        val trimmed = newName.trim()
+        dao.updateSkill(skill.copy(name = trimmed))
+        dao.insertAuditLog(
+            AuditLog(
+                actorId = admin.id,
+                actorName = admin.fullName,
+                action = "Cập nhật kỹ năng",
+                targetLabel = "${skill.name} → $trimmed",
+                reason = "Đổi tên danh mục kỹ năng"
+            )
+        )
     }
 
     suspend fun deleteSkill(adminId: Long, skill: Skill) {
         val admin = requireActiveActor(adminId)
         require(admin.role == Role.ADMIN) { "Chỉ Quản trị viên mới được xóa kỹ năng" }
         dao.deleteSkill(skill)
+        dao.insertAuditLog(
+            AuditLog(
+                actorId = admin.id,
+                actorName = admin.fullName,
+                action = "Xóa kỹ năng",
+                targetLabel = skill.name,
+                reason = "Xóa khỏi danh mục kỹ năng"
+            )
+        )
+    }
+
+    suspend fun updateSystemConfig(adminId: Long, config: SystemConfig, reason: String) {
+        val admin = requireActiveActor(adminId)
+        require(admin.role == Role.ADMIN) { "Chỉ Quản trị viên mới được cập nhật cấu hình hệ thống" }
+        require(reason.isNotBlank()) { "Vui lòng nhập lý do thay đổi cấu hình" }
+        require(config.dailyInviteLimit in 1..100) { "Hạn mức lời mời/ngày phải từ 1 đến 100" }
+        require(config.minStudyMinutes in 5..240) { "Thời lượng tối thiểu phải từ 5 đến 240 phút" }
+        require(config.confirmHours in 1..168) { "Hạn xác nhận buổi học phải từ 1 đến 168 giờ" }
+        require(config.reportDeadlineHours in 1..720) { "Hạn xử lý báo cáo phải từ 1 đến 720 giờ" }
+        require(config.partnerSessionBadgeCount in 1..100) { "Số buổi cùng bạn mở huy hiệu phải từ 1 đến 100" }
+        require(
+            config.streakMilestone1 in 1..365 &&
+                config.streakMilestone2 in (config.streakMilestone1 + 1)..365 &&
+                config.streakMilestone3 in (config.streakMilestone2 + 1)..365
+        ) { "Các mốc streak phải tăng dần hợp lệ (1–365 ngày)" }
+
+        dao.upsertSystemConfig(config.copy(id = 1L))
+        dao.insertAuditLog(
+            AuditLog(
+                actorId = admin.id,
+                actorName = admin.fullName,
+                action = "Cập nhật cấu hình hệ thống",
+                targetLabel = "Lời mời ${config.dailyInviteLimit}/ngày · ${config.minStudyMinutes} phút · Streak ${config.streakMilestone1}/${config.streakMilestone2}/${config.streakMilestone3}",
+                reason = reason.trim()
+            )
+        )
     }
 
     companion object {

@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
@@ -16,6 +17,7 @@ import com.ute.co_study.databinding.ActivityAdminBinding
 import com.ute.co_study.repository.CoStudyRepository
 import com.ute.co_study.ui.auth.AuthIntentKeys
 import com.ute.co_study.ui.moderator.ModerationListFragment
+import com.ute.co_study.ui.moderator.ReportDetailFragment
 import com.ute.co_study.utils.showConfirmDialog
 import com.ute.co_study.utils.toast
 import com.ute.co_study.utils.visibleIf
@@ -35,7 +37,7 @@ class AdminActivity : AppCompatActivity() {
         CoStudyViewModelFactory(repository)
     }
 
-    private var selectedTab: String = TAB_ACCOUNTS
+    private var selectedTab: String = TAB_HOME
     private var adminFullName: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,7 +52,7 @@ class AdminActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         viewModel.setCurrentUserId(currentUserId)
-        selectedTab = savedInstanceState?.getString(KEY_SELECTED_TAB) ?: TAB_ACCOUNTS
+        selectedTab = savedInstanceState?.getString(KEY_SELECTED_TAB) ?: TAB_HOME
 
         setupListeners()
         observeViewModel()
@@ -63,7 +65,7 @@ class AdminActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             supportFragmentManager.commit {
                 setReorderingAllowed(true)
-                replace(R.id.fragmentContainer, AdminAccountsFragment())
+                replace(R.id.fragmentContainer, AdminHomeFragment())
             }
         }
         syncTopAndBottomChrome()
@@ -74,18 +76,72 @@ class AdminActivity : AppCompatActivity() {
         outState.putString(KEY_SELECTED_TAB, selectedTab)
     }
 
-    fun updateSubScreenHeader(title: String) {
+    fun openHomeTab() = switchTab(TAB_HOME, AdminHomeFragment())
+
+    fun openAccountsTab() = switchTab(TAB_ACCOUNTS, AdminAccountsFragment())
+
+    fun openSkillsTab() = switchTab(TAB_SKILLS, AdminSkillsFragment())
+
+    fun openReportsTab() = switchTab(TAB_REPORTS, ModerationListFragment())
+
+    fun openProfileTab() = switchTab(TAB_PROFILE, AdminProfileFragment())
+
+    fun openAccountDetail(accountId: Long) {
+        supportFragmentManager.setFragmentResult(
+            AdminAccountDetailFragment.RESULT_KEY_ACCOUNT,
+            bundleOf(AdminAccountDetailFragment.KEY_ACCOUNT_ID to accountId)
+        )
+        supportFragmentManager.commit {
+            setReorderingAllowed(true)
+            replace(R.id.fragmentContainer, AdminAccountDetailFragment())
+            addToBackStack(null)
+        }
+    }
+
+    fun openReportDetail(reportId: Long) {
+        supportFragmentManager.setFragmentResult(
+            ReportDetailFragment.RESULT_KEY_REPORT,
+            bundleOf(ReportDetailFragment.KEY_REPORT_ID to reportId)
+        )
+        supportFragmentManager.commit {
+            setReorderingAllowed(true)
+            replace(R.id.fragmentContainer, ReportDetailFragment())
+            addToBackStack(null)
+        }
+    }
+
+    fun openSystemConfig() {
+        supportFragmentManager.commit {
+            setReorderingAllowed(true)
+            replace(R.id.fragmentContainer, AdminConfigFragment())
+            addToBackStack(null)
+        }
+    }
+
+    fun openAuditJournal() {
+        supportFragmentManager.commit {
+            setReorderingAllowed(true)
+            replace(R.id.fragmentContainer, AdminJournalFragment())
+            addToBackStack(null)
+        }
+    }
+
+    fun updateSubScreenHeader(title: String, subtitle: String = "") {
         if (supportFragmentManager.backStackEntryCount > 0) {
             binding.tvTopTitle.text = title
             binding.tvTopTitle.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
+            binding.tvTopSubtitle.text = subtitle
+            binding.tvTopSubtitle.visibleIf(subtitle.isNotBlank())
         }
     }
 
     private fun setupListeners() {
         with(binding) {
-            btnTabAccounts.setOnClickListener { switchTab(TAB_ACCOUNTS, AdminAccountsFragment()) }
-            btnTabSkills.setOnClickListener { switchTab(TAB_SKILLS, AdminSkillsFragment()) }
-            btnTabReports.setOnClickListener { switchTab(TAB_REPORTS, ModerationListFragment()) }
+            btnTabHome.setOnClickListener { openHomeTab() }
+            btnTabAccounts.setOnClickListener { openAccountsTab() }
+            btnTabSkills.setOnClickListener { openSkillsTab() }
+            btnTabReports.setOnClickListener { openReportsTab() }
+            btnTabProfile.setOnClickListener { openProfileTab() }
 
             btnBackNav.setOnClickListener {
                 supportFragmentManager.popBackStack()
@@ -124,7 +180,7 @@ class AdminActivity : AppCompatActivity() {
             bottomDivider.visibleIf(!isSubScreen)
             if (!isSubScreen) {
                 tvTopTitle.text = getString(R.string.toolbar_admin)
-                tvTopTitle.setTextColor(ContextCompat.getColor(this@AdminActivity, R.color.role_admin))
+                tvTopTitle.setTextColor(ContextCompat.getColor(this@AdminActivity, R.color.primary_green))
                 tvTopSubtitle.text = adminFullName
                 tvTopSubtitle.visibleIf(adminFullName.isNotBlank())
             }
@@ -132,12 +188,14 @@ class AdminActivity : AppCompatActivity() {
     }
 
     private fun updateTabHighlight() {
-        val activeBg = ContextCompat.getColor(this, R.color.role_admin)
+        val activeBg = ContextCompat.getColor(this, R.color.primary_green)
         val activeFg = ContextCompat.getColor(this, R.color.white)
         val inactiveFg = ContextCompat.getColor(this, R.color.text_secondary)
+        styleTabButton(binding.btnTabHome, selectedTab == TAB_HOME, activeBg, activeFg, inactiveFg)
         styleTabButton(binding.btnTabAccounts, selectedTab == TAB_ACCOUNTS, activeBg, activeFg, inactiveFg)
         styleTabButton(binding.btnTabSkills, selectedTab == TAB_SKILLS, activeBg, activeFg, inactiveFg)
         styleTabButton(binding.btnTabReports, selectedTab == TAB_REPORTS, activeBg, activeFg, inactiveFg)
+        styleTabButton(binding.btnTabProfile, selectedTab == TAB_PROFILE, activeBg, activeFg, inactiveFg)
     }
 
     private fun styleTabButton(
@@ -175,8 +233,10 @@ class AdminActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_SELECTED_TAB = "KEY_SELECTED_TAB"
+        private const val TAB_HOME = "HOME"
         private const val TAB_ACCOUNTS = "ACCOUNTS"
         private const val TAB_SKILLS = "SKILLS"
         private const val TAB_REPORTS = "REPORTS"
+        private const val TAB_PROFILE = "PROFILE"
     }
 }

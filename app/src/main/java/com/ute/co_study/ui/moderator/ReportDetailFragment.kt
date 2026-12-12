@@ -103,6 +103,42 @@ class ReportDetailFragment : Fragment() {
             btnDismissReport.setOnClickListener {
                 openActionDialog(ReportStatus.DISMISSED, R.string.dialog_dismiss_title)
             }
+            btnReturnModerator.setOnClickListener { submitReturnToModerator() }
+            btnResolveAndLock.setOnClickListener { submitResolveAndLock() }
+        }
+    }
+
+    private fun submitReturnToModerator() {
+        val reason = binding.edtDecision.trimmedText()
+        if (reason.isBlank()) {
+            binding.tilDecision.error = getString(R.string.hint_decision)
+            binding.edtDecision.requestFocus()
+            return
+        }
+        binding.tilDecision.error = null
+        requireContext().showConfirmDialog(
+            title = getString(R.string.action_confirm),
+            message = getString(R.string.confirm_return_moderator)
+        ) {
+            viewModel.returnReportToModerator(reportId, reason)
+            binding.edtDecision.text?.clear()
+        }
+    }
+
+    private fun submitResolveAndLock() {
+        val reason = binding.edtDecision.trimmedText()
+        if (reason.isBlank()) {
+            binding.tilDecision.error = getString(R.string.hint_decision)
+            binding.edtDecision.requestFocus()
+            return
+        }
+        binding.tilDecision.error = null
+        requireContext().showConfirmDialog(
+            title = getString(R.string.action_confirm),
+            message = getString(R.string.confirm_resolve_and_lock)
+        ) {
+            viewModel.resolveReportAndLock(reportId, reason, reason)
+            binding.edtDecision.text?.clear()
         }
     }
 
@@ -173,7 +209,7 @@ class ReportDetailFragment : Fragment() {
 
         val ctx = requireContext()
         val isAdmin = me?.role == Role.ADMIN
-        val roleAccentRes = if (isAdmin) R.color.role_admin else R.color.role_moderator
+        val roleAccentRes = if (isAdmin) R.color.primary_green else R.color.role_moderator
         val roleAccentColor = ContextCompat.getColor(ctx, roleAccentRes)
         val roleAccentList = ColorStateList.valueOf(roleAccentColor)
 
@@ -252,6 +288,8 @@ class ReportDetailFragment : Fragment() {
                     if (isAdminReturn) R.string.btn_resubmit_admin else R.string.btn_escalate_admin
                 )
                 btnAdminRequestModInfo.visibleIf(isAdmin && isEscalated)
+                btnReturnModerator.visibleIf(isAdmin && isEscalated)
+                btnResolveAndLock.visibleIf(isAdmin)
 
                 val canResolveOrDismiss = isAdmin || !isAdminReturn
                 btnResolveReport.visibleIf(canResolveOrDismiss)
