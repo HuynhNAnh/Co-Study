@@ -9,14 +9,21 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.setFragmentResultListener
+import androidx.lifecycle.LiveData
 import com.ute.co_study.R
 import com.ute.co_study.databinding.FragmentReportDetailBinding
+import com.ute.co_study.databinding.ItemReportHistoryRowBinding
 import com.ute.co_study.model.Account
+import com.ute.co_study.model.ModerationAction
 import com.ute.co_study.model.Report
+import com.ute.co_study.model.ReportHistory
 import com.ute.co_study.model.ReportStatus
 import com.ute.co_study.model.Role
 import com.ute.co_study.ui.admin.AdminActivity
+import com.ute.co_study.utils.formatDateTime
 import com.ute.co_study.utils.showConfirmDialog
+import com.ute.co_study.utils.toModerationActionLabel
+import com.ute.co_study.utils.toRoleLabel
 import com.ute.co_study.utils.toStatusLabel
 import com.ute.co_study.utils.trimmedText
 import com.ute.co_study.utils.visibleIf
@@ -30,8 +37,11 @@ class ReportDetailFragment : Fragment() {
     private val viewModel: CoStudyViewModel by activityViewModels()
 
     private var reportId: Long = -1L
+    private var observedHistoryReportId: Long = -1L
+    private var activeHistorySource: LiveData<List<ReportHistory>>? = null
     private var cachedAccounts: List<Account> = emptyList()
     private var cachedReports: List<Report> = emptyList()
+    private var cachedHistories: List<ReportHistory> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,7 +49,10 @@ class ReportDetailFragment : Fragment() {
 
         setFragmentResultListener(RESULT_KEY_REPORT) { _, bundle ->
             reportId = bundle.getLong(KEY_REPORT_ID, -1L)
-            if (_binding != null) renderReport()
+            if (_binding != null) {
+                startObservingHistory()
+                renderReport()
+            }
         }
     }
 
@@ -56,6 +69,7 @@ class ReportDetailFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         setupListeners()
         observeViewModel()
+        startObservingHistory()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -65,14 +79,47 @@ class ReportDetailFragment : Fragment() {
 
     private fun setupListeners() {
         with(binding) {
-            btnMarkInReview.setOnClickListener { submitDecision(ReportStatus.IN_REVIEW) }
-            btnEscalateAdmin.setOnClickListener { submitDecision(ReportStatus.ESCALATED) }
-            btnResolveReport.setOnClickListener { submitDecision(ReportStatus.RESOLVED) }
-            btnDismissReport.setOnClickListener { submitDecision(ReportStatus.DISMISSED) }
+            btnMarkInReview.setOnClickListener {
+                submitDirectDecision(ReportStatus.IN_REVIEW)
+            }
+            btnRequestUserInfo.setOnClickListener {
+                openActionDialog(ReportStatus.NEED_INFO, R.string.dialog_request_info_title)
+            }
+            btnEscalateAdmin.setOnClickListener {
+                val report = cachedReports.find { it.id == reportId }
+                val titleRes = if (report?.status == ReportStatus.ADMIN_NEED_INFO) {
+                    R.string.dialog_resubmit_admin_title
+                } else {
+                    R.string.dialog_escalate_title
+                }
+                openActionDialog(ReportStatus.ESCALATED, titleRes)
+            }
+            btnAdminRequestModInfo.setOnClickListener {
+                openActionDialog(ReportStatus.ADMIN_NEED_INFO, R.string.dialog_admin_return_title)
+            }
+            btnResolveReport.setOnClickListener {
+                openActionDialog(ReportStatus.RESOLVED, R.string.dialog_resolve_title)
+            }
+            btnDismissReport.setOnClickListener {
+                openActionDialog(ReportStatus.DISMISSED, R.string.dialog_dismiss_title)
+            }
         }
     }
 
-    private fun submitDecision(nextStatus: String) {
+    private fun openActionDialog(nextStatus: String, titleRes: Int) {
+        if (reportId <= 0L) return
+        val draftNote = binding.edtDecision.trimmedText()
+        ReportActionDialogFragment.newInstance(
+            reportId = reportId,
+            nextStatus = nextStatus,
+            titleRes = titleRes,
+            initialNote = draftNote
+        ).show(childFragmentManager, "REPORT_ACTION")
+        binding.edtDecision.text?.clear()
+        binding.tilDecision.error = null
+    }
+
+    private fun submitDirectDecision(nextStatus: String) {
         val decision = binding.edtDecision.trimmedText()
         if (decision.isBlank()) {
             binding.tilDecision.error = getString(R.string.hint_decision)
@@ -80,10 +127,16 @@ class ReportDetailFragment : Fragment() {
             return
         }
         binding.tilDecision.error = null
-        requireContext().showConfirmDialog(
-            title = getString(R.string.action_confirm),
-            message = getString(R.string.confirm_report_action, nextStatus.toStatusLabel())
-        ) {
+        val needConfirm = ModeratorSettings.isConfirmActionEnabled(requireContext())
+        if (needConfirm) {
+            requireContext().showConfirmDialog(
+                title = getString(R.string.action_confirm),
+                message = getString(R.string.confirm_report_action, nextStatus.toStatusLabel())
+            ) {
+                viewModel.handleReport(reportId, nextStatus, decision)
+                binding.edtDecision.text?.clear()
+            }
+        } else {
             viewModel.handleReport(reportId, nextStatus, decision)
             binding.edtDecision.text?.clear()
         }
@@ -100,58 +153,155 @@ class ReportDetailFragment : Fragment() {
         }
     }
 
+    private fun startObservingHistory() {
+        if (reportId <= 0L || reportId == observedHistoryReportId) return
+        activeHistorySource?.removeObservers(viewLifecycleOwner)
+        observedHistoryReportId = reportId
+
+        val source = viewModel.getReportHistory(reportId)
+        activeHistorySource = source
+        source.observe(viewLifecycleOwner) { histories ->
+            cachedHistories = histories
+            renderHistory()
+        }
+    }
+
     private fun renderReport() {
         val myId = viewModel.currentUserId.value ?: return
         val me = cachedAccounts.find { it.id == myId }
         val report = cachedReports.find { it.id == reportId } ?: return
 
         val ctx = requireContext()
-        val roleAccentRes = if (me?.role == Role.ADMIN) R.color.role_admin else R.color.role_moderator
+        val isAdmin = me?.role == Role.ADMIN
+        val roleAccentRes = if (isAdmin) R.color.role_admin else R.color.role_moderator
         val roleAccentColor = ContextCompat.getColor(ctx, roleAccentRes)
         val roleAccentList = ColorStateList.valueOf(roleAccentColor)
 
         val titleText = getString(R.string.report_detail_title, report.id)
-        (activity as? ModeratorActivity)?.updateSubScreenHeader(titleText)
+        (activity as? ModeratorActivity)?.updateSubScreenHeader(titleText, report.category)
         (activity as? AdminActivity)?.updateSubScreenHeader(titleText)
 
         val authorName = cachedAccounts.find { it.id == report.authorId }?.fullName ?: "Tài khoản #${report.authorId}"
         val targetName = cachedAccounts.find { it.id == report.targetId }?.fullName ?: "Tài khoản #${report.targetId}"
-
-        val (statusFg, statusBg) = when (report.status) {
-            ReportStatus.RESOLVED -> R.color.status_success to R.color.status_success_bg
-            ReportStatus.DISMISSED -> R.color.text_secondary to R.color.chip_neutral_bg
-            ReportStatus.ESCALATED -> R.color.role_admin to R.color.role_admin_light
-            else -> R.color.role_moderator to R.color.role_moderator_light
-        }
+        val (statusFg, statusBg) = statusColors(report.status)
 
         with(binding) {
             tvReportTitle.text = titleText
-            tvReportParties.text = "Người báo cáo: $authorName\nNgười bị báo cáo: $targetName"
-            tvReportReason.text = "Nội dung: ${report.reason}"
+            tvReportCategoryTime.text = getString(
+                R.string.report_category_format,
+                report.category,
+                if (report.createdAt > 0L) formatDateTime(report.createdAt) else "Gần đây"
+            )
+            tvReportCategoryTime.setTextColor(roleAccentColor)
+            tvReportParties.text = getString(R.string.report_parties_format, authorName, targetName)
+            tvReportReason.text = getString(R.string.report_reason_format, report.reason)
+            tvReportEvidence.text = report.evidence.ifBlank { getString(R.string.report_no_evidence) }
+
             tvReportStatus.text = report.status.toStatusLabel()
             tvReportStatus.setTextColor(ContextCompat.getColor(ctx, statusFg))
             tvReportStatus.background?.mutate()?.setTint(ContextCompat.getColor(ctx, statusBg))
 
-            tvReportDecision.text = "Ghi chú xử lý: ${report.decision}"
+            val hasActionTaken = report.actionTaken.isNotBlank() && report.actionTaken != ModerationAction.NONE
+            tvReportActionTaken.visibleIf(hasActionTaken)
+            if (hasActionTaken) {
+                tvReportActionTaken.text = getString(
+                    R.string.report_action_taken_label,
+                    report.actionTaken.toModerationActionLabel()
+                )
+                tvReportActionTaken.background?.mutate()?.setTint(
+                    ContextCompat.getColor(ctx, R.color.status_danger_bg)
+                )
+            }
+
+            tvReportDecision.text = getString(R.string.report_decision_format, report.decision)
             tvReportDecision.visibleIf(report.decision.isNotBlank())
 
-            // Đồng bộ màu nút thao tác theo đúng vai trò đang đăng nhập
             btnResolveReport.backgroundTintList = roleAccentList
             btnMarkInReview.strokeColor = roleAccentList
             btnMarkInReview.setTextColor(roleAccentColor)
+            btnRequestUserInfo.strokeColor = roleAccentList
+            btnRequestUserInfo.setTextColor(roleAccentColor)
             btnEscalateAdmin.strokeColor = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.role_admin))
             btnEscalateAdmin.setTextColor(ContextCompat.getColor(ctx, R.color.role_admin))
+            btnAdminRequestModInfo.strokeColor = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.role_moderator))
+            btnAdminRequestModInfo.setTextColor(ContextCompat.getColor(ctx, R.color.role_moderator))
 
             val isClosed = report.status == ReportStatus.RESOLVED || report.status == ReportStatus.DISMISSED
-            val canAct = !isClosed && (report.status != ReportStatus.ESCALATED || me?.role == Role.ADMIN)
+            val isEscalated = report.status == ReportStatus.ESCALATED
+            val isAdminReturn = report.status == ReportStatus.ADMIN_NEED_INFO
 
+            val noticeMessage = when {
+                isClosed -> getString(R.string.report_notice_closed)
+                isEscalated && !isAdmin -> getString(R.string.report_notice_escalated)
+                isAdminReturn -> getString(R.string.report_notice_admin_return)
+                else -> ""
+            }
+            tvRoleNotice.visibleIf(noticeMessage.isNotBlank())
+            tvRoleNotice.text = noticeMessage
+
+            val canAct = !isClosed && (!isEscalated || isAdmin)
             layoutDecisionBox.visibleIf(canAct)
-            btnEscalateAdmin.visibleIf(canAct && me?.role == Role.MODERATOR)
+
+            if (canAct) {
+                btnMarkInReview.visibleIf(
+                    report.status == ReportStatus.NEW || report.status == ReportStatus.NEED_INFO
+                )
+                btnRequestUserInfo.visibleIf(!isEscalated)
+                btnEscalateAdmin.visibleIf(!isAdmin && !isEscalated)
+                btnEscalateAdmin.text = getString(
+                    if (isAdminReturn) R.string.btn_resubmit_admin else R.string.btn_escalate_admin
+                )
+                btnAdminRequestModInfo.visibleIf(isAdmin && isEscalated)
+
+                val canResolveOrDismiss = isAdmin || !isAdminReturn
+                btnResolveReport.visibleIf(canResolveOrDismiss)
+                btnDismissReport.visibleIf(canResolveOrDismiss)
+            }
         }
+    }
+
+    private fun renderHistory() {
+        val currentBinding = _binding ?: return
+        val container = currentBinding.layoutHistoryList
+        container.removeAllViews()
+        currentBinding.tvHistoryEmpty.visibleIf(cachedHistories.isEmpty())
+
+        val ctx = requireContext()
+        cachedHistories.forEach { item ->
+            val rowBinding = ItemReportHistoryRowBinding.inflate(layoutInflater, container, false)
+            val (fgRes, bgRes) = statusColors(item.status)
+            rowBinding.tvHistoryActor.text = "${item.actorName} (${item.actorRole.toRoleLabel()})"
+            rowBinding.tvHistoryStatus.text = item.status.toStatusLabel()
+            rowBinding.tvHistoryStatus.setTextColor(ContextCompat.getColor(ctx, fgRes))
+            rowBinding.tvHistoryStatus.background?.mutate()?.setTint(ContextCompat.getColor(ctx, bgRes))
+            rowBinding.tvHistoryTime.text = formatDateTime(item.createdAt)
+
+            val showAction = item.actionTaken.isNotBlank() && item.actionTaken != ModerationAction.NONE
+            rowBinding.tvHistoryAction.visibleIf(showAction)
+            if (showAction) {
+                rowBinding.tvHistoryAction.text = getString(
+                    R.string.report_action_taken_label,
+                    item.actionTaken.toModerationActionLabel()
+                )
+            }
+            rowBinding.tvHistoryNote.text = item.note
+            container.addView(rowBinding.root)
+        }
+    }
+
+    private fun statusColors(status: String): Pair<Int, Int> = when (status) {
+        ReportStatus.RESOLVED -> R.color.status_success to R.color.status_success_bg
+        ReportStatus.DISMISSED -> R.color.text_secondary to R.color.chip_neutral_bg
+        ReportStatus.ESCALATED -> R.color.role_admin to R.color.role_admin_light
+        ReportStatus.ADMIN_NEED_INFO -> R.color.status_danger to R.color.status_danger_bg
+        ReportStatus.NEED_INFO -> R.color.status_warning to R.color.status_warning_bg
+        else -> R.color.role_moderator to R.color.role_moderator_light
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
+        observedHistoryReportId = -1L
+        activeHistorySource = null
         _binding = null
     }
 

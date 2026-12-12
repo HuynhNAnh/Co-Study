@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/space_lg">
+
+    <TextView
+        android:id="@+id/tvDialogSubtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <RadioGroup
+        android:id="@+id/rgModerationAction"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <RadioButton
+            android:id="@+id/rbActionWarning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="@string/action_warning_only"
+            android:textColor="@color/text_primary" />
+
+        <RadioButton
+            android:id="@+id/rbActionHideContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/action_hide_content"
+            android:textColor="@color/text_primary" />
+
+        <RadioButton
+            android:id="@+id/rbActionWarningAndHide"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/action_warning_and_hide"
+            android:textColor="@color/text_primary" />
+    </RadioGroup>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilDialogNote"
+        style="@style/Widget.CoStudy.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:hint="@string/hint_decision">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/edtDialogNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="none"
+            android:gravity="top"
+            android:inputType="textCapSentences|textMultiLine"
+            android:minLines="3"
+            android:textColor="@color/text_primary" />
+    </com.google.android.material.textfield.TextInputLayout>
+</LinearLayout>
