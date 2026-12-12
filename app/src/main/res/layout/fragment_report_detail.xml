@@ -57,6 +57,15 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tvReportCategoryTime"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/role_moderator"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
                     android:id="@+id/tvReportParties"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -80,10 +89,43 @@
                     android:textSize="15sp" />
 
                 <TextView
-                    android:id="@+id/tvReportDecision"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_md"
+                    android:text="@string/report_section_evidence"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvReportEvidence"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_input_box"
+                    android:lineSpacingMultiplier="1.25"
+                    android:padding="@dimen/space_md"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvReportActionTaken"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:background="@drawable/bg_pill_badge"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"
+                    android:textColor="@color/status_danger"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvReportDecision"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
                     android:background="@drawable/bg_input_box"
                     android:padding="@dimen/space_md"
                     android:textColor="@color/text_secondary"
@@ -91,6 +133,19 @@
                     android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:id="@+id/tvRoleNotice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:background="@drawable/bg_input_box"
+            android:lineSpacingMultiplier="1.25"
+            android:padding="@dimen/space_md"
+            android:textColor="@color/role_moderator"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/layoutDecisionBox"
@@ -124,7 +179,7 @@
                         android:autofillHints="none"
                         android:gravity="top"
                         android:inputType="textCapSentences|textMultiLine"
-                        android:minLines="3"
+                        android:minLines="2"
                         android:textColor="@color/text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -137,12 +192,29 @@
                     android:text="@string/btn_mark_in_review" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnRequestUserInfo"
+                    style="@style/Widget.CoStudy.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="@string/btn_request_user_info" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnEscalateAdmin"
                     style="@style/Widget.CoStudy.Button.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_sm"
                     android:text="@string/btn_escalate_admin" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAdminRequestModInfo"
+                    style="@style/Widget.CoStudy.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="@string/btn_admin_request_info"
+                    android:visibility="gone" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnResolveReport"
@@ -177,6 +249,51 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_sm"
                     android:text="@string/btn_dismiss_report" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Dùng LinearLayout thay cho RecyclerView vì màn hình đã nằm trong ScrollView -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardReportHistory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:layout_marginBottom="@dimen/space_md"
+            app:cardBackgroundColor="@color/card_surface"
+            app:cardCornerRadius="@dimen/radius_card"
+            app:cardElevation="@dimen/card_elevation"
+            app:strokeColor="@color/border_stroke"
+            app:strokeWidth="@dimen/stroke_width">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_lg">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/report_section_history"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvHistoryEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="@string/report_history_empty"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:id="@+id/layoutHistoryList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:orientation="vertical" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>

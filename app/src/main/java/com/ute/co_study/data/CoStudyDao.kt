@@ -10,9 +10,12 @@ import com.ute.co_study.model.Account
 import com.ute.co_study.model.AuditLog
 import com.ute.co_study.model.ChatMessage
 import com.ute.co_study.model.Connection
+import com.ute.co_study.model.ModerationNotification
 import com.ute.co_study.model.Report
+import com.ute.co_study.model.ReportHistory
 import com.ute.co_study.model.Review
 import com.ute.co_study.model.Skill
+import com.ute.co_study.model.SkillProof
 import com.ute.co_study.model.StudySession
 import com.ute.co_study.model.SystemConfig
 import kotlinx.coroutines.flow.Flow
@@ -44,6 +47,15 @@ interface CoStudyDao {
 
     @Query("SELECT * FROM reports ORDER BY id DESC")
     fun getAllReports(): Flow<List<Report>>
+
+    @Query("SELECT * FROM report_history WHERE report_id = :reportId ORDER BY created_at DESC, id DESC")
+    fun getReportHistory(reportId: Long): Flow<List<ReportHistory>>
+
+    @Query("SELECT * FROM skill_proofs ORDER BY created_at DESC, id DESC")
+    fun getAllSkillProofs(): Flow<List<SkillProof>>
+
+    @Query("SELECT * FROM moderation_notifications ORDER BY created_at DESC, id DESC")
+    fun getAllModerationNotifications(): Flow<List<ModerationNotification>>
 
     @Query("SELECT * FROM reviews ORDER BY id DESC")
     fun getAllReviews(): Flow<List<Review>>
@@ -79,6 +91,24 @@ interface CoStudyDao {
     @Query("SELECT * FROM reports WHERE id = :id LIMIT 1")
     suspend fun getReportById(id: Long): Report?
 
+    @Query("SELECT COUNT(*) FROM reports")
+    suspend fun getReportCount(): Int
+
+    @Query("SELECT * FROM skill_proofs WHERE id = :id LIMIT 1")
+    suspend fun getSkillProofById(id: Long): SkillProof?
+
+    @Query("SELECT COUNT(*) FROM skill_proofs")
+    suspend fun getSkillProofCount(): Int
+
+    @Query("SELECT COUNT(*) FROM moderation_notifications")
+    suspend fun getNotificationCount(): Int
+
+    @Query("SELECT COUNT(*) FROM sessions")
+    suspend fun getSessionCount(): Int
+
+    @Query("SELECT * FROM accounts WHERE email = :email LIMIT 1")
+    suspend fun getAccountByEmail(email: String): Account?
+
     // 3. Thao tác ghi CRUD (suspend fun chạy trên Dispatchers.IO)
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertAccount(account: Account): Long
@@ -99,6 +129,15 @@ interface CoStudyDao {
     suspend fun insertReport(report: Report): Long
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertReportHistory(history: ReportHistory): Long
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertSkillProof(proof: SkillProof): Long
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertModerationNotification(notification: ModerationNotification): Long
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertReview(review: Review): Long
 
     @Update
@@ -115,6 +154,15 @@ interface CoStudyDao {
 
     @Update
     suspend fun updateReport(report: Report)
+
+    @Update
+    suspend fun updateSkillProof(proof: SkillProof)
+
+    @Query("UPDATE moderation_notifications SET is_read = 1 WHERE id = :notificationId")
+    suspend fun markNotificationRead(notificationId: Long)
+
+    @Query("UPDATE moderation_notifications SET is_read = 1 WHERE is_read = 0")
+    suspend fun markAllNotificationsRead()
 
     @Delete
     suspend fun deleteSkill(skill: Skill)

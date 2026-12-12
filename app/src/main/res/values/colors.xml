@@ -12,7 +12,9 @@
 
     <!-- Màu phân biệt vai trò Kiểm duyệt viên (Moderator) & Quản trị viên (Admin) -->
     <color name="role_moderator">#B45309</color>
+    <color name="role_moderator_dark">#92400E</color>
     <color name="role_moderator_light">#FEF3C7</color>
+    <color name="role_moderator_border">#FDE68A</color>
     <color name="role_admin">#1D4ED8</color>
     <color name="role_admin_light">#DBEAFE</color>
 

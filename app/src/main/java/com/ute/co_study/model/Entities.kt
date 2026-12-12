@@ -133,7 +133,90 @@ data class Report(
     @ColumnInfo(name = "status")
     val status: String = ReportStatus.NEW,
     @ColumnInfo(name = "decision")
-    val decision: String = ""
+    val decision: String = "",
+    @ColumnInfo(name = "category")
+    val category: String = "Khác",
+    @ColumnInfo(name = "evidence")
+    val evidence: String = "",
+    @ColumnInfo(name = "action_taken")
+    val actionTaken: String = ModerationAction.NONE,
+    @ColumnInfo(name = "created_at")
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "report_history",
+    foreignKeys = [
+        ForeignKey(entity = Report::class, parentColumns = ["id"], childColumns = ["report_id"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["actor_id"], onDelete = ForeignKey.CASCADE)
+    ],
+    indices = [Index("report_id"), Index("actor_id")]
+)
+data class ReportHistory(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    @ColumnInfo(name = "report_id")
+    val reportId: Long,
+    @ColumnInfo(name = "actor_id")
+    val actorId: Long,
+    @ColumnInfo(name = "actor_name")
+    val actorName: String,
+    @ColumnInfo(name = "actor_role")
+    val actorRole: String,
+    @ColumnInfo(name = "status")
+    val status: String,
+    @ColumnInfo(name = "action_taken")
+    val actionTaken: String = ModerationAction.NONE,
+    @ColumnInfo(name = "note")
+    val note: String,
+    @ColumnInfo(name = "created_at")
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "skill_proofs",
+    foreignKeys = [
+        ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["learner_id"], onDelete = ForeignKey.CASCADE)
+    ],
+    indices = [Index("learner_id")]
+)
+data class SkillProof(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    @ColumnInfo(name = "learner_id")
+    val learnerId: Long,
+    @ColumnInfo(name = "skill_name")
+    val skillName: String,
+    @ColumnInfo(name = "title")
+    val title: String,
+    @ColumnInfo(name = "evidence_detail")
+    val evidenceDetail: String,
+    @ColumnInfo(name = "status")
+    val status: String = SkillProofStatus.PENDING,
+    @ColumnInfo(name = "review_note")
+    val reviewNote: String = "",
+    @ColumnInfo(name = "reviewed_by")
+    val reviewedBy: String = "",
+    @ColumnInfo(name = "created_at")
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "moderation_notifications")
+data class ModerationNotification(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    @ColumnInfo(name = "title")
+    val title: String,
+    @ColumnInfo(name = "message")
+    val message: String,
+    @ColumnInfo(name = "target_type")
+    val targetType: String,
+    @ColumnInfo(name = "target_id")
+    val targetId: Long = 0L,
+    @ColumnInfo(name = "is_read")
+    val isRead: Boolean = false,
+    @ColumnInfo(name = "created_at")
+    val createdAt: Long = System.currentTimeMillis()
 )
 
 @Entity(

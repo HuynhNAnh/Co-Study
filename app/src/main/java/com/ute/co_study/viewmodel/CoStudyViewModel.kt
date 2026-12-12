@@ -10,9 +10,13 @@ import com.ute.co_study.model.Account
 import com.ute.co_study.model.AuditLog
 import com.ute.co_study.model.ChatMessage
 import com.ute.co_study.model.Connection
+import com.ute.co_study.model.ModerationAction
+import com.ute.co_study.model.ModerationNotification
 import com.ute.co_study.model.Report
+import com.ute.co_study.model.ReportHistory
 import com.ute.co_study.model.Review
 import com.ute.co_study.model.Skill
+import com.ute.co_study.model.SkillProof
 import com.ute.co_study.model.StudySession
 import com.ute.co_study.model.SystemConfig
 import com.ute.co_study.repository.CoStudyRepository
@@ -28,6 +32,9 @@ class CoStudyViewModel(private val repository: CoStudyRepository) : ViewModel() 
     val allSessions: LiveData<List<StudySession>> = repository.allSessions.asLiveData(Dispatchers.IO)
     val allMessages: LiveData<List<ChatMessage>> = repository.allMessages.asLiveData(Dispatchers.IO)
     val allReports: LiveData<List<Report>> = repository.allReports.asLiveData(Dispatchers.IO)
+    val allSkillProofs: LiveData<List<SkillProof>> = repository.allSkillProofs.asLiveData(Dispatchers.IO)
+    val allModerationNotifications: LiveData<List<ModerationNotification>> =
+        repository.allModerationNotifications.asLiveData(Dispatchers.IO)
     val allReviews: LiveData<List<Review>> = repository.allReviews.asLiveData(Dispatchers.IO)
     val systemConfig: LiveData<SystemConfig?> = repository.systemConfig.asLiveData(Dispatchers.IO)
     val allAuditLogs: LiveData<List<AuditLog>> = repository.allAuditLogs.asLiveData(Dispatchers.IO)
@@ -47,12 +54,19 @@ class CoStudyViewModel(private val repository: CoStudyRepository) : ViewModel() 
     private val _notice = MutableLiveData<String?>()
     val notice: LiveData<String?> get() = _notice
 
+    private val _moderatorLoadError = MutableLiveData<String?>()
+    val moderatorLoadError: LiveData<String?> get() = _moderatorLoadError
+
     fun setCurrentUserId(userId: Long) {
         _currentUserId.value = userId
     }
 
     fun clearNotice() {
         _notice.value = null
+    }
+
+    fun clearModeratorLoadError() {
+        _moderatorLoadError.value = null
     }
 
     fun clearLoginResult() {
@@ -64,6 +78,17 @@ class CoStudyViewModel(private val repository: CoStudyRepository) : ViewModel() 
             repository.seedDefaultDataIfEmpty()
         } catch (e: Exception) {
             _notice.postValue("Không khởi tạo được dữ liệu: ${e.message}")
+        }
+    }
+
+    fun ensureModeratorDemoData() = viewModelScope.launch(Dispatchers.IO) {
+        try {
+            repository.ensureModeratorDemoData()
+            _moderatorLoadError.postValue(null)
+        } catch (e: Exception) {
+            val msg = "Không tải được dữ liệu kiểm duyệt: ${e.message}"
+            _moderatorLoadError.postValue(msg)
+            _notice.postValue(msg)
         }
     }
 
@@ -89,6 +114,10 @@ class CoStudyViewModel(private val repository: CoStudyRepository) : ViewModel() 
     fun getMessagesBetween(partnerId: Long): LiveData<List<ChatMessage>> {
         val meId = _currentUserId.value ?: 0L
         return repository.getMessagesBetween(meId, partnerId).asLiveData(Dispatchers.IO)
+    }
+
+    fun getReportHistory(reportId: Long): LiveData<List<ReportHistory>> {
+        return repository.getReportHistory(reportId).asLiveData(Dispatchers.IO)
     }
 
     fun updateProfile(
@@ -131,10 +160,27 @@ class CoStudyViewModel(private val repository: CoStudyRepository) : ViewModel() 
         repository.createReport(requireUserId(), targetId, reason)
     }
 
-    fun handleReport(reportId: Long, nextStatus: String, decision: String) =
-        runAction("Đã cập nhật báo cáo") {
-            repository.handleReport(requireUserId(), reportId, nextStatus, decision)
+    fun handleReport(
+        reportId: Long,
+        nextStatus: String,
+        decision: String,
+        actionTaken: String = ModerationAction.NONE
+    ) = runAction("Đã cập nhật báo cáo") {
+        repository.handleReport(requireUserId(), reportId, nextStatus, decision, actionTaken)
+    }
+
+    fun reviewSkillProof(proofId: Long, approve: Boolean, note: String) =
+        runAction(if (approve) "Đã duyệt minh chứng kỹ năng" else "Đã từ chối minh chứng kỹ năng") {
+            repository.reviewSkillProof(requireUserId(), proofId, approve, note)
         }
+
+    fun markNotificationRead(notificationId: Long) = runAction("") {
+        repository.markNotificationRead(notificationId)
+    }
+
+    fun markAllNotificationsRead() = runAction("Đã đánh dấu tất cả thông báo là đã đọc") {
+        repository.markAllNotificationsRead()
+    }
 
     fun returnReportToModerator(reportId: Long, reason: String) =
         runAction("Đã trả báo cáo để Kiểm duyệt bổ sung") {
