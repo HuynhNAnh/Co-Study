@@ -7,12 +7,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.ute.co_study.model.Account
+import com.ute.co_study.model.AuditLog
 import com.ute.co_study.model.ChatMessage
 import com.ute.co_study.model.Connection
 import com.ute.co_study.model.Report
 import com.ute.co_study.model.Review
 import com.ute.co_study.model.Skill
 import com.ute.co_study.model.StudySession
+import com.ute.co_study.model.SystemConfig
 import com.ute.co_study.repository.CoStudyRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -27,6 +29,8 @@ class CoStudyViewModel(private val repository: CoStudyRepository) : ViewModel() 
     val allMessages: LiveData<List<ChatMessage>> = repository.allMessages.asLiveData(Dispatchers.IO)
     val allReports: LiveData<List<Report>> = repository.allReports.asLiveData(Dispatchers.IO)
     val allReviews: LiveData<List<Review>> = repository.allReviews.asLiveData(Dispatchers.IO)
+    val systemConfig: LiveData<SystemConfig?> = repository.systemConfig.asLiveData(Dispatchers.IO)
+    val allAuditLogs: LiveData<List<AuditLog>> = repository.allAuditLogs.asLiveData(Dispatchers.IO)
 
     // Trạng thái tài khoản đang đăng nhập trong Host Activity
     private val _currentUserId = MutableLiveData<Long>(0L)
@@ -132,8 +136,26 @@ class CoStudyViewModel(private val repository: CoStudyRepository) : ViewModel() 
             repository.handleReport(requireUserId(), reportId, nextStatus, decision)
         }
 
-    fun toggleBlockAccount(targetId: Long) = runAction("Đã cập nhật trạng thái tài khoản") {
-        repository.toggleBlockAccount(requireUserId(), targetId)
+    fun returnReportToModerator(reportId: Long, reason: String) =
+        runAction("Đã trả báo cáo để Kiểm duyệt bổ sung") {
+            repository.returnReportToModerator(requireUserId(), reportId, reason)
+        }
+
+    fun resolveReportAndLock(reportId: Long, decision: String, lockReason: String) =
+        runAction("Đã xử lý báo cáo và khóa tài khoản vi phạm") {
+            repository.resolveReportAndLock(requireUserId(), reportId, decision, lockReason)
+        }
+
+    fun toggleBlockAccount(targetId: Long, reason: String = "") = runAction("Đã cập nhật trạng thái tài khoản") {
+        repository.toggleBlockAccount(requireUserId(), targetId, reason)
+    }
+
+    fun updateSystemConfig(config: SystemConfig, reason: String) = runAction("Đã lưu cấu hình hệ thống") {
+        repository.updateSystemConfig(requireUserId(), config, reason)
+    }
+
+    fun changeAccountRole(targetId: Long, newRole: String) = runAction("Đã cập nhật vai trò tài khoản") {
+        repository.changeAccountRole(requireUserId(), targetId, newRole)
     }
 
     fun addSkill(skillName: String) = runAction("Đã thêm kỹ năng") {

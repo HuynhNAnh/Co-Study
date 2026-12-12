@@ -5,12 +5,14 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.ute.co_study.model.Account
+import com.ute.co_study.model.AuditLog
 import com.ute.co_study.model.ChatMessage
 import com.ute.co_study.model.Connection
 import com.ute.co_study.model.Report
 import com.ute.co_study.model.Review
 import com.ute.co_study.model.Skill
 import com.ute.co_study.model.StudySession
+import com.ute.co_study.model.SystemConfig
 
 @Database(
     entities = [
@@ -20,9 +22,11 @@ import com.ute.co_study.model.StudySession
         StudySession::class,
         ChatMessage::class,
         Report::class,
-        Review::class
+        Review::class,
+        SystemConfig::class,
+        AuditLog::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class CoStudyDatabase : RoomDatabase() {
@@ -39,7 +43,9 @@ abstract class CoStudyDatabase : RoomDatabase() {
                     context.applicationContext,
                     CoStudyDatabase::class.java,
                     "costudy_database.db"
-                ).build()
+                )
+                    .fallbackToDestructiveMigration(dropAllTables = true)
+                    .build()
                 INSTANCE = instance
                 instance
             }
