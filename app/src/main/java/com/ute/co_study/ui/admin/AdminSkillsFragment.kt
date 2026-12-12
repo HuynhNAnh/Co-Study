@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -13,6 +14,7 @@ import com.ute.co_study.model.Skill
 import com.ute.co_study.ui.adapter.CardItem
 import com.ute.co_study.ui.adapter.CardListAdapter
 import com.ute.co_study.utils.showConfirmDialog
+import com.ute.co_study.utils.trimmedText
 import com.ute.co_study.utils.visibleIf
 import com.ute.co_study.viewmodel.CoStudyViewModel
 
@@ -59,6 +61,14 @@ class AdminSkillsFragment : Fragment() {
             adapter = skillAdapter
         }
 
+        binding.edtSearchSkills.doAfterTextChanged { text ->
+            binding.btnClearSearchSkills.visibleIf(!text.isNullOrBlank())
+            renderSkills()
+        }
+        binding.btnClearSearchSkills.setOnClickListener {
+            binding.edtSearchSkills.text?.clear()
+        }
+
         binding.fabAddSkill.setOnClickListener {
             SkillDialogFragment.newInstance()
                 .show(childFragmentManager, "ADD_SKILL")
@@ -66,19 +76,28 @@ class AdminSkillsFragment : Fragment() {
 
         viewModel.allSkills.observe(viewLifecycleOwner) { skills ->
             cachedSkills = skills
-            val items = skills.map { skill ->
-                CardItem(
-                    id = skill.id,
-                    title = skill.name,
-                    subtitle = "Chạm để chỉnh sửa tên kỹ năng",
-                    badge = "",
-                    avatarColorRes = R.color.role_admin,
-                    showDelete = true
-                )
-            }
-            skillAdapter.submitList(items)
-            binding.tvEmptySkills.visibleIf(items.isEmpty())
+            renderSkills()
         }
+    }
+
+    private fun renderSkills() {
+        val query = binding.edtSearchSkills.trimmedText()
+        binding.tvSkillsCount.text = getString(R.string.admin_skills_count, cachedSkills.size)
+
+        val items = cachedSkills.filter { skill ->
+            query.isEmpty() || skill.name.contains(query, ignoreCase = true)
+        }.map { skill ->
+            CardItem(
+                id = skill.id,
+                title = skill.name,
+                subtitle = "Chạm để chỉnh sửa tên kỹ năng",
+                badge = "",
+                avatarColorRes = R.color.primary_green,
+                showDelete = true
+            )
+        }
+        skillAdapter.submitList(items)
+        binding.tvEmptySkills.visibleIf(items.isEmpty())
     }
 
     override fun onDestroyView() {

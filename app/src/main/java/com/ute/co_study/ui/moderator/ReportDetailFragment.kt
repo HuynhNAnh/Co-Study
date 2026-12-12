@@ -69,6 +69,42 @@ class ReportDetailFragment : Fragment() {
             btnEscalateAdmin.setOnClickListener { submitDecision(ReportStatus.ESCALATED) }
             btnResolveReport.setOnClickListener { submitDecision(ReportStatus.RESOLVED) }
             btnDismissReport.setOnClickListener { submitDecision(ReportStatus.DISMISSED) }
+            btnReturnModerator.setOnClickListener { submitReturnToModerator() }
+            btnResolveAndLock.setOnClickListener { submitResolveAndLock() }
+        }
+    }
+
+    private fun submitReturnToModerator() {
+        val reason = binding.edtDecision.trimmedText()
+        if (reason.isBlank()) {
+            binding.tilDecision.error = getString(R.string.hint_decision)
+            binding.edtDecision.requestFocus()
+            return
+        }
+        binding.tilDecision.error = null
+        requireContext().showConfirmDialog(
+            title = getString(R.string.action_confirm),
+            message = getString(R.string.confirm_return_moderator)
+        ) {
+            viewModel.returnReportToModerator(reportId, reason)
+            binding.edtDecision.text?.clear()
+        }
+    }
+
+    private fun submitResolveAndLock() {
+        val reason = binding.edtDecision.trimmedText()
+        if (reason.isBlank()) {
+            binding.tilDecision.error = getString(R.string.hint_decision)
+            binding.edtDecision.requestFocus()
+            return
+        }
+        binding.tilDecision.error = null
+        requireContext().showConfirmDialog(
+            title = getString(R.string.action_confirm),
+            message = getString(R.string.confirm_resolve_and_lock)
+        ) {
+            viewModel.resolveReportAndLock(reportId, reason, reason)
+            binding.edtDecision.text?.clear()
         }
     }
 
@@ -106,7 +142,7 @@ class ReportDetailFragment : Fragment() {
         val report = cachedReports.find { it.id == reportId } ?: return
 
         val ctx = requireContext()
-        val roleAccentRes = if (me?.role == Role.ADMIN) R.color.role_admin else R.color.role_moderator
+        val roleAccentRes = if (me?.role == Role.ADMIN) R.color.primary_green else R.color.role_moderator
         val roleAccentColor = ContextCompat.getColor(ctx, roleAccentRes)
         val roleAccentList = ColorStateList.valueOf(roleAccentColor)
 
@@ -147,6 +183,8 @@ class ReportDetailFragment : Fragment() {
 
             layoutDecisionBox.visibleIf(canAct)
             btnEscalateAdmin.visibleIf(canAct && me?.role == Role.MODERATOR)
+            btnReturnModerator.visibleIf(canAct && me?.role == Role.ADMIN && report.status == ReportStatus.ESCALATED)
+            btnResolveAndLock.visibleIf(canAct && me?.role == Role.ADMIN)
         }
     }
 

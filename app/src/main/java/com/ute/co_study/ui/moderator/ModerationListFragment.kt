@@ -99,7 +99,7 @@ class ModerationListFragment : Fragment() {
     private fun currentAccentColorRes(): Int {
         val myId = viewModel.currentUserId.value ?: 0L
         val me = cachedAccounts.find { it.id == myId }
-        return if (me?.role == Role.ADMIN) R.color.role_admin else R.color.role_moderator
+        return if (me?.role == Role.ADMIN) R.color.primary_green else R.color.role_moderator
     }
 
     private fun styleFilterChips() {
