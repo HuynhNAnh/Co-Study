@@ -105,7 +105,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <!-- Thanh điều hướng 3 tab dạng pill xanh ngọc (LinearLayout chia weight đều - Bài 4) -->
+    <!-- Thanh điều hướng 5 tab dạng pill xanh ngọc giống mẫu thiết kế -->
     <LinearLayout
         android:id="@+id/layoutBottomTabs"
         android:layout_width="0dp"
@@ -113,30 +113,52 @@
         android:background="@color/card_surface"
         android:elevation="8dp"
         android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/space_md"
-        android:paddingVertical="@dimen/space_sm"
-        android:weightSum="3"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="6dp"
+        android:weightSum="5"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnTabPartners"
-            style="@style/Widget.CoStudy.TabButton"
+            android:id="@+id/btnTabHome"
+            style="@style/Widget.CoStudy.TabButton.Nav5"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/space_xs"
+            android:layout_marginHorizontal="2dp"
+            android:layout_weight="1"
+            android:text="@string/tab_home"
+            app:icon="@drawable/ic_home"
+            app:iconGravity="textTop" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTabPartners"
+            style="@style/Widget.CoStudy.TabButton.Nav5"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="2dp"
             android:layout_weight="1"
             android:text="@string/tab_partners"
             app:icon="@drawable/ic_study_partners"
             app:iconGravity="textTop" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnTabSessions"
-            style="@style/Widget.CoStudy.TabButton"
+            android:id="@+id/btnTabMessages"
+            style="@style/Widget.CoStudy.TabButton.Nav5"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/space_xs"
+            android:layout_marginHorizontal="2dp"
+            android:layout_weight="1"
+            android:text="@string/tab_messages"
+            app:icon="@drawable/ic_message"
+            app:iconGravity="textTop" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTabSessions"
+            style="@style/Widget.CoStudy.TabButton.Nav5"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="2dp"
             android:layout_weight="1"
             android:text="@string/tab_sessions"
             app:icon="@drawable/ic_study_calendar"
@@ -144,10 +166,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnTabProfile"
-            style="@style/Widget.CoStudy.TabButton"
+            style="@style/Widget.CoStudy.TabButton.Nav5"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/space_xs"
+            android:layout_marginHorizontal="2dp"
             android:layout_weight="1"
             android:text="@string/tab_profile"
             app:icon="@drawable/ic_person"

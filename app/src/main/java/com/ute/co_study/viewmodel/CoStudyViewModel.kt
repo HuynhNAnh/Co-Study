@@ -24,6 +24,7 @@ class CoStudyViewModel(private val repository: CoStudyRepository) : ViewModel() 
     val allSkills: LiveData<List<Skill>> = repository.allSkills.asLiveData(Dispatchers.IO)
     val allConnections: LiveData<List<Connection>> = repository.allConnections.asLiveData(Dispatchers.IO)
     val allSessions: LiveData<List<StudySession>> = repository.allSessions.asLiveData(Dispatchers.IO)
+    val allMessages: LiveData<List<ChatMessage>> = repository.allMessages.asLiveData(Dispatchers.IO)
     val allReports: LiveData<List<Report>> = repository.allReports.asLiveData(Dispatchers.IO)
     val allReviews: LiveData<List<Review>> = repository.allReviews.asLiveData(Dispatchers.IO)
 
