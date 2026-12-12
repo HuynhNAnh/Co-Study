@@ -12,9 +12,11 @@ import androidx.core.content.ContextCompat
 import com.ute.co_study.R
 import com.ute.co_study.model.Account
 import com.ute.co_study.model.ConnectionStatus
+import com.ute.co_study.model.ModerationAction
 import com.ute.co_study.model.ReportStatus
 import com.ute.co_study.model.Role
 import com.ute.co_study.model.SessionStatus
+import com.ute.co_study.model.SkillProofStatus
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -132,10 +134,25 @@ fun String.toStatusLabel(): String = when (this) {
     SessionStatus.CANCELED -> "Đã hủy"
     ReportStatus.NEW -> "Mới tiếp nhận"
     ReportStatus.IN_REVIEW -> "Đang xử lý"
+    ReportStatus.NEED_INFO -> "Chờ User bổ sung"
     ReportStatus.ESCALATED -> "Chuyển Quản trị"
+    ReportStatus.ADMIN_NEED_INFO -> "Admin yêu cầu bổ sung"
     ReportStatus.RESOLVED -> "Đã xử lý"
     ReportStatus.DISMISSED -> "Đã bác bỏ"
     else -> this
+}
+
+fun String.toModerationActionLabel(): String = when (this) {
+    ModerationAction.WARNING -> "Cảnh báo tài khoản"
+    ModerationAction.HIDE_CONTENT -> "Ẩn nội dung vi phạm"
+    ModerationAction.WARNING_AND_HIDE -> "Cảnh báo & Ẩn nội dung"
+    else -> "Không áp dụng"
+}
+
+fun String.toProofStatusLabel(): String = when (this) {
+    SkillProofStatus.APPROVED -> "Đã duyệt"
+    SkillProofStatus.REJECTED -> "Đã từ chối"
+    else -> "Chờ duyệt"
 }
 
 /**
