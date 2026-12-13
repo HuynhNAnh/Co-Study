@@ -306,15 +306,6 @@
                                 android:textStyle="bold" />
 
                             <TextView
-                                android:id="@+id/tvProfileStreakTier"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:textColor="@color/streak_hero_gold"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
-
-                            <TextView
                                 android:id="@+id/tvStreakSubtitle"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"

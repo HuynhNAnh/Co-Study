@@ -141,10 +141,6 @@ class LearnerProfileFragment : Fragment() {
                 } else {
                     getString(R.string.streak_days_empty)
                 }
-                tvProfileStreakTier.text = getString(
-                    R.string.streak_tier_badge_format,
-                    getString(flameTier.nameRes)
-                )
                 tvStreakSubtitle.text = StreakUiHelper.buildStreakSubtitle(requireContext(), progress, weekDays)
                 tvStreakMilestone.text = StreakUiHelper.buildNextMilestoneText(requireContext(), progress)
                 tvRecordBadge.text = getString(R.string.streak_record_badge, progress.longestStreak)
@@ -372,19 +368,13 @@ class LearnerProfileFragment : Fragment() {
                     setTextColor(ContextCompat.getColor(ctx, titleColorRes))
                 }
 
-                val baseStatus = getString(if (earned) R.string.profile_badge_earned else R.string.profile_badge_locked)
-                val statusText = if (badgeTier != null) {
-                    getString(R.string.badge_status_with_tier, getString(badgeTier.nameRes), baseStatus)
-                } else {
-                    baseStatus
-                }
                 val tvStatus = TextView(ctx).apply {
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
                     ).apply { topMargin = (4 * density).toInt() }
                     gravity = Gravity.CENTER
-                    text = statusText
+                    text = getString(if (earned) R.string.profile_badge_earned else R.string.profile_badge_locked)
                     textSize = 11f
                     setTypeface(typeface, if (earned) Typeface.BOLD else Typeface.NORMAL)
                     setTextColor(ContextCompat.getColor(ctx, statusColorRes))

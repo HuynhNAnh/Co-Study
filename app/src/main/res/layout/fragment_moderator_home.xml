@@ -10,8 +10,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/space_lg">
+        android:paddingHorizontal="@dimen/space_lg"
+        android:paddingTop="@dimen/space_md"
+        android:paddingBottom="@dimen/space_lg">
 
+        <!-- Lời chào gọn gàng + nút mở nhanh hàng đợi báo cáo (đồng bộ với Trang chủ Học viên) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -20,8 +23,8 @@
             android:orientation="horizontal">
 
             <FrameLayout
-                android:layout_width="48dp"
-                android:layout_height="48dp">
+                android:layout_width="40dp"
+                android:layout_height="40dp">
 
                 <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/imgModAvatar"
@@ -39,14 +42,14 @@
                     android:background="@drawable/bg_circle_avatar"
                     android:gravity="center"
                     android:textColor="@color/white"
-                    android:textSize="18sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
             </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_md"
+                android:layout_marginStart="@dimen/space_sm"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -57,17 +60,26 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textColor="@color/text_primary"
-                    android:textSize="18sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
                     android:text="@string/mod_home_sub"
                     android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHeroOpenReports"
+                style="@style/Widget.CoStudy.Button.Compact"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_sm"
+                android:text="@string/tab_mod_reports"
+                app:backgroundTint="@color/role_moderator"
+                app:cornerRadius="@dimen/radius_pill" />
         </LinearLayout>
 
         <LinearLayout
@@ -96,69 +108,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/space_sm"
                 android:text="@string/action_retry" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:background="@drawable/bg_moderator_hero"
-            android:baselineAligned="false"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="@dimen/space_lg">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:lineSpacingMultiplier="1.1"
-                    android:text="@string/mod_hero_title"
-                    android:textColor="@color/white"
-                    android:textSize="19sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:lineSpacingMultiplier="1.2"
-                    android:text="@string/mod_hero_desc"
-                    android:textColor="@color/role_moderator_light"
-                    android:textSize="12sp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnHeroOpenReports"
-                    style="@style/Widget.CoStudy.Button.Compact"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:text="@string/mod_hero_cta"
-                    android:textColor="@color/role_moderator"
-                    app:backgroundTint="@color/white"
-                    app:cornerRadius="@dimen/radius_pill" />
-            </LinearLayout>
-
-            <FrameLayout
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:layout_marginStart="@dimen/space_md"
-                android:background="@drawable/bg_circle_avatar"
-                android:backgroundTint="@color/role_moderator_dark">
-
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_verified"
-                    app:tint="@color/white" />
-            </FrameLayout>
         </LinearLayout>
 
         <LinearLayout
