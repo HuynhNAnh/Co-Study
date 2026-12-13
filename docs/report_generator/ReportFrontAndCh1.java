@@ -232,7 +232,7 @@ public class ReportFrontAndCh1 {
 
         doc.addHeading2("2. Mục tiêu của đề tài");
         doc.addBullet("Thiết kế và xây dựng hoàn chỉnh ứng dụng di động Android bằng ngôn ngữ **Kotlin** kết hợp **XML Views (Material Design 3)** chạy mượt mà trên các thiết bị từ Android 7.0 (`minSdk 24`) đến Android mới nhất (`targetSdk 37`).");
-        doc.addBullet("Áp dụng bài bản kiến trúc **MVVM + Luồng dữ liệu một chiều (UDF)** cùng **Room Database** (`costudy_database.db`, `12` bảng, hỗ trợ Migration `1→2→3`) vận hành hoàn toàn ngoại tuyến (*offline-first*), đảm bảo dữ liệu lưu trữ bền vững trên thiết bị.");
+        doc.addBullet("Áp dụng bài bản kiến trúc **MVVM + Luồng dữ liệu một chiều (UDF)** cùng **Room Database** (`costudy_database.db`, `12` bảng, hỗ trợ Migration `1→2→3→4`) vận hành hoàn toàn ngoại tuyến (*offline-first*), đảm bảo dữ liệu lưu trữ bền vững trên thiết bị.");
         doc.addBullet("Xây dựng hệ thống phân quyền 3 vai trò khép kín: **Học viên (`LEARNER`)**, **Kiểm duyệt viên (`MODERATOR`)** và **Quản trị viên (`ADMIN`)**, mỗi vai trò sở hữu giao diện Host 5 tab chuyên biệt.");
         doc.addBullet("Tích hợp các cơ chế tạo động lực học tập hiện đại: tính `% phù hợp` kỹ năng hai chiều, quản lý lịch học theo vòng đời, **Chuỗi học tập 7 ngày (Streak UTC+7) với 5 cấp tiến hóa ngọn lửa**, hệ thống cấp độ XP, 4 huy hiệu thành tích và tìm kiếm gợi ý kỹ năng không phân biệt dấu tiếng Việt.");
         doc.addBullet("Kiểm chứng chất lượng phần mềm thông qua bộ kiểm thử tự động (Unit Test + Android Room Instrumented Test) và kịch bản kiểm thử thủ công toàn diện.");
@@ -289,8 +289,8 @@ public class ReportFrontAndCh1 {
         doc.addParagraph("**Room Persistence Library** là lớp trừu tượng hóa ORM chính thức trên SQLite của Android Jetpack, giúp kiểm tra cú pháp câu lệnh SQL ngay tại thời điểm biên dịch (compile-time) và kết hợp mượt mà với Kotlin Coroutines/Flow. Trong dự án Co-Study, Room (`version 2.8.4`) được biên dịch bằng **KSP (`2.3.6`)** thay cho KAPT cũ để rút ngắn thời gian build và hỗ trợ đầy đủ 3 trụ cột:");
         doc.addBullet("**`@Entity`:** Ánh xạ 12 lớp `data class` thành 12 bảng quan hệ có đầy đủ khóa chính (`@PrimaryKey`), khóa ngoại (`@ForeignKey` với `ForeignKey.CASCADE`) và chỉ mục (`@Index`, bao gồm chỉ mục duy nhất `unique = true`).");
         doc.addBullet("**`@Dao`:** Khai báo tập hợp truy vấn đọc phản ứng trả về `Flow<List<T>>` (tự động đẩy dữ liệu mới tới UI mỗi khi bảng thay đổi) cùng các thao tác đọc/ghi `suspend fun` chạy trên luồng nền `Dispatchers.IO`.");
-        doc.addBullet("**`@Database`:** Triển khai mẫu **Singleton** an toàn đa luồng (`@Volatile` + `synchronized`) cho tệp `costudy_database.db` (`version = 3`), đính kèm 2 bộ nâng cấp lược đồ tường minh `MIGRATION_1_2` và `MIGRATION_2_3`.");
-        doc.addParagraph("Bên cạnh dữ liệu có cấu trúc trong Room, tệp nhị phân ảnh đại diện do học viên chọn từ thiết bị được sao chép bền vững vào **Bộ nhớ trong ứng dụng (`Internal Storage` — `context.filesDir`)** với tên `avatar_user_{id}.jpg`, còn đường dẫn tuyệt đối được lưu ở cột `avatar_path` của bảng `accounts`. Cách tiếp cận này tránh làm phình dung lượng SQLite và đảm bảo ảnh vẫn hiển thị ổn định sau khi khởi động lại ứng dụng mà không cần xin quyền đọc bộ nhớ ngoài.");
+        doc.addBullet("**`@Database`:** Triển khai mẫu **Singleton** an toàn đa luồng (`@Volatile` + `synchronized`) cho tệp `costudy_database.db` (`version = 4`), đính kèm 3 bộ nâng cấp lược đồ tường minh `MIGRATION_1_2`, `MIGRATION_2_3` và `MIGRATION_3_4`.");
+        doc.addParagraph("Bên cạnh dữ liệu có cấu trúc trong Room, các tệp nhị phân ảnh đại diện và ảnh minh chứng kỹ năng do học viên chọn từ thiết bị được sao chép bền vững vào **Bộ nhớ trong ứng dụng (`Internal Storage` — `context.filesDir`)** (`avatar_user_{id}.jpg`, `skill_proof_{id}_{ts}.jpg`), còn đường dẫn tuyệt đối được lưu ở cột `avatar_path` (`accounts`) và `attachment_path` (`skill_proofs`). Cách tiếp cận này tránh làm phình dung lượng SQLite và đảm bảo ảnh vẫn hiển thị ổn định sau khi khởi động lại ứng dụng mà không cần xin quyền đọc bộ nhớ ngoài.");
 
         doc.addHeading2("1.7. Công cụ và môi trường phát triển sử dụng trong dự án");
         doc.addParagraph("Bảng 3 tổng hợp đầy đủ các công cụ, phiên bản SDK và thư viện cốt lõi được khai báo trong tệp cấu hình `app/build.gradle.kts` và `gradle/libs.versions.toml` của dự án Co-Study.");
@@ -300,9 +300,9 @@ public class ReportFrontAndCh1 {
                 new String[]{"STT", "Thành phần / Công cụ", "Phiên bản", "Vai trò trong dự án"},
                 Arrays.asList(
                         new String[]{"1", "Android Studio & Gradle", "Gradle `9.5.0` · AGP `9.3.3`", "Môi trường lập trình, biên dịch APK và chạy kiểm thử tự động"},
-                        new String[]{"2", "Ngôn ngữ Kotlin & Java Target", "Kotlin `2.3.20` · Java `11`", "Ngôn ngữ lập trình chính của toàn bộ 45 tệp mã nguồn"},
+                        new String[]{"2", "Ngôn ngữ Kotlin & Java Target", "Kotlin `2.3.20` · Java `11`", "Ngôn ngữ lập trình chính của toàn bộ 46 tệp mã nguồn"},
                         new String[]{"3", "Android SDK", "`minSdk 24` · `compileSdk / targetSdk 37`", "Hỗ trợ thiết bị từ Android 7.0 trở lên, chuẩn API mới nhất"},
-                        new String[]{"4", "Room Persistence & KSP", "Room `2.8.4` · KSP `2.3.6`", "CSDL SQLite cục bộ 12 bảng, Flow phản ứng và Migration `1→2→3`"},
+                        new String[]{"4", "Room Persistence & KSP", "Room `2.8.4` · KSP `2.3.6`", "CSDL SQLite cục bộ 12 bảng, Flow phản ứng và Migration `1→2→3→4`"},
                         new String[]{"5", "AndroidX Lifecycle", "`2.10.0` (ViewModel + LiveData KTX)", "Triển khai kiến trúc MVVM, `asLiveData()`, `viewModelScope`"},
                         new String[]{"6", "AndroidX Fragment & Activity", "Fragment `1.8.9` · Activity `1.13.0`", "Quản lý FragmentContainerView, Fragment Result API, Activity Result API"},
                         new String[]{"7", "Material Components & Layouts", "Material `1.14.0` · ConstraintLayout `2.2.2`", "Hệ thống giao diện Material 3, BottomSheet, ChipGroup, CoordinatorLayout"},

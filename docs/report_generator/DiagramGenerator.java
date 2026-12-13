@@ -132,7 +132,7 @@ public class DiagramGenerator {
 
         drawBanner(g, W,
                 "KIẾN TRÚC TỔNG THỂ MVVM + LUỒNG DỮ LIỆU MỘT CHIỀU (UDF) — ỨNG DỤNG CO-STUDY",
-                "Ngoại tuyến hoàn toàn (Offline-first) trên Android Kotlin + XML Views + Room Database (version = 3)");
+                "Ngoại tuyến hoàn toàn (Offline-first) trên Android Kotlin + XML Views + Room Database (version = 4)");
 
         // Layer 1: UI Layer
         int lx = 40, lw = W - 80;
@@ -149,7 +149,7 @@ public class DiagramGenerator {
                 new String[]{"LoginActivity · RegisterActivity", "Explicit Intent phân quyền vai trò", "Activity Result API & Chọn nhanh mẫu"});
         drawUiCard(g, lx + 16 + (boxW + gap), boxY, boxW, boxH, TEAL, TEAL_LIGHT,
                 "Học viên — LearnerActivity (5 Tab)",
-                new String[]{"Trang chủ · Ghép cặp · Tin nhắn · Lịch · Cá nhân", "PartnerDetail · Chat · EditProfileSheet", "StreakUiHelper (5 cấp lửa) · RatingBar"});
+                new String[]{"Trang chủ · Ghép cặp · Tin nhắn · Lịch · Cá nhân", "PartnerDetail · Chat · EditProfile · SkillProof", "StreakUiHelper (5 cấp lửa) · RatingBar"});
         drawUiCard(g, lx + 16 + 2 * (boxW + gap), boxY, boxW, boxH, AMBER, AMBER_LIGHT,
                 "Kiểm duyệt — ModeratorActivity (5 Tab)",
                 new String[]{"Tổng quan · Báo cáo · Minh chứng · TB · Hồ sơ", "ReportDetail · SkillProofDetail · ProgressLookup", "Phân trang · Lịch sử xử lý · Cài đặt"});
@@ -257,9 +257,9 @@ public class DiagramGenerator {
 
         drawRoundBox(g, lx + 16, 916, 376, 158, 12, Color.WHITE, GREEN_BORDER, 1.5f);
         drawMultilineCentered(g, new String[]{
-                "CoStudyDao (@Dao — 52 phương thức)",
+                "CoStudyDao (@Dao — 53 phương thức)",
                 "• 13 truy vấn @Query trả về Flow (12 List + Config)",
-                "• 20 truy vấn suspend (@Query đọc & cập nhật)",
+                "• 21 truy vấn suspend (@Query đọc & cập nhật)",
                 "• 19 thao tác @Insert / @Update / @Delete",
                 "• Xử lý xung đột OnConflictStrategy.ABORT/REPLACE"
         }, lx + 16, 916, 376, 158, new Font(FONT_NAME, Font.PLAIN, 13), TEXT_DARK, 6);
@@ -268,8 +268,8 @@ public class DiagramGenerator {
 
         drawRoundBox(g, lx + 434, 916, roomW - 452, 158, 12, Color.WHITE, GREEN_BORDER, 1.5f);
         drawMultilineCentered(g, new String[]{
-                "CoStudyDatabase (@Database · Singleton · version = 3)",
-                "Tệp SQLite: costudy_database.db  |  Nâng cấp an toàn: MIGRATION_1_2 & MIGRATION_2_3",
+                "CoStudyDatabase (@Database · Singleton · version = 4)",
+                "Tệp SQLite: costudy_database.db  |  Nâng cấp: MIGRATION_1_2, 2_3 & 3_4",
                 "12 Bảng @Entity (FK + ON DELETE CASCADE + Unique Index):",
                 "accounts · skills · connections · sessions · messages · reviews",
                 "reports · report_history · skill_proofs · moderation_notifications · system_config · audit_logs"
@@ -284,7 +284,7 @@ public class DiagramGenerator {
         drawRoundBox(g, sx + 16, 916, storW - 32, 74, 12, Color.WHITE, AMBER_BORDER, 1.5f);
         drawMultilineCentered(g, new String[]{
                 "Internal Storage (context.filesDir)",
-                "Lưu bền vững ảnh đại diện avatar_user_{id}.jpg",
+                "Lưu ảnh đại diện avatar_user_{id}.jpg & ảnh minh chứng",
                 "chọn từ thiết bị qua ActivityResultContracts.GetContent()"
         }, sx + 16, 916, storW - 32, 74, new Font(FONT_NAME, Font.PLAIN, 13), TEXT_DARK, 4);
 
@@ -480,7 +480,7 @@ public class DiagramGenerator {
         Graphics2D g = createCanvas(img);
 
         drawBanner(g, W,
-                "SƠ ĐỒ QUAN HỆ THỰC THỂ (ERD) — CƠ SỞ DỮ LIỆU ROOM (costudy_database.db · v3)",
+                "SƠ ĐỒ QUAN HỆ THỰC THỂ (ERD) — CƠ SỞ DỮ LIỆU ROOM (costudy_database.db · v4)",
                 "12 bảng chuẩn hóa với Khóa chính (PK), Khóa ngoại (FK · ON DELETE CASCADE) và Unique Index");
 
         // Layout coordinates (well-spaced to avoid overlap)
@@ -591,15 +591,14 @@ public class DiagramGenerator {
                 "UQ  Index(session_id, author_id)"
         });
 
-        drawEntityCard(g, rSkillProofs, AMBER, "skill_proofs [Migration v1→v2]", new String[]{
+        drawEntityCard(g, rSkillProofs, AMBER, "skill_proofs [Migration v1→v2, v3→v4]", new String[]{
                 "PK  id : INTEGER",
                 "FK  learner_id : INTEGER → accounts.id (CASCADE)",
-                "    skill_name : TEXT",
-                "    title : TEXT",
+                "    skill_name : TEXT · title : TEXT",
                 "    evidence_detail : TEXT",
+                "    attachment_path : TEXT [FilesDir · v3→v4]",
                 "    status : TEXT ('PENDING'|'APPROVED'|'REJECTED')",
-                "    review_note : TEXT",
-                "    reviewed_by : TEXT",
+                "    review_note : TEXT · reviewed_by : TEXT",
                 "    created_at : INTEGER"
         });
 
@@ -984,9 +983,9 @@ public class DiagramGenerator {
                 new String[]{
                         "PartnerDetailFragment (Fragment Result API + Email Intent)",
                         "ChatFragment (Tự ẩn thanh tab đáy tối ưu chiều cao)",
-                        "EditProfileBottomSheetFragment (ComboBox bỏ dấu)",
+                        "EditProfile & SubmitSkillProofBottomSheet (Minh chứng ảnh)",
                         "LearnerDialogs (Đề xuất lịch · Đánh giá 1–5 sao · Báo cáo)",
-                        "ActivityResultContracts.GetContent() (Đổi ảnh đại diện)"
+                        "ActivityResultContracts.GetContent() (Ảnh đại diện & Minh chứng)"
                 });
 
         drawRoleColumn(g, 675, 328, 570, 740, AMBER, AMBER_LIGHT, AMBER_BORDER,
