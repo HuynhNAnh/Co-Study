@@ -123,10 +123,6 @@ class LearnerHomeFragment : Fragment() {
             } else {
                 getString(R.string.streak_days_empty)
             }
-            tvHomeStreakTier.text = getString(
-                R.string.streak_tier_badge_format,
-                getString(flameTier.nameRes)
-            )
             tvHomeStreakSubtitle.text = StreakUiHelper.buildStreakSubtitle(requireContext(), progress, weekDays)
             tvHomeStreakMilestone.text = StreakUiHelper.buildNextMilestoneText(requireContext(), progress)
             tvHomeStreakRecord.text = getString(R.string.streak_record_badge, progress.longestStreak)

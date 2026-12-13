@@ -193,11 +193,14 @@ class ModeratorActivity : AppCompatActivity() {
 
     private fun syncTopAndBottomChrome() {
         val isSubScreen = supportFragmentManager.backStackEntryCount > 0
+        val hideTopBarForProfile = !isSubScreen && selectedTab == TAB_PROFILE
         with(binding) {
+            layoutTopBar.visibleIf(!hideTopBarForProfile)
+            topDivider.visibleIf(!hideTopBarForProfile)
             btnBackNav.visibleIf(isSubScreen)
             imgBrandLogo.visibleIf(!isSubScreen)
             btnLogout.visibleIf(!isSubScreen)
-            tvTopUnreadBadge.visibleIf(!isSubScreen && unreadNotificationCount > 0)
+            tvTopUnreadBadge.visibleIf(!isSubScreen && !hideTopBarForProfile && unreadNotificationCount > 0)
             layoutBottomTabs.visibleIf(!isSubScreen)
             bottomDivider.visibleIf(!isSubScreen)
 
@@ -255,7 +258,8 @@ class ModeratorActivity : AppCompatActivity() {
             unreadNotificationCount = notifications.count { !it.isRead }
             binding.tvTopUnreadBadge.text = getString(R.string.mod_unread_pill, unreadNotificationCount)
             val isSubScreen = supportFragmentManager.backStackEntryCount > 0
-            binding.tvTopUnreadBadge.visibleIf(!isSubScreen && unreadNotificationCount > 0)
+            val hideTopBarForProfile = !isSubScreen && selectedTab == TAB_PROFILE
+            binding.tvTopUnreadBadge.visibleIf(!isSubScreen && !hideTopBarForProfile && unreadNotificationCount > 0)
         }
 
         viewModel.notice.observe(this) { message ->

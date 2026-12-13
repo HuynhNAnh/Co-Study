@@ -64,7 +64,15 @@ class CoStudyRepository(private val dao: CoStudyDao) {
     suspend fun ensureModeratorDemoData() = seedMutex.withLock {
         seedDefaultDataWithoutLock()
 
-        val anh = dao.getAccountByEmail("anh@costudy.local") ?: return@withLock
+        val anh = dao.getAccountByEmail("anh@costudy.local")?.let { currentAnh ->
+            if (currentAnh.fullName == "Nguyễn Ngọc Anh") {
+                val renamed = currentAnh.copy(fullName = "Huỳnh Ngọc Anh")
+                dao.updateAccount(renamed)
+                renamed
+            } else {
+                currentAnh
+            }
+        } ?: return@withLock
         val binh = dao.getAccountByEmail("binh@costudy.local") ?: return@withLock
         val mod = dao.getAccountByEmail("mod@costudy.local")?.let { currentMod ->
             if (currentMod.fullName == "Lê Minh Kiểm Duyệt") {
@@ -845,7 +853,7 @@ class CoStudyRepository(private val dao: CoStudyDao) {
             dao.insertModerationNotification(
                 ModerationNotification(
                     title = "Minh chứng kỹ năng chờ duyệt",
-                    message = "Nguyễn Ngọc Anh đã gửi minh chứng kỹ năng Kotlin đang chờ xác minh.",
+                    message = "Huỳnh Ngọc Anh đã gửi minh chứng kỹ năng Kotlin đang chờ xác minh.",
                     targetType = NotificationTargetType.SKILL_PROOF,
                     targetId = pendingProofId,
                     isRead = false,
@@ -927,7 +935,7 @@ class CoStudyRepository(private val dao: CoStudyDao) {
             Account(
                 email = "anh@costudy.local",
                 password = "123456",
-                fullName = "Nguyễn Ngọc Anh",
+                fullName = "Huỳnh Ngọc Anh",
                 role = Role.LEARNER,
                 bio = "Sinh viên CNTT yêu thích lập trình Android và trao đổi kỹ năng.",
                 shareSkills = "Kotlin, Android XML",
@@ -979,6 +987,18 @@ class CoStudyRepository(private val dao: CoStudyDao) {
     }
 
     private suspend fun ensureSampleAccountsAndSkillsWithoutLock() {
+        // Đồng bộ lại đúng họ tên thành viên nếu DB trên máy đang lưu tên mẫu cũ
+        dao.getAccountByEmail("anh@costudy.local")?.let { currentAnh ->
+            if (currentAnh.fullName == "Nguyễn Ngọc Anh") {
+                dao.updateAccount(currentAnh.copy(fullName = "Huỳnh Ngọc Anh"))
+            }
+        }
+        dao.getAccountByEmail("admin2@costudy.local")?.let { currentAdmin2 ->
+            if (currentAdmin2.fullName == "Trần Thái Nguyên") {
+                dao.updateAccount(currentAdmin2.copy(fullName = "Đặng Thái Nguyên"))
+            }
+        }
+
         val sampleAccounts = listOf(
             // 3 tài khoản dùng chung với luồng kiểm duyệt
             Account(
@@ -1212,7 +1232,7 @@ class CoStudyRepository(private val dao: CoStudyDao) {
             Account(
                 email = "admin2@costudy.local",
                 password = "123456",
-                fullName = "Trần Thái Nguyên",
+                fullName = "Đặng Thái Nguyên",
                 role = Role.ADMIN,
                 bio = "Quản trị viên phụ trách cấu hình hệ thống và nhật ký vận hành."
             )
