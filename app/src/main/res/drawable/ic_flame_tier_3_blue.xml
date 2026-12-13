@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Cấp 3 (Chuỗi 7 ngày+): Ngọn lửa xanh lam nhiệt độ cao kèm tia lửa bay -->
+    <path
+        android:fillColor="#1D4ED8"
+        android:pathData="M12.9,1.4 C14.9,4.3 15.6,7.1 14.2,9.3 C16.9,8.7 20.2,11.6 20.2,15.8 C20.2,20 16.6,22.6 12,22.6 C7.4,22.6 3.8,20 3.8,15.8 C3.8,12 5.9,8.7 8.4,6.4 C8.2,8.4 9.1,9.9 10.5,9.9 C12.1,9.9 13.4,7.4 12.9,1.4 Z" />
+    <path
+        android:fillColor="#0EA5E9"
+        android:pathData="M12.3,7.3 C14.7,9.7 17.2,12.4 17.2,16 C17.2,19 14.9,21 12,21 C9.1,21 6.8,19 6.8,16 C6.8,13 9.2,10.2 12.3,7.3 Z" />
+    <path
+        android:fillColor="#E0F2FE"
+        android:pathData="M12,12.3 C13.5,13.9 14.6,15.6 14.6,17.2 C14.6,18.7 13.4,19.8 12,19.8 C10.6,19.8 9.4,18.7 9.4,17.2 C9.4,15.6 10.5,13.9 12,12.3 Z" />
+    <!-- Tia nhiệt bay lên -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M18.6,5.2 m-1.1,0 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0" />
+    <path
+        android:fillColor="#7DD3FC"
+        android:pathData="M5.4,6.4 m-0.9,0 a0.9,0.9 0 1,0 1.8,0 a0.9,0.9 0 1,0 -1.8,0" />
+</vector>

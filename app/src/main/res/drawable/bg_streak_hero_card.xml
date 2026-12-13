@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="135"
+        android:centerColor="@color/streak_hero_center"
+        android:endColor="@color/streak_hero_end"
+        android:startColor="@color/streak_hero_start"
+        android:type="linear" />
+    <corners android:radius="@dimen/radius_card_lg" />
+    <stroke
+        android:width="1.5dp"
+        android:color="#55FFE8CC" />
+</shape>
