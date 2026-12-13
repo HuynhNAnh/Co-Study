@@ -191,6 +191,8 @@ data class SkillProof(
     val title: String,
     @ColumnInfo(name = "evidence_detail")
     val evidenceDetail: String,
+    @ColumnInfo(name = "attachment_path")
+    val attachmentPath: String = "",
     @ColumnInfo(name = "status")
     val status: String = SkillProofStatus.PENDING,
     @ColumnInfo(name = "review_note")

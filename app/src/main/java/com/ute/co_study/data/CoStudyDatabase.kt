@@ -34,7 +34,7 @@ import com.ute.co_study.model.SystemConfig
         SystemConfig::class,
         AuditLog::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class CoStudyDatabase : RoomDatabase() {
@@ -141,6 +141,12 @@ abstract class CoStudyDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE skill_proofs ADD COLUMN attachment_path TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun getDatabase(context: Context): CoStudyDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = INSTANCE ?: Room.databaseBuilder(
@@ -148,7 +154,7 @@ abstract class CoStudyDatabase : RoomDatabase() {
                     CoStudyDatabase::class.java,
                     "costudy_database.db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                 INSTANCE = instance

@@ -58,6 +58,84 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         seedDefaultDataWithoutLock()
         ensureSampleAccountsAndSkillsWithoutLock()
         ensureSampleLearnerInteractionsWithoutLock()
+        ensureBaseSkillProofsWithoutLock()
+    }
+
+    /**
+     * Nạp idempotent 4 hồ sơ minh chứng kỹ năng nền (cho Anh, Bình, Chi) để cả Học viên lẫn
+     * Kiểm duyệt viên thấy ngay đầy đủ trạng thái Chờ duyệt / Đã duyệt / Từ chối khi trình diễn.
+     */
+    private suspend fun ensureBaseSkillProofsWithoutLock(): Long {
+        val anh = dao.getAccountByEmail("anh@costudy.local") ?: return 0L
+        val binh = dao.getAccountByEmail("binh@costudy.local") ?: return 0L
+        val mod = dao.getAccountByEmail("mod@costudy.local")
+        val chi = dao.getAccountByEmail("chi@costudy.local")
+        val now = System.currentTimeMillis()
+        val hour = 3_600_000L
+        val day = 86_400_000L
+
+        if (dao.getSkillProofCount() == 0) {
+            val pendingProofId = dao.insertSkillProof(
+                SkillProof(
+                    learnerId = anh.id,
+                    skillName = "Room Database",
+                    title = "Đồ án ứng dụng Android Kotlin + Room Migration",
+                    evidenceDetail = "Link GitHub đồ án môn Lập trình thiết bị di động (12 bảng, Migration 1→4) đạt điểm 9.5/10.",
+                    status = SkillProofStatus.PENDING,
+                    createdAt = now - 3 * hour
+                )
+            )
+            dao.insertSkillProof(
+                SkillProof(
+                    learnerId = anh.id,
+                    skillName = "Kotlin",
+                    title = "Chứng chỉ hoàn thành khóa Android Basics with Kotlin",
+                    evidenceDetail = "Hoàn thành toàn bộ bài thực hành Kotlin Coroutines, Flow và đạt điểm A học phần.",
+                    status = SkillProofStatus.APPROVED,
+                    reviewNote = "Chứng chỉ và sản phẩm thực tế rõ ràng, đủ điều kiện chia sẻ kỹ năng Kotlin.",
+                    reviewedBy = mod?.fullName ?: "Bùi Tá Lanh",
+                    createdAt = now - 5 * day
+                )
+            )
+            dao.insertSkillProof(
+                SkillProof(
+                    learnerId = binh.id,
+                    skillName = "Kotlin",
+                    title = "Bài tập lớn lập trình Android Kotlin cơ bản",
+                    evidenceDetail = "Bảng điểm môn Lập trình di động (8.8/10) kèm kho mã nguồn bài thực hành RecyclerView & ViewBinding.",
+                    status = SkillProofStatus.PENDING,
+                    createdAt = now - 7 * hour
+                )
+            )
+            if (chi != null) {
+                dao.insertSkillProof(
+                    SkillProof(
+                        learnerId = chi.id,
+                        skillName = "Tiếng Anh",
+                        title = "Chứng chỉ TOEIC 820 điểm",
+                        evidenceDetail = "Phiếu điểm TOEIC còn hiệu lực kèm minh chứng từng dẫn câu lạc bộ tiếng Anh sinh viên.",
+                        status = SkillProofStatus.APPROVED,
+                        reviewNote = "Thông tin chứng chỉ rõ ràng, hợp lệ.",
+                        reviewedBy = mod?.fullName ?: "Bùi Tá Lanh",
+                        createdAt = now - 2 * day
+                    )
+                )
+            }
+            dao.insertSkillProof(
+                SkillProof(
+                    learnerId = binh.id,
+                    skillName = "Figma",
+                    title = "Ảnh chụp màn hình chưa rõ tác giả",
+                    evidenceDetail = "Gửi 1 ảnh giao diện nhưng chưa kèm đường dẫn Figma hoặc minh chứng sản phẩm tự thực hiện.",
+                    status = SkillProofStatus.REJECTED,
+                    reviewNote = "Vui lòng bổ sung link Figma hoặc ảnh chụp màn hình thiết kế có tên tài khoản của bạn.",
+                    reviewedBy = mod?.fullName ?: "Bùi Tá Lanh",
+                    createdAt = now - 3 * day
+                )
+            )
+            return pendingProofId
+        }
+        return dao.getPendingSkillProof(anh.id, "Room Database")?.id ?: 0L
     }
 
     // Tạo thêm dữ liệu mẫu cho màn Kiểm duyệt (tách học viên Chi riêng để không đụng luồng Anh - Bình)
@@ -610,53 +688,7 @@ class CoStudyRepository(private val dao: CoStudyDao) {
             )
         }
 
-        var pendingProofId = 0L
-        if (dao.getSkillProofCount() == 0) {
-            pendingProofId = dao.insertSkillProof(
-                SkillProof(
-                    learnerId = anh.id,
-                    skillName = "Kotlin",
-                    title = "Đồ án ứng dụng Android Kotlin + Room",
-                    evidenceDetail = "Link GitHub đồ án môn Lập trình thiết bị di động, đạt điểm 9.5/10 và chứng chỉ hoàn thành khóa Android Basics.",
-                    status = SkillProofStatus.PENDING,
-                    createdAt = now - 3 * hour
-                )
-            )
-            dao.insertSkillProof(
-                SkillProof(
-                    learnerId = binh.id,
-                    skillName = "SQL",
-                    title = "Chứng chỉ cơ sở dữ liệu & tối ưu truy vấn SQL",
-                    evidenceDetail = "Bảng điểm môn Hệ quản trị CSDL (9.0/10) kèm bài tập thiết kế lược đồ quan hệ chuẩn 3NF.",
-                    status = SkillProofStatus.PENDING,
-                    createdAt = now - 7 * hour
-                )
-            )
-            dao.insertSkillProof(
-                SkillProof(
-                    learnerId = chi.id,
-                    skillName = "Tiếng Anh",
-                    title = "Chứng chỉ TOEIC 820 điểm",
-                    evidenceDetail = "Phiếu điểm TOEIC còn hiệu lực kèm minh chứng từng dẫn câu lạc bộ tiếng Anh sinh viên.",
-                    status = SkillProofStatus.APPROVED,
-                    reviewNote = "Thông tin chứng chỉ rõ ràng, hợp lệ.",
-                    reviewedBy = mod.fullName,
-                    createdAt = now - 2 * day
-                )
-            )
-            dao.insertSkillProof(
-                SkillProof(
-                    learnerId = binh.id,
-                    skillName = "Thiết kế UI",
-                    title = "Ảnh chụp màn hình chưa rõ tác giả",
-                    evidenceDetail = "Gửi 1 ảnh giao diện nhưng chưa kèm đường dẫn Figma hoặc minh chứng sản phẩm tự thực hiện.",
-                    status = SkillProofStatus.REJECTED,
-                    reviewNote = "Vui lòng bổ sung link Figma hoặc tệp dự án gốc để xác minh.",
-                    reviewedBy = mod.fullName,
-                    createdAt = now - 3 * day
-                )
-            )
-        }
+        val pendingProofId = ensureBaseSkillProofsWithoutLock()
 
         var extraPendingProofId = 0L
         if (dao.getSkillProofCount() < 6) {
@@ -716,9 +748,9 @@ class CoStudyRepository(private val dao: CoStudyDao) {
             dao.insertSkillProof(
                 SkillProof(
                     learnerId = anh.id,
-                    skillName = "Android XML",
-                    title = "Ứng dụng ghi chú hỗ trợ xoay màn hình & Material 3",
-                    evidenceDetail = "Mã nguồn GitHub kèm ảnh chụp đầy đủ giao diện dọc/ngang và tối ưu ConstraintLayout.",
+                    skillName = "Git & GitHub",
+                    title = "Quy trình Git Flow & Pull Request nhóm Co-Study",
+                    evidenceDetail = "Lịch sử quản lý nhánh, review Pull Request và xử lý xung đột trên kho GitHub đồ án nhóm.",
                     status = SkillProofStatus.PENDING,
                     createdAt = now - 95 * 60_000L
                 )
@@ -853,7 +885,7 @@ class CoStudyRepository(private val dao: CoStudyDao) {
             dao.insertModerationNotification(
                 ModerationNotification(
                     title = "Minh chứng kỹ năng chờ duyệt",
-                    message = "Huỳnh Ngọc Anh đã gửi minh chứng kỹ năng Kotlin đang chờ xác minh.",
+                    message = "Huỳnh Ngọc Anh đã gửi minh chứng kỹ năng Room Database đang chờ xác minh.",
                     targetType = NotificationTargetType.SKILL_PROOF,
                     targetId = pendingProofId,
                     isRead = false,
@@ -1594,15 +1626,93 @@ class CoStudyRepository(private val dao: CoStudyDao) {
     ) {
         val actor = requireActiveActor(actorId)
         require(fullName.isNotBlank()) { "Họ tên không được để trống" }
+        val normalizedShare = if (actor.role == Role.LEARNER) {
+            val existingApproved = actor.shareSkills
+                .split(",")
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+            val requestedShare = shareSkills
+                .split(",")
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .distinctBy { it.lowercase() }
+            val hasUnverifiedNewSkill = requestedShare.any { req ->
+                existingApproved.none { it.equals(req, ignoreCase = true) }
+            }
+            require(!hasUnverifiedNewSkill) {
+                "Kỹ năng chia sẻ mới cần gửi minh chứng để Kiểm duyệt viên xác nhận"
+            }
+            requestedShare.joinToString(", ")
+        } else {
+            shareSkills.trim()
+        }
         dao.updateAccount(
             actor.copy(
                 fullName = fullName.trim(),
                 bio = bio.trim(),
-                shareSkills = shareSkills.trim(),
+                shareSkills = normalizedShare,
                 learnSkills = learnSkills.trim(),
                 avatarPath = avatarPath
             )
         )
+    }
+
+    suspend fun submitSkillProof(
+        actorId: Long,
+        skillName: String,
+        title: String,
+        evidenceDetail: String,
+        attachmentPath: String = ""
+    ): Long {
+        val actor = requireActiveActor(actorId)
+        require(actor.role == Role.LEARNER) {
+            "Chỉ Học viên mới có thể gửi minh chứng kỹ năng chia sẻ"
+        }
+        val cleanSkill = skillName.trim()
+        require(cleanSkill.isNotBlank()) { "Vui lòng chọn kỹ năng muốn chia sẻ" }
+        val canonicalSkill = dao.getSkillByName(cleanSkill)?.name ?: cleanSkill
+
+        val existingShare = actor.shareSkills
+            .split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+        require(existingShare.none { it.equals(canonicalSkill, ignoreCase = true) }) {
+            "Kỹ năng \"$canonicalSkill\" đã có trong danh sách chia sẻ của bạn"
+        }
+        require(dao.getPendingSkillProof(actorId, canonicalSkill) == null) {
+            "Bạn đã gửi minh chứng cho kỹ năng \"$canonicalSkill\" và đang chờ Kiểm duyệt viên xác nhận"
+        }
+
+        val cleanTitle = title.trim()
+        require(cleanTitle.isNotBlank()) { "Vui lòng nhập tiêu đề minh chứng" }
+        val cleanDetail = evidenceDetail.trim()
+        val cleanAttachment = attachmentPath.trim()
+        require(cleanDetail.isNotBlank() || cleanAttachment.isNotBlank()) {
+            "Vui lòng nhập mô tả bằng chứng hoặc chọn ảnh minh chứng"
+        }
+
+        val proofId = dao.insertSkillProof(
+            SkillProof(
+                learnerId = actorId,
+                skillName = canonicalSkill,
+                title = cleanTitle,
+                evidenceDetail = cleanDetail.ifBlank { "Học viên đã đính kèm ảnh minh chứng từ thiết bị." },
+                attachmentPath = cleanAttachment,
+                status = SkillProofStatus.PENDING,
+                createdAt = System.currentTimeMillis()
+            )
+        )
+        dao.insertModerationNotification(
+            ModerationNotification(
+                title = "Minh chứng kỹ năng mới #$proofId",
+                message = "${actor.fullName} gửi minh chứng kỹ năng $canonicalSkill đang chờ xác nhận.",
+                targetType = NotificationTargetType.SKILL_PROOF,
+                targetId = proofId,
+                isRead = false,
+                createdAt = System.currentTimeMillis()
+            )
+        )
+        return proofId
     }
 
     suspend fun sendConnectionRequest(senderId: Long, recipientId: Long) {
