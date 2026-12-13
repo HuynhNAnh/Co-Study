@@ -50,6 +50,7 @@ class LearnerActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         viewModel.setCurrentUserId(currentUserId)
+        viewModel.ensureSampleCatalogData()
         selectedTab = savedInstanceState?.getString(KEY_SELECTED_TAB) ?: TAB_HOME
 
         setupListeners()
@@ -118,6 +119,16 @@ class LearnerActivity : AppCompatActivity() {
         }
     }
 
+    fun requestLogout() {
+        showConfirmDialog(
+            title = getString(R.string.confirm_logout_title),
+            message = getString(R.string.confirm_logout_message)
+        ) {
+            startActivity(AuthIntentKeys.createLogoutIntent(this@LearnerActivity))
+            finish()
+        }
+    }
+
     private fun setupListeners() {
         with(binding) {
             btnTabHome.setOnClickListener { openHomeTab() }
@@ -131,13 +142,7 @@ class LearnerActivity : AppCompatActivity() {
             }
 
             btnLogout.setOnClickListener {
-                showConfirmDialog(
-                    title = getString(R.string.confirm_logout_title),
-                    message = getString(R.string.confirm_logout_message)
-                ) {
-                    startActivity(AuthIntentKeys.createLogoutIntent(this@LearnerActivity))
-                    finish()
-                }
+                requestLogout()
             }
         }
     }
@@ -155,7 +160,10 @@ class LearnerActivity : AppCompatActivity() {
 
     private fun syncTopAndBottomChrome() {
         val isSubScreen = supportFragmentManager.backStackEntryCount > 0
+        val hideTopBarForProfile = !isSubScreen && selectedTab == TAB_PROFILE
         with(binding) {
+            layoutTopBar.visibleIf(!hideTopBarForProfile)
+            topDivider.visibleIf(!hideTopBarForProfile)
             btnBackNav.visibleIf(isSubScreen)
             imgBrandLogo.visibleIf(!isSubScreen)
             btnLogout.visibleIf(!isSubScreen)

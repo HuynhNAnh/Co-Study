@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="360dp"
+    android:height="260dp"
+    android:viewportWidth="360"
+    android:viewportHeight="260">
+    <!-- Nền pastel xanh ngọc bo cong mềm mại lấy cảm hứng từ giao diện mẫu -->
+    <path android:pathData="M0,0 L360,0 L360,218 Q180,262 0,218 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="180"
+                android:endY="255"
+                android:startX="180"
+                android:startY="0"
+                android:type="linear">
+                <item
+                    android:color="#C9F2EC"
+                    android:offset="0.0" />
+                <item
+                    android:color="#E7FAF7"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Điểm nhấn hình tròn mờ tạo chiều sâu dịu mắt -->
+    <path
+        android:fillColor="#38FFFFFF"
+        android:pathData="M312,48 m-54,0 a54,54 0 1,0 108,0 a54,54 0 1,0 -108,0" />
+    <path
+        android:fillColor="#2EFFFFFF"
+        android:pathData="M42,158 m-40,0 a40,40 0 1,0 80,0 a40,40 0 1,0 -80,0" />
+</vector>
