@@ -1,60 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_surface">
 
-    <TextView
-        android:id="@+id/tvSessionsTitle"
-        android:layout_width="0dp"
+    <!-- Phần tiêu đề & lịch tuần tự cuộn ẩn khi lướt danh sách để nhường tối đa không gian cho buổi học -->
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarSessions"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_lg"
-        android:layout_marginTop="@dimen/space_md"
-        android:text="@string/sessions_header_title"
-        android:textColor="@color/text_primary"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:background="@color/bg_surface"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
 
-    <TextView
-        android:id="@+id/tvSessionsSubtitle"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_lg"
-        android:layout_marginTop="@dimen/space_xxs"
-        android:text="@string/sessions_header_subtitle"
-        android:textColor="@color/text_secondary"
-        android:textSize="13sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvSessionsTitle" />
-
-    <!-- Dải lịch 7 ngày trong tuần -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/cardWeekStrip"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_lg"
-        android:layout_marginTop="@dimen/space_md"
-        app:cardBackgroundColor="@color/card_surface"
-        app:cardCornerRadius="@dimen/radius_card"
-        app:cardElevation="@dimen/card_elevation"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvSessionsSubtitle"
-        app:strokeColor="@color/border_stroke"
-        app:strokeWidth="@dimen/stroke_width">
-
+        <!-- Khối lịch tuần gọn gàng, tự thu gọn khi cuộn xuống -->
         <LinearLayout
+            android:id="@+id/layoutCollapsibleCalendar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/space_sm"
-            android:paddingVertical="@dimen/space_sm">
+            android:paddingHorizontal="@dimen/space_lg"
+            android:paddingTop="@dimen/space_sm"
+            app:layout_scrollFlags="scroll|enterAlways|snap">
 
+            <!-- Hàng điều hướng tháng gọn trong 1 dòng duy nhất -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -63,142 +33,172 @@
 
                 <ImageButton
                     android:id="@+id/btnPrevWeek"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/desc_prev_week"
                     android:src="@drawable/ic_chevron_left" />
 
                 <TextView
                     android:id="@+id/tvMonthYear"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
+                    android:paddingHorizontal="6dp"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <ImageButton
                     android:id="@+id/btnNextWeek"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/desc_next_week"
                     android:src="@drawable/ic_chevron_right" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/tvClearDayFilter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_pill_badge"
+                    android:backgroundTint="@color/primary_light"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="@string/sessions_clear_day_filter"
+                    android:textColor="@color/primary_green"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/btnToggleCalendar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_badge"
+                    android:backgroundTint="@color/card_surface"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:text="@string/sessions_toggle_hide_calendar"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/layoutWeekDays"
+            <!-- Dải 7 ngày T2..CN siêu gọn & căn giữa đều -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardWeekStrip"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:orientation="horizontal"
-                android:weightSum="7" />
-
-            <TextView
-                android:id="@+id/tvClearDayFilter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
                 android:layout_marginTop="4dp"
-                android:paddingHorizontal="@dimen/space_sm"
-                android:paddingVertical="4dp"
-                android:text="@string/sessions_clear_day_filter"
-                android:textColor="@color/primary_green"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
+                app:cardBackgroundColor="@color/card_surface"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/border_stroke"
+                app:strokeWidth="@dimen/stroke_width">
+
+                <LinearLayout
+                    android:id="@+id/layoutWeekDays"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="4dp"
+                    android:paddingVertical="5dp"
+                    android:weightSum="7" />
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
 
-    <!-- Bộ chuyển đổi Sắp tới / Đã hoàn thành -->
-    <LinearLayout
-        android:id="@+id/layoutSegmentedControl"
-        android:layout_width="0dp"
-        android:layout_height="44dp"
-        android:layout_marginHorizontal="@dimen/space_lg"
-        android:layout_marginTop="@dimen/space_md"
-        android:background="@drawable/bg_segmented_container"
-        android:orientation="horizontal"
-        android:padding="4dp"
-        android:weightSum="2"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/cardWeekStrip">
+        <!-- Bộ chuyển đổi Sắp tới / Đã hoàn thành nhỏ gọn, luôn ghim sẵn phía trên -->
+        <LinearLayout
+            android:id="@+id/layoutSegmentedControl"
+            android:layout_width="match_parent"
+            android:layout_height="38dp"
+            android:layout_marginHorizontal="@dimen/space_lg"
+            android:layout_marginTop="@dimen/space_sm"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/bg_segmented_container"
+            android:orientation="horizontal"
+            android:padding="3dp"
+            android:weightSum="2">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSegmentUpcoming"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="0dp"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSegmentUpcoming"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="0dp"
+                android:text="@string/sessions_tab_upcoming"
+                android:textAllCaps="false"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:cornerRadius="10dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSegmentHistory"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="0dp"
+                android:text="@string/sessions_tab_history"
+                android:textAllCaps="false"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:cornerRadius="10dp" />
+        </LinearLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <!-- Danh sách buổi học chiếm trọn phần nội dung chính -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvSessions"
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:minHeight="0dp"
-            android:text="@string/sessions_tab_upcoming"
-            android:textAllCaps="false"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            app:cornerRadius="10dp" />
+            android:clipToPadding="false"
+            android:paddingTop="4dp"
+            android:paddingBottom="@dimen/space_lg" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSegmentHistory"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:minHeight="0dp"
-            android:text="@string/sessions_tab_history"
-            android:textAllCaps="false"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            app:cornerRadius="10dp" />
-    </LinearLayout>
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvSessions"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="@dimen/space_sm"
-        android:clipToPadding="false"
-        android:paddingTop="@dimen/space_xs"
-        android:paddingBottom="@dimen/space_lg"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/layoutSegmentedControl" />
-
-    <LinearLayout
-        android:id="@+id/layoutEmpty"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="@dimen/space_xl"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/rvSessions"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/rvSessions">
-
-        <ImageView
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_study_calendar"
-            app:tint="@color/border_stroke" />
-
-        <TextView
-            android:id="@+id/tvEmptySessions"
+        <LinearLayout
+            android:id="@+id/layoutEmpty"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_sm"
+            android:layout_gravity="center"
             android:gravity="center"
-            android:text="@string/sessions_empty"
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
-    </LinearLayout>
-</androidx.constraintlayout.widget.ConstraintLayout>
+            android:orientation="vertical"
+            android:padding="@dimen/space_xl"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_study_calendar"
+                app:tint="@color/border_stroke" />
+
+            <TextView
+                android:id="@+id/tvEmptySessions"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:gravity="center"
+                android:text="@string/sessions_empty"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </FrameLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

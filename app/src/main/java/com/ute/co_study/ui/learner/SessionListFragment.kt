@@ -44,6 +44,7 @@ class SessionListFragment : Fragment() {
     private var weekOffset: Int = 0
     private var selectedDayKey: Long? = null
     private var showHistoryTab: Boolean = false
+    private var calendarExpanded: Boolean = true
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -58,11 +59,13 @@ class SessionListFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         weekOffset = savedInstanceState?.getInt(KEY_WEEK_OFFSET, 0) ?: 0
         showHistoryTab = savedInstanceState?.getBoolean(KEY_SHOW_HISTORY, false) ?: false
+        calendarExpanded = savedInstanceState?.getBoolean(KEY_CALENDAR_EXPANDED, true) ?: true
         val savedDay = savedInstanceState?.getLong(KEY_SELECTED_DAY, -1L) ?: -1L
         selectedDayKey = savedDay.takeIf { it > 0L }
 
         setupRecyclerView()
         setupListeners()
+        updateCalendarVisibility()
         updateSegmentStyle()
         observeViewModel()
     }
@@ -71,6 +74,7 @@ class SessionListFragment : Fragment() {
         super.onSaveInstanceState(outState)
         outState.putInt(KEY_WEEK_OFFSET, weekOffset)
         outState.putBoolean(KEY_SHOW_HISTORY, showHistoryTab)
+        outState.putBoolean(KEY_CALENDAR_EXPANDED, calendarExpanded)
         outState.putLong(KEY_SELECTED_DAY, selectedDayKey ?: -1L)
     }
 
@@ -116,6 +120,10 @@ class SessionListFragment : Fragment() {
                 renderWeekStrip()
                 renderSessions()
             }
+            btnToggleCalendar.setOnClickListener {
+                calendarExpanded = !calendarExpanded
+                updateCalendarVisibility()
+            }
             btnSegmentUpcoming.setOnClickListener {
                 showHistoryTab = false
                 updateSegmentStyle()
@@ -143,6 +151,13 @@ class SessionListFragment : Fragment() {
             cachedReviews = reviews
             renderSessions()
         }
+    }
+
+    private fun updateCalendarVisibility() {
+        binding.cardWeekStrip.visibleIf(calendarExpanded)
+        binding.btnToggleCalendar.text = getString(
+            if (calendarExpanded) R.string.sessions_toggle_hide_calendar else R.string.sessions_toggle_show_calendar
+        )
     }
 
     private fun updateSegmentStyle() {
@@ -197,9 +212,9 @@ class SessionListFragment : Fragment() {
 
         val ctx = requireContext()
         val density = resources.displayMetrics.density
-        val padV = (8 * density).toInt()
+        val padV = (5 * density).toInt()
         val dotSize = (5 * density).toInt()
-        val dotMarginTop = (4 * density).toInt()
+        val dotMarginTop = (3 * density).toInt()
 
         val container = binding.layoutWeekDays
         container.removeAllViews()
@@ -214,7 +229,7 @@ class SessionListFragment : Fragment() {
             val col = LinearLayout(ctx).apply {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
+                gravity = Gravity.CENTER_HORIZONTAL
                 setPadding(0, padV, 0, padV)
                 if (isSelected) {
                     setBackgroundResource(R.drawable.bg_day_pill_active)
@@ -227,6 +242,11 @@ class SessionListFragment : Fragment() {
             }
 
             val tvLabel = TextView(ctx).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                gravity = Gravity.CENTER
                 text = dayLabels[i]
                 textSize = 11f
                 setTextColor(
@@ -242,6 +262,11 @@ class SessionListFragment : Fragment() {
             }
 
             val tvNumber = TextView(ctx).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (1 * density).toInt() }
+                gravity = Gravity.CENTER
                 text = dayCal.get(Calendar.DAY_OF_MONTH).toString()
                 textSize = 14f
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
@@ -400,5 +425,6 @@ class SessionListFragment : Fragment() {
         private const val KEY_WEEK_OFFSET = "KEY_WEEK_OFFSET"
         private const val KEY_SELECTED_DAY = "KEY_SELECTED_DAY"
         private const val KEY_SHOW_HISTORY = "KEY_SHOW_HISTORY"
+        private const val KEY_CALENDAR_EXPANDED = "KEY_CALENDAR_EXPANDED"
     }
 }
