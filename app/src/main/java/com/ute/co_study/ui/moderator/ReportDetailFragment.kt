@@ -103,25 +103,7 @@ class ReportDetailFragment : Fragment() {
             btnDismissReport.setOnClickListener {
                 openActionDialog(ReportStatus.DISMISSED, R.string.dialog_dismiss_title)
             }
-            btnReturnModerator.setOnClickListener { submitReturnToModerator() }
             btnResolveAndLock.setOnClickListener { submitResolveAndLock() }
-        }
-    }
-
-    private fun submitReturnToModerator() {
-        val reason = binding.edtDecision.trimmedText()
-        if (reason.isBlank()) {
-            binding.tilDecision.error = getString(R.string.hint_decision)
-            binding.edtDecision.requestFocus()
-            return
-        }
-        binding.tilDecision.error = null
-        requireContext().showConfirmDialog(
-            title = getString(R.string.action_confirm),
-            message = getString(R.string.confirm_return_moderator)
-        ) {
-            viewModel.returnReportToModerator(reportId, reason)
-            binding.edtDecision.text?.clear()
         }
     }
 
@@ -288,7 +270,6 @@ class ReportDetailFragment : Fragment() {
                     if (isAdminReturn) R.string.btn_resubmit_admin else R.string.btn_escalate_admin
                 )
                 btnAdminRequestModInfo.visibleIf(isAdmin && isEscalated)
-                btnReturnModerator.visibleIf(isAdmin && isEscalated)
                 btnResolveAndLock.visibleIf(isAdmin)
 
                 val canResolveOrDismiss = isAdmin || !isAdminReturn

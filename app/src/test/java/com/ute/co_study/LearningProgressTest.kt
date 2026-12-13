@@ -2,6 +2,7 @@ package com.ute.co_study
 
 import com.ute.co_study.model.SessionStatus
 import com.ute.co_study.model.StudySession
+import com.ute.co_study.model.SystemConfig
 import com.ute.co_study.model.calculateLearningProgress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -56,5 +57,29 @@ class LearningProgressTest {
         val result = calculateLearningProgress(sessions, userId = 1L, now = 12 * 86_400_000L)
         assertEquals(0, result.completedSessions)
         assertEquals(0, result.currentStreak)
+    }
+
+    @Test
+    fun customSystemConfigMilestonesAreApplied() {
+        val sessions = listOf(
+            completedSession(10),
+            completedSession(11),
+            completedSession(11, id = 51)
+        )
+        val customConfig = SystemConfig(
+            streakMilestone1 = 2,
+            streakMilestone2 = 5,
+            streakMilestone3 = 14,
+            partnerSessionBadgeCount = 3
+        )
+        val result = calculateLearningProgress(
+            sessions = sessions,
+            userId = 1L,
+            now = 11 * 86_400_000L,
+            config = customConfig
+        )
+        assertEquals(2, result.currentStreak)
+        assertTrue(result.badges.contains("Chuỗi 2 ngày"))
+        assertTrue(result.badges.contains("3 buổi cùng bạn"))
     }
 }

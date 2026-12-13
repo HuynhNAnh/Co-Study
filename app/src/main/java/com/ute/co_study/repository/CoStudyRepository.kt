@@ -1418,40 +1418,49 @@ class CoStudyRepository(private val dao: CoStudyDao) {
                 )
             )
 
-            // Buổi học giữa các bạn học khác để màn Tra cứu & Đánh giá thêm phong phú
-            val peerSession1 = dao.insertSession(
-                StudySession(
-                    ownerId = dung.id,
-                    partnerId = hanh.id,
-                    subject = "Thực hành ConstraintLayout (ca sáng)",
-                    startAt = now - 1 * day - 5 * hour,
-                    minutes = 60,
-                    place = "Phòng tự học A1",
-                    status = SessionStatus.COMPLETED
+            // Buổi học giữa các bạn học khác (kiểm tra idempotent tránh nhân đôi nếu đã nạp ở luồng Kiểm duyệt)
+            val peerSession1: Long? = if (dao.getSessionCountForUser(dung.id) == 0) {
+                val sPeer = dao.insertSession(
+                    StudySession(
+                        ownerId = dung.id,
+                        partnerId = hanh.id,
+                        subject = "Thực hành ConstraintLayout (ca sáng)",
+                        startAt = now - 1 * day - 5 * hour,
+                        minutes = 60,
+                        place = "Phòng tự học A1",
+                        status = SessionStatus.COMPLETED
+                    )
                 )
-            )
-            dao.insertSession(
-                StudySession(
-                    ownerId = dung.id,
-                    partnerId = hanh.id,
-                    subject = "Thực hành ViewBinding & Fragment (ca chiều)",
-                    startAt = now - 1 * day - 2 * hour,
-                    minutes = 60,
-                    place = "Phòng tự học A1",
-                    status = SessionStatus.COMPLETED
+                dao.insertSession(
+                    StudySession(
+                        ownerId = dung.id,
+                        partnerId = hanh.id,
+                        subject = "Thực hành ViewBinding & Fragment (ca chiều)",
+                        startAt = now - 1 * day - 2 * hour,
+                        minutes = 60,
+                        place = "Phòng tự học A1",
+                        status = SessionStatus.COMPLETED
+                    )
                 )
-            )
-            val peerSession2 = dao.insertSession(
-                StudySession(
-                    ownerId = ngoc.id,
-                    partnerId = son.id,
-                    subject = "Chuyển giao diện Figma sang Jetpack Compose",
-                    startAt = now - 2 * day - 4 * hour,
-                    minutes = 90,
-                    place = "Discord Co-Study",
-                    status = SessionStatus.COMPLETED
+                sPeer
+            } else {
+                null
+            }
+            val peerSession2: Long? = if (dao.getSessionCountForUser(ngoc.id) == 0) {
+                dao.insertSession(
+                    StudySession(
+                        ownerId = ngoc.id,
+                        partnerId = son.id,
+                        subject = "Chuyển giao diện Figma sang Jetpack Compose",
+                        startAt = now - 2 * day - 4 * hour,
+                        minutes = 90,
+                        place = "Discord Co-Study",
+                        status = SessionStatus.COMPLETED
+                    )
                 )
-            )
+            } else {
+                null
+            }
 
             if (dao.getReviewCount() == 0) {
                 completedIds.forEachIndexed { index, (sessionId, partnerId) ->
@@ -1480,22 +1489,26 @@ class CoStudyRepository(private val dao: CoStudyDao) {
                         )
                     }
                 }
-                dao.insertReview(
-                    Review(
-                        sessionId = peerSession1,
-                        authorId = hanh.id,
-                        stars = 5,
-                        comment = "Hoàng Dũng hướng dẫn layout XML rất chi tiết."
+                peerSession1?.let { sessionId ->
+                    dao.insertReview(
+                        Review(
+                            sessionId = sessionId,
+                            authorId = hanh.id,
+                            stars = 5,
+                            comment = "Hoàng Dũng hướng dẫn layout XML rất chi tiết."
+                        )
                     )
-                )
-                dao.insertReview(
-                    Review(
-                        sessionId = peerSession2,
-                        authorId = ngoc.id,
-                        stars = 5,
-                        comment = "Thái Sơn chia sẻ kinh nghiệm Jetpack Compose siêu thực tế."
+                }
+                peerSession2?.let { sessionId ->
+                    dao.insertReview(
+                        Review(
+                            sessionId = sessionId,
+                            authorId = ngoc.id,
+                            stars = 5,
+                            comment = "Thái Sơn chia sẻ kinh nghiệm Jetpack Compose siêu thực tế."
+                        )
                     )
-                )
+                }
             }
         }
 
@@ -1645,8 +1658,9 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         place: String
     ) {
         requireConnected(ownerId, partnerId)
+        val minMinutes = dao.getSystemConfigOnce()?.minStudyMinutes ?: 15
         require(subject.isNotBlank() && place.isNotBlank()) { "Vui lòng nhập chủ đề và địa điểm" }
-        require(minutes in 15..480) { "Thời lượng buổi học phải từ 15 đến 480 phút" }
+        require(minutes in minMinutes..480) { "Thời lượng buổi học phải từ $minMinutes đến 480 phút" }
         require(startAt > System.currentTimeMillis()) { "Thời gian bắt đầu phải ở tương lai" }
 
         dao.insertSession(
@@ -1889,22 +1903,11 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         require(report.status == ReportStatus.ESCALATED) {
             "Chỉ trả lại báo cáo đang ở trạng thái Chuyển Quản trị"
         }
-        require(reason.isNotBlank()) { "Vui lòng nhập lý do yêu cầu bổ sung" }
-
-        dao.updateReport(
-            report.copy(
-                status = ReportStatus.IN_REVIEW,
-                decision = "${admin.fullName} (Trả bổ sung): ${reason.trim()}"
-            )
-        )
-        dao.insertAuditLog(
-            AuditLog(
-                actorId = admin.id,
-                actorName = admin.fullName,
-                action = "Trả báo cáo bổ sung",
-                targetLabel = "Báo cáo #${report.id}",
-                reason = reason.trim()
-            )
+        handleReport(
+            actorId = adminId,
+            reportId = reportId,
+            nextStatus = ReportStatus.ADMIN_NEED_INFO,
+            decision = reason
         )
     }
 
@@ -1938,6 +1941,17 @@ class CoStudyRepository(private val dao: CoStudyDao) {
                 decision = "${admin.fullName} (Đã khóa tài khoản): ${decision.trim()}"
             )
         )
+        dao.insertReportHistory(
+            ReportHistory(
+                reportId = reportId,
+                actorId = admin.id,
+                actorName = admin.fullName,
+                actorRole = admin.role,
+                status = ReportStatus.RESOLVED,
+                actionTaken = ModerationAction.NONE,
+                note = "Xử lý vi phạm & khóa tài khoản: ${decision.trim()}"
+            )
+        )
         dao.insertAuditLog(
             AuditLog(
                 actorId = admin.id,
@@ -1955,6 +1969,7 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         require(adminId != targetId) { "Không thể tự khóa tài khoản đang đăng nhập" }
         val target = dao.getAccountById(targetId)
             ?: throw IllegalStateException("Không tìm thấy tài khoản")
+        require(target.role != Role.ADMIN) { "Không thể khóa tài khoản Quản trị viên" }
         val nextBlocked = !target.blocked
         val note = reason.trim().ifBlank {
             if (nextBlocked) "Khóa tài khoản vi phạm" else "Mở khóa tài khoản"

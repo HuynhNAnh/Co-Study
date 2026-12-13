@@ -14,6 +14,7 @@ import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import com.ute.co_study.R
 import com.ute.co_study.model.LearningProgress
+import com.ute.co_study.model.SystemConfig
 import com.ute.co_study.model.WeekDayProgress
 
 /**
@@ -22,17 +23,17 @@ import com.ute.co_study.model.WeekDayProgress
  */
 data class FlameTierStyle(
     val level: Int,
-    @StringRes val nameRes: Int,
-    @DrawableRes val iconRes: Int,
-    @DrawableRes val heroBgRes: Int,
+    @param:StringRes val nameRes: Int,
+    @param:DrawableRes val iconRes: Int,
+    @param:DrawableRes val heroBgRes: Int,
     val heroIconSizeDp: Int,
     val badgeIconSizeDp: Int,
     val badgeHaloSizeDp: Int,
-    @ColorRes val accentColorRes: Int,
-    @ColorRes val badgeBgColorRes: Int,
-    @ColorRes val badgeBorderColorRes: Int,
-    @ColorRes val badgeHaloColorRes: Int,
-    @ColorRes val badgeTitleColorRes: Int
+    @param:ColorRes val accentColorRes: Int,
+    @param:ColorRes val badgeBgColorRes: Int,
+    @param:ColorRes val badgeBorderColorRes: Int,
+    @param:ColorRes val badgeHaloColorRes: Int,
+    @param:ColorRes val badgeTitleColorRes: Int
 )
 
 /**
@@ -163,8 +164,15 @@ object StreakUiHelper {
         }
     }
 
-    fun buildNextMilestoneText(ctx: Context, progress: LearningProgress): String {
-        val nextMilestone = listOf(3, 7, 30).firstOrNull { progress.currentStreak < it }
+    fun buildNextMilestoneText(
+        ctx: Context,
+        progress: LearningProgress,
+        config: SystemConfig? = null
+    ): String {
+        val milestones = config?.let {
+            listOf(it.streakMilestone1, it.streakMilestone2, it.streakMilestone3)
+        } ?: listOf(3, 7, 30)
+        val nextMilestone = milestones.firstOrNull { progress.currentStreak < it }
         return if (nextMilestone != null) {
             val remaining = (nextMilestone - progress.currentStreak).coerceAtLeast(1)
             ctx.getString(R.string.streak_milestone_next, remaining, nextMilestone)

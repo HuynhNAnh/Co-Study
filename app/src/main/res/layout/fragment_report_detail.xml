@@ -225,15 +225,6 @@
                     android:text="@string/btn_resolve_report" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnReturnModerator"
-                    style="@style/Widget.CoStudy.Button.Outlined"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
-                    android:text="@string/btn_return_moderator"
-                    android:visibility="gone" />
-
-                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnResolveAndLock"
                     style="@style/Widget.CoStudy.Button.Danger"
                     android:layout_width="match_parent"

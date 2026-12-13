@@ -4,7 +4,6 @@ import android.app.DatePickerDialog
 import android.app.Dialog
 import android.app.TimePickerDialog
 import android.os.Bundle
-import android.view.LayoutInflater
 import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
@@ -28,8 +27,10 @@ class AddSessionDialogFragment : DialogFragment() {
         val partnerId = requireArguments().getLong(ARG_PARTNER_ID, -1L)
         selectedTimeMillis = savedInstanceState?.getLong(KEY_TIME) ?: selectedTimeMillis
 
-        val binding = DialogAddSessionBinding.inflate(LayoutInflater.from(requireContext()))
-        binding.edtMinutes.setText("60")
+        val minMinutes = viewModel.systemConfig.value?.minStudyMinutes ?: 15
+        val binding = DialogAddSessionBinding.inflate(layoutInflater)
+        binding.tilMinutes.hint = getString(R.string.hint_session_minutes_dynamic, minMinutes)
+        binding.edtMinutes.setText(maxOf(60, minMinutes).toString())
         binding.tvSelectedDateTime.text = "Thời gian: ${formatDateTime(selectedTimeMillis)}"
 
         binding.btnPickDateTime.setOnClickListener {
@@ -80,8 +81,8 @@ class AddSessionDialogFragment : DialogFragment() {
                         binding.tilSubject.error = getString(R.string.err_session_subject)
                         binding.edtSubject.requestFocus()
                     }
-                    minutes !in 15..480 -> {
-                        binding.tilMinutes.error = getString(R.string.err_session_minutes)
+                    minutes !in minMinutes..480 -> {
+                        binding.tilMinutes.error = getString(R.string.err_session_minutes_dynamic, minMinutes)
                         binding.edtMinutes.requestFocus()
                     }
                     place.isBlank() -> {
@@ -124,7 +125,7 @@ class ReviewSessionDialogFragment : DialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val sessionId = requireArguments().getLong(ARG_SESSION_ID, -1L)
-        val binding = DialogReviewSessionBinding.inflate(LayoutInflater.from(requireContext()))
+        val binding = DialogReviewSessionBinding.inflate(layoutInflater)
 
         fun updateRatingLabel(stars: Int) {
             val label = when (stars) {
@@ -185,7 +186,7 @@ class ReportUserDialogFragment : DialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val targetId = requireArguments().getLong(ARG_TARGET_ID, -1L)
-        val binding = DialogReportUserBinding.inflate(LayoutInflater.from(requireContext()))
+        val binding = DialogReportUserBinding.inflate(layoutInflater)
 
         val dialog = AlertDialog.Builder(requireContext())
             .setTitle(R.string.dialog_report_title)

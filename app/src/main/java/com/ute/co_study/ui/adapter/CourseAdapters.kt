@@ -201,10 +201,10 @@ class AdminAccountAdapter(
                     )
                 )
 
-                // Tránh bắn sự kiện khi đang tái chế ViewHolder
+                // Tránh bắn sự kiện khi đang tái chế ViewHolder và không cho khóa tài khoản Quản trị viên
                 switchBlocked.setOnCheckedChangeListener(null)
                 switchBlocked.isChecked = account.blocked
-                switchBlocked.visibleIf(!row.isSelf)
+                switchBlocked.visibleIf(!row.isSelf && account.role != Role.ADMIN)
                 switchBlocked.setOnClickListener {
                     // Đảo lại trạng thái tạm thời chờ xác nhận Dialog trong Fragment
                     switchBlocked.isChecked = account.blocked

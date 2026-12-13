@@ -20,8 +20,10 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.Chip
 import com.ute.co_study.R
 import com.ute.co_study.databinding.FragmentLearnerProfileBinding
-import com.ute.co_study.model.ALL_LEARNING_BADGES
 import com.ute.co_study.model.Account
+import com.ute.co_study.model.StudySession
+import com.ute.co_study.model.SystemConfig
+import com.ute.co_study.model.buildLearningBadges
 import com.ute.co_study.model.calculateLearningProgress
 import com.ute.co_study.model.calculateLevelInfo
 import com.ute.co_study.model.calculateProfileCompletionPercent
@@ -42,6 +44,8 @@ class LearnerProfileFragment : Fragment() {
     private val viewModel: CoStudyViewModel by activityViewModels()
 
     private var currentAccount: Account? = null
+    private var cachedSessions: List<StudySession> = emptyList()
+    private var cachedConfig: SystemConfig? = null
 
     // Activity Result API GetContent (Bài 3) kết hợp lưu trực tiếp vào Internal Storage (Bài 9)
     private val selectAvatarLauncher = registerForActivityResult(
@@ -113,76 +117,88 @@ class LearnerProfileFragment : Fragment() {
         }
 
         viewModel.allSessions.observe(viewLifecycleOwner) { sessions ->
-            val progress = calculateLearningProgress(sessions, myId)
-            val weekDays = calculateWeekProgress(sessions, myId)
-            val levelInfo = calculateLevelInfo(progress)
+            cachedSessions = sessions
+            renderProgress(myId)
+        }
 
-            with(binding) {
-                // Thẻ cấp độ & thanh tiến trình kinh nghiệm
-                tvLevelMotivation.text = when {
-                    progress.currentStreak >= 3 -> getString(R.string.profile_motivate_strong)
-                    progress.completedSessions > 0 -> getString(R.string.profile_motivate_growing)
-                    else -> getString(R.string.profile_motivate_empty)
-                }
-                tvLevelLabel.text = getString(R.string.profile_level_label, levelInfo.level)
-                progressLevelBar.setProgressCompat(levelInfo.progressPercent, true)
-                tvLevelPercent.text = getString(R.string.profile_level_percent, levelInfo.progressPercent)
+        viewModel.systemConfig.observe(viewLifecycleOwner) { config ->
+            cachedConfig = config
+            renderProgress(myId)
+        }
+    }
 
-                // Thẻ Chuỗi học tập 7 ngày nổi bật tiến hóa theo nhiệt độ lửa
-                val flameTier = StreakUiHelper.resolveTierForStreak(progress.currentStreak)
-                val accentColor = ContextCompat.getColor(requireContext(), flameTier.accentColorRes)
+    private fun renderProgress(myId: Long) {
+        if (_binding == null) return
+        val sessions = cachedSessions
+        val progress = calculateLearningProgress(sessions, myId, config = cachedConfig)
+        val weekDays = calculateWeekProgress(sessions, myId)
+        val levelInfo = calculateLevelInfo(progress)
 
-                cardProgress.setCardBackgroundColor(accentColor)
-                layoutProfileStreakBg.setBackgroundResource(flameTier.heroBgRes)
-                StreakUiHelper.applyHeroFlameIcon(imgProfileStreakFlame, flameTier)
-
-                tvStreakHeadline.text = if (progress.currentStreak > 0) {
-                    getString(R.string.streak_days_active, progress.currentStreak)
-                } else {
-                    getString(R.string.streak_days_empty)
-                }
-                tvStreakSubtitle.text = StreakUiHelper.buildStreakSubtitle(requireContext(), progress, weekDays)
-                tvStreakMilestone.text = StreakUiHelper.buildNextMilestoneText(requireContext(), progress)
-                tvRecordBadge.text = getString(R.string.streak_record_badge, progress.longestStreak)
-                tvRecordBadge.setTextColor(accentColor)
-                tvRecordBadge.background?.mutate()?.setTint(
-                    ContextCompat.getColor(requireContext(), R.color.white)
-                )
-                StreakUiHelper.renderHeroWeekDots(layoutStreakWeek, weekDays, flameTier)
-
-                // Lưới thống kê Bento 1 + 2 (icon lửa cũng tiến hóa theo cấp hiện tại)
-                imgStatStreakFlame.setImageResource(flameTier.iconRes)
-                imgStatStreakFlame.imageTintList = null
-                layoutStatStreakHalo.backgroundTintList = ColorStateList.valueOf(
-                    ContextCompat.getColor(requireContext(), flameTier.badgeHaloColorRes)
-                )
-                val nextSessionGoal = when {
-                    progress.completedSessions < 5 -> 5
-                    progress.completedSessions < 10 -> 10
-                    progress.completedSessions < 20 -> 20
-                    else -> ((progress.completedSessions / 10) + 1) * 10
-                }
-                tvKpiCompleted.text = getString(
-                    R.string.profile_stat_sessions_format,
-                    progress.completedSessions,
-                    nextSessionGoal
-                )
-                tvKpiCurrent.text = getString(R.string.profile_stat_streak_value, progress.currentStreak)
-                tvKpiTimeSpent.text = formatStudyDuration(progress.totalStudyMinutes)
-
-                // Khu vực Thành tích & Huy hiệu
-                val earnedSet = progress.badges.toSet()
-                val allBadges = (ALL_LEARNING_BADGES + earnedSet).distinct()
-                tvAchievementsCount.text = getString(
-                    R.string.profile_achievements_count,
-                    earnedSet.size,
-                    allBadges.size
-                )
-                tvAchievementsCount.background?.mutate()?.setTint(
-                    ContextCompat.getColor(requireContext(), R.color.profile_level_badge_bg)
-                )
-                renderAchievementCards(allBadges, earnedSet)
+        with(binding) {
+            // Thẻ cấp độ & thanh tiến trình kinh nghiệm
+            tvLevelMotivation.text = when {
+                progress.currentStreak >= 3 -> getString(R.string.profile_motivate_strong)
+                progress.completedSessions > 0 -> getString(R.string.profile_motivate_growing)
+                else -> getString(R.string.profile_motivate_empty)
             }
+            tvLevelLabel.text = getString(R.string.profile_level_label, levelInfo.level)
+            progressLevelBar.setProgressCompat(levelInfo.progressPercent, true)
+            tvLevelPercent.text = getString(R.string.profile_level_percent, levelInfo.progressPercent)
+
+            // Thẻ Chuỗi học tập 7 ngày nổi bật tiến hóa theo nhiệt độ lửa
+            val flameTier = StreakUiHelper.resolveTierForStreak(progress.currentStreak)
+            val accentColor = ContextCompat.getColor(requireContext(), flameTier.accentColorRes)
+
+            cardProgress.setCardBackgroundColor(accentColor)
+            layoutProfileStreakBg.setBackgroundResource(flameTier.heroBgRes)
+            StreakUiHelper.applyHeroFlameIcon(imgProfileStreakFlame, flameTier)
+
+            tvStreakHeadline.text = if (progress.currentStreak > 0) {
+                getString(R.string.streak_days_active, progress.currentStreak)
+            } else {
+                getString(R.string.streak_days_empty)
+            }
+            tvStreakSubtitle.text = StreakUiHelper.buildStreakSubtitle(requireContext(), progress, weekDays)
+            tvStreakMilestone.text = StreakUiHelper.buildNextMilestoneText(requireContext(), progress, cachedConfig)
+            tvRecordBadge.text = getString(R.string.streak_record_badge, progress.longestStreak)
+            tvRecordBadge.setTextColor(accentColor)
+            tvRecordBadge.background?.mutate()?.setTint(
+                ContextCompat.getColor(requireContext(), R.color.white)
+            )
+            StreakUiHelper.renderHeroWeekDots(layoutStreakWeek, weekDays, flameTier)
+
+            // Lưới thống kê Bento 1 + 2 (icon lửa cũng tiến hóa theo cấp hiện tại)
+            imgStatStreakFlame.setImageResource(flameTier.iconRes)
+            imgStatStreakFlame.imageTintList = null
+            layoutStatStreakHalo.backgroundTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(requireContext(), flameTier.badgeHaloColorRes)
+            )
+            val nextSessionGoal = when {
+                progress.completedSessions < 5 -> 5
+                progress.completedSessions < 10 -> 10
+                progress.completedSessions < 20 -> 20
+                else -> ((progress.completedSessions / 10) + 1) * 10
+            }
+            tvKpiCompleted.text = getString(
+                R.string.profile_stat_sessions_format,
+                progress.completedSessions,
+                nextSessionGoal
+            )
+            tvKpiCurrent.text = getString(R.string.profile_stat_streak_value, progress.currentStreak)
+            tvKpiTimeSpent.text = formatStudyDuration(progress.totalStudyMinutes)
+
+            // Khu vực Thành tích & Huy hiệu
+            val earnedSet = progress.badges.toSet()
+            val allBadges = (buildLearningBadges(cachedConfig) + earnedSet).distinct()
+            tvAchievementsCount.text = getString(
+                R.string.profile_achievements_count,
+                earnedSet.size,
+                allBadges.size
+            )
+            tvAchievementsCount.background?.mutate()?.setTint(
+                ContextCompat.getColor(requireContext(), R.color.profile_level_badge_bg)
+            )
+            renderAchievementCards(allBadges, earnedSet)
         }
     }
 

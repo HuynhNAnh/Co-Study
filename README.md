@@ -23,7 +23,7 @@ Tất cả tài khoản mẫu dùng chung mật khẩu **`123456`** (4 tài kho�
 | `mod@costudy.local` | `123456` | `MODERATOR` (Kiểm duyệt viên) | `ModeratorActivity` |
 | `admin@costudy.local` | `123456` | `ADMIN` (Quản trị viên) | `AdminActivity` |
 
-> Ngoài 4 tài khoản trên còn có 26 tài khoản `@costudy.local` khác (`chi`, `dung`, `hanh`, `khoa`, `linh`, `minh`, `ngoc`, `phuc`, `quynh`, `son`, `thao`, `trung`, `uyen`, `vy`, `dat`, `giang`, `hieu`, `khanh`, `lan`, `nam`, `oanh`, `phong`, `trang`, `tuan` [đang khóa], `mod2`, `admin2`) đều dùng mật khẩu `123456`. Đây là dữ liệu cục bộ phục vụ học tập trên thiết bị.
+> Ngoài 4 tài khoản trên còn có 26 tài khoản `@costudy.local` khác (`chi`, `dung`, `hanh`, `khoa`, `linh`, `minh`, `ngoc`, `phuc`, `quynh`, `son`, `thao`, `trung`, `uyen`, `vy`, `dat`, `giang`, `hieu`, `khanh`, `lan`, `nam`, `oanh`, `phong`, `trang`, `tuan` [đang khóa], `mod2` [Lê Thảo Nguyên], `admin2` [Đặng Thái Nguyên]) đều dùng mật khẩu `123456`. Trong 4 tài khoản chính: `anh` (Huỳnh Ngọc Anh), `binh` (Trần Phước Bình), `mod` (Bùi Tá Lanh), `admin` (Phạm Quản Trị Viên). Đây là dữ liệu cục bộ phục vụ học tập trên thiết bị.
 
 ---
 
@@ -59,10 +59,10 @@ Tất cả tài khoản mẫu dùng chung mật khẩu **`123456`** (4 tài kho�
 
 - **Giao diện Quản trị viên — `AdminActivity` (5 tab: Tổng quan · Tài khoản · Kỹ năng · Báo cáo · Cá nhân)**:
   - **Tổng quan (`AdminHomeFragment`)**: tóm tắt tình hình hệ thống, báo cáo chuyển cấp cần chú ý, thành viên và nhật ký gần đây.
-  - **Tài khoản (`AdminAccountsFragment`, `AdminAccountDetailFragment`)**: 3 thẻ KPI + tìm kiếm + lọc vai trò/trạng thái tự cuộn ẩn; xem chi tiết, khóa/mở khóa tài khoản kèm lý do khóa và phân quyền *Học viên ↔ Kiểm duyệt viên*.
+  - **Tài khoản (`AdminAccountsFragment`, `AdminAccountDetailFragment`)**: 3 thẻ KPI + tìm kiếm + lọc vai trò/trạng thái tự cuộn ẩn; xem chi tiết, khóa/mở khóa tài khoản kèm lý do khóa (chặn tự khóa và chặn khóa/hạ quyền tài khoản `ADMIN`) và phân quyền *Học viên ↔ Kiểm duyệt viên*.
   - **Kỹ năng (`AdminSkillsFragment`, `SkillDialogFragment`)**: tìm kiếm tự cuộn ẩn, thêm/sửa/xóa danh mục kỹ năng hệ thống.
-  - **Báo cáo (`ModerationListFragment`, `ReportDetailFragment`)**: xử lý báo cáo chuyển cấp, trả về Kiểm duyệt viên bổ sung hoặc xử lý & khóa tài khoản vi phạm.
-  - **Cá nhân, Cấu hình & Nhật ký (`AdminProfileFragment`, `AdminConfigFragment`, `AdminJournalFragment`)**: thiết lập quy tắc hệ thống (`SystemConfig`: hạn mức lời mời, thời lượng tối thiểu, mốc streak/huy hiệu, hạn xử lý báo cáo) và tra cứu nhật ký thao tác quản trị (`AuditLog`).
+  - **Báo cáo (`ModerationListFragment`, `ReportDetailFragment`)**: xử lý báo cáo chuyển cấp, yêu cầu Kiểm duyệt viên bổ sung (`ADMIN_NEED_INFO` kèm thông báo và lịch sử xử lý) hoặc xử lý & khóa tài khoản vi phạm (tự động ghi đầy đủ cả `ReportHistory` và `AuditLog`).
+  - **Cá nhân, Cấu hình & Nhật ký (`AdminProfileFragment`, `AdminConfigFragment`, `AdminJournalFragment`)**: thiết lập quy tắc hệ thống (`SystemConfig`: hạn mức lời mời, thời lượng tối thiểu áp dụng trực tiếp khi đề xuất lịch học, mốc streak/huy hiệu áp dụng trực tiếp khi tính tiến độ, hạn xử lý báo cáo) và tra cứu nhật ký thao tác quản trị (`AuditLog`).
 
 > **Tối ưu hiển thị chung:** Thanh tiêu đề (`52dp`) và các khối tìm kiếm/lọc/KPI trên toàn bộ màn hình danh sách đều được thu gọn và hỗ trợ tự cuộn ẩn (`CoordinatorLayout` + `AppBarLayout`) để ưu tiên không gian cho nội dung chính.
 
@@ -73,7 +73,7 @@ Tất cả tài khoản mẫu dùng chung mật khẩu **`123456`** (4 tài kho�
 | Bài giảng | Nội dung đã áp dụng trong dự án |
 | :--- | :--- |
 | **Bài 2 — Kotlin (XML Views)** | `data class` + `copy()`, Null Safety (`?.`, `?:`), `lateinit var`, `by lazy`, Scope Functions (`apply`, `let`, `with`, `run`), Extension Functions & Higher-Order Function (`toast`, `show`, `gone`, `visibleIf`, `trimmedText`, `showConfirmDialog`, `bindAvatar` trong `utils/ViewExtensions.kt`), ViewBinding (`viewBinding = true`). |
-| **Bài 3 — Activity & Intent** | Khai báo Activity trong `AndroidManifest.xml` (`exported`), `onSaveInstanceState` giữ trạng thái khi xoay màn hình, **Explicit Intent** phân quyền + `FLAG_ACTIVITY_NEW_TASK \| FLAG_ACTIVITY_CLEAR_TASK` khi đăng xuất, **Implicit Intent** gửi email (kiểm tra `resolveActivity`), **Activity Result API** (`StartActivityForResult` cho Đăng ký & `GetContent` chọn ảnh). |
+| **Bài 3 — Activity & Intent** | Khai báo Activity trong `AndroidManifest.xml` (`exported` và `<queries>` Package Visibility cho `mailto:` trên Android 11+), `onSaveInstanceState` giữ trạng thái khi xoay màn hình, **Explicit Intent** phân quyền + `FLAG_ACTIVITY_NEW_TASK \| FLAG_ACTIVITY_CLEAR_TASK` khi đăng xuất, **Implicit Intent** gửi email (kiểm tra `resolveActivity`), **Activity Result API** (`StartActivityForResult` cho Đăng ký & `GetContent` chọn ảnh). |
 | **Bài 4 — Views & Layouts** | `ConstraintLayout`, `CoordinatorLayout` + `AppBarLayout`, `LinearLayout` chia tỉ lệ `layout_weight`, Widgets Material 3 (`TextInputLayout`, `MaterialAutoCompleteTextView` / `ExposedDropdownMenu`, `BottomSheetDialogFragment`, `LinearProgressIndicator`, `CircularProgressIndicator`, `MaterialButton`, `ShapeableImageView`, `MaterialCardView`, `ChipGroup`, `RadioGroup`, `SwitchMaterial`, `RatingBar`), VectorDrawable đa lớp, quản lý tài nguyên tại `strings.xml`, `colors.xml`, `dimens.xml`, `styles.xml`. |
 | **Bài 5 — Tương tác người dùng** | Tìm kiếm thời gian thực (`doAfterTextChanged`), bộ lọc gợi ý bỏ dấu tiếng Việt cho ComboBox, lọc bằng `ChipGroup`, kiểm tra dữ liệu đầu vào trước khi đóng Dialog/BottomSheet, `Toast`, `AlertDialog`, `DatePickerDialog`, `TimePickerDialog`. |
 | **Bài 7 — Fragment & MVVM** | `FragmentContainerView`, kiểm tra `if (savedInstanceState == null)`, `setReorderingAllowed(true)`, `addToBackStack(null)`, Backing Property `_binding = null` trong `onDestroyView()`, **Fragment Result API** (`setFragmentResult` / `setFragmentResultListener`), không tạo constructor có tham số cho Fragment, chia sẻ ViewModel qua `activityViewModels()`. |
@@ -106,7 +106,7 @@ Tất cả tài khoản mẫu dùng chung mật khẩu **`123456`** (4 tài kho�
   - `admin/`: `AdminActivity`, `AdminHomeFragment`, `AdminAccountsFragment`, `AdminAccountDetailFragment`, `AdminSkillsFragment`, `SkillDialogFragment`, `AdminConfigFragment`, `AdminJournalFragment`, `AdminProfileFragment`.
   - `adapter/`: `CourseAdapters.kt` (`PartnerListAdapter`, `ConversationListAdapter`, `CardListAdapter`, `AdminAccountAdapter`, `SessionListAdapter`, `ChatMessageAdapter`).
 
-Các ảnh thiết kế tham khảo trong thư mục `figma/` được giữ nguyên để đối chiếu giao diện.
+Các ảnh thiết kế tham khảo trong thư mục `figma/` được giữ nguyên để đối chiếu giao diện. Báo cáo học phần (Word & PDF) được lưu tại thư mục `docs/` (`Bao_cao_Co_Study_UTE_UDN.docx` và `Bao_cao_Co_Study_UTE_UDN.pdf`).
 
 ---
 
@@ -115,10 +115,10 @@ Các ảnh thiết kế tham khảo trong thư mục `figma/` được giữ ngu
 ### Kiểm thử tự động
 
 ```powershell
-# Biên dịch APK Debug và chạy Unit Test (LearningProgressTest, ModeratorLogicTest)
+# Biên dịch APK Debug và chạy 6 Unit Tests (LearningProgressTest, ModeratorLogicTest)
 .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest
 
-# Chạy kiểm thử Room trên máy ảo / thiết bị Android (RoomWorkflowTest, ModeratorRoomTest)
+# Chạy 10 kiểm thử Room trên máy ảo / thiết bị Android (RoomWorkflowTest, ModeratorRoomTest)
 .\gradlew.bat :app:connectedDebugAndroidTest
 ```
 

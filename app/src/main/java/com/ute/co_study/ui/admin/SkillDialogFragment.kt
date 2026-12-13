@@ -2,7 +2,6 @@ package com.ute.co_study.ui.admin
 
 import android.app.Dialog
 import android.os.Bundle
-import android.view.LayoutInflater
 import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
@@ -22,7 +21,7 @@ class SkillDialogFragment : DialogFragment() {
         val currentName = arguments?.getString(ARG_SKILL_NAME).orEmpty()
         val isEdit = skillId > 0L
 
-        val binding = DialogSkillBinding.inflate(LayoutInflater.from(requireContext()))
+        val binding = DialogSkillBinding.inflate(layoutInflater)
         binding.edtSkillName.setText(currentName)
 
         val titleRes = if (isEdit) R.string.dialog_edit_skill_title else R.string.dialog_add_skill_title

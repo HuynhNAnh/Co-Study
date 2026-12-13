@@ -7,6 +7,7 @@ import com.ute.co_study.data.CoStudyDatabase
 import com.ute.co_study.model.ReportStatus
 import com.ute.co_study.model.Role
 import com.ute.co_study.model.SessionStatus
+import com.ute.co_study.model.SystemConfig
 import com.ute.co_study.repository.CoStudyRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -130,5 +131,36 @@ class RoomWorkflowTest {
 
         repo.handleReport(admin, reportId, ReportStatus.RESOLVED, "Đã nhắc nhở tài khoản")
         assertEquals(ReportStatus.RESOLVED, db.coStudyDao().getReportById(reportId)!!.status)
+    }
+
+    @Test
+    fun adminCannotLockAnotherAdminAndResolveAndLockWritesHistory() = runBlocking {
+        repo.ensureSampleCatalogData()
+        val admin = repo.login("admin@costudy.local", "123456").id
+        val admin2 = repo.login("admin2@costudy.local", "123456").id
+        val anh = repo.login("anh@costudy.local", "123456").id
+        val binh = repo.login("binh@costudy.local", "123456").id
+
+        assertTrue(runCatching { repo.toggleBlockAccount(admin, admin2, "Thử khóa Admin khác") }.isFailure)
+
+        repo.updateSystemConfig(
+            adminId = admin,
+            config = SystemConfig(minStudyMinutes = 30),
+            reason = "Nâng thời lượng học tối thiểu"
+        )
+        repo.sendConnectionRequest(anh, binh)
+        repo.respondConnection(binh, anh, accept = true)
+        assertTrue(
+            runCatching {
+                repo.proposeSession(anh, binh, "Ngắn hơn cấu hình", System.currentTimeMillis() + 86_400_000L, 20, "Meet")
+            }.isFailure
+        )
+
+        repo.createReport(anh, binh, "Vi phạm cần khóa tài khoản")
+        val reportId = repo.allReports.first().first { it.reason == "Vi phạm cần khóa tài khoản" }.id
+        repo.resolveReportAndLock(admin, reportId, "Xác minh vi phạm", "Tái phạm nhiều lần")
+        val history = repo.getReportHistory(reportId).first()
+        assertEquals(1, history.size)
+        assertEquals(ReportStatus.RESOLVED, history.single().status)
     }
 }

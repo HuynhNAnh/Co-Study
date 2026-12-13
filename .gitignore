@@ -16,3 +16,5 @@
 .gradle-user/
 .android-user/
 *.log
+docs/report_generator/out/
+*.class

@@ -15,6 +15,7 @@ import com.ute.co_study.model.ConnectionStatus
 import com.ute.co_study.model.Role
 import com.ute.co_study.model.SessionStatus
 import com.ute.co_study.model.StudySession
+import com.ute.co_study.model.SystemConfig
 import com.ute.co_study.model.calculateLearningProgress
 import com.ute.co_study.model.calculateWeekProgress
 import com.ute.co_study.utils.bindAvatar
@@ -36,6 +37,7 @@ class LearnerHomeFragment : Fragment() {
     private var cachedAccounts: List<Account> = emptyList()
     private var cachedConnections: List<Connection> = emptyList()
     private var cachedSessions: List<StudySession> = emptyList()
+    private var cachedConfig: SystemConfig? = null
     private var suggestedPartnerId: Long = -1L
 
     override fun onCreateView(
@@ -96,6 +98,10 @@ class LearnerHomeFragment : Fragment() {
             cachedSessions = sessions
             renderHome()
         }
+        viewModel.systemConfig.observe(viewLifecycleOwner) { config ->
+            cachedConfig = config
+            renderHome()
+        }
     }
 
     private fun renderHome() {
@@ -109,7 +115,7 @@ class LearnerHomeFragment : Fragment() {
             bindAvatar(imgHomeAvatar, tvHomeAvatarInitial, fullName, me?.avatarPath.orEmpty())
 
             // 2. Streak 7 ngày nổi bật tiến hóa theo nhiệt độ ngọn lửa
-            val progress = calculateLearningProgress(cachedSessions, myId)
+            val progress = calculateLearningProgress(cachedSessions, myId, config = cachedConfig)
             val weekDays = calculateWeekProgress(cachedSessions, myId)
             val flameTier = StreakUiHelper.resolveTierForStreak(progress.currentStreak)
             val accentColor = ContextCompat.getColor(requireContext(), flameTier.accentColorRes)
@@ -124,7 +130,7 @@ class LearnerHomeFragment : Fragment() {
                 getString(R.string.streak_days_empty)
             }
             tvHomeStreakSubtitle.text = StreakUiHelper.buildStreakSubtitle(requireContext(), progress, weekDays)
-            tvHomeStreakMilestone.text = StreakUiHelper.buildNextMilestoneText(requireContext(), progress)
+            tvHomeStreakMilestone.text = StreakUiHelper.buildNextMilestoneText(requireContext(), progress, cachedConfig)
             tvHomeStreakRecord.text = getString(R.string.streak_record_badge, progress.longestStreak)
             tvHomeStreakRecord.setTextColor(accentColor)
             tvHomeStreakRecord.background?.mutate()?.setTint(
