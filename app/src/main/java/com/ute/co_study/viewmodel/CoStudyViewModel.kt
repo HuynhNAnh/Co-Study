@@ -81,6 +81,14 @@ class CoStudyViewModel(private val repository: CoStudyRepository) : ViewModel() 
         }
     }
 
+    fun ensureSampleCatalogData() = viewModelScope.launch(Dispatchers.IO) {
+        try {
+            repository.ensureSampleCatalogData()
+        } catch (e: Exception) {
+            _notice.postValue("Không khởi tạo được kho dữ liệu mẫu: ${e.message}")
+        }
+    }
+
     fun ensureModeratorDemoData() = viewModelScope.launch(Dispatchers.IO) {
         try {
             repository.ensureModeratorDemoData()
