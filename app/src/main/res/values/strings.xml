@@ -134,6 +134,7 @@
     <string name="dialog_add_session_title">Đề xuất lịch học mới</string>
     <string name="hint_session_subject">Chủ đề buổi học</string>
     <string name="hint_session_minutes">Thời lượng (15–480 phút)</string>
+    <string name="hint_session_minutes_dynamic">Thời lượng (%1$d–480 phút)</string>
     <string name="hint_session_place">Địa điểm / Hình thức học</string>
     <string name="btn_pick_datetime">Chọn ngày &amp; giờ học</string>
     <string name="btn_confirm_session">Xác nhận</string>
@@ -143,6 +144,7 @@
     <string name="confirm_cancel_session">Bạn có chắc muốn hủy buổi học này?</string>
     <string name="err_session_subject">Vui lòng nhập chủ đề buổi học</string>
     <string name="err_session_minutes">Thời lượng phải từ 15 đến 480 phút</string>
+    <string name="err_session_minutes_dynamic">Thời lượng phải từ %1$d đến 480 phút</string>
     <string name="err_session_place">Vui lòng nhập địa điểm hoặc hình thức học</string>
     <string name="err_session_past_time">Thời gian bắt đầu phải ở tương lai</string>
 
@@ -366,6 +368,7 @@
     <string name="admin_filter_learners">Học viên</string>
     <string name="admin_filter_moderators">Kiểm duyệt</string>
     <string name="admin_filter_blocked">Đang khóa</string>
+    <string name="admin_filter_config">Cấu hình</string>
     <string name="admin_account_detail_title">Chi tiết tài khoản</string>
     <string name="admin_btn_lock">Khóa tài khoản</string>
     <string name="admin_btn_unlock">Mở khóa tài khoản</string>

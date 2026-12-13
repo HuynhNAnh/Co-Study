@@ -28,13 +28,27 @@ val ALL_LEARNING_BADGES = listOf(
     "5 buổi cùng bạn"
 )
 
+fun buildLearningBadges(config: SystemConfig? = null): List<String> {
+    val m1 = config?.streakMilestone1 ?: 3
+    val m2 = config?.streakMilestone2 ?: 7
+    val m3 = config?.streakMilestone3 ?: 30
+    val partnerCount = config?.partnerSessionBadgeCount ?: 5
+    return listOf(
+        "Chuỗi $m1 ngày",
+        "Chuỗi $m2 ngày",
+        "Chuỗi $m3 ngày",
+        "$partnerCount buổi cùng bạn"
+    )
+}
+
 private fun toVietnamDayNumber(timestamp: Long): Long = (timestamp + 7 * 3_600_000L) / 86_400_000L
 
 /** Tính chuỗi học tập và huy hiệu từ các buổi học đã hoàn thành (theo ngày Việt Nam UTC+7). */
 fun calculateLearningProgress(
     sessions: List<StudySession>,
     userId: Long,
-    now: Long = System.currentTimeMillis()
+    now: Long = System.currentTimeMillis(),
+    config: SystemConfig? = null
 ): LearningProgress {
     val completed = sessions.filter {
         it.status == SessionStatus.COMPLETED && (it.ownerId == userId || it.partnerId == userId)
@@ -67,15 +81,20 @@ fun calculateLearningProgress(
         }
     }
 
+    val milestones = config?.let {
+        listOf(it.streakMilestone1, it.streakMilestone2, it.streakMilestone3)
+    } ?: listOf(3, 7, 30)
+    val partnerThreshold = config?.partnerSessionBadgeCount ?: 5
+
     val badges = mutableListOf<String>()
-    listOf(3, 7, 30).forEach { milestone ->
+    milestones.forEach { milestone ->
         if (longest >= milestone) badges.add("Chuỗi $milestone ngày")
     }
-    val hasFiveWithSamePartner = completed
+    val hasEnoughWithSamePartner = completed
         .groupBy { if (it.ownerId == userId) it.partnerId else it.ownerId }
-        .any { it.value.size >= 5 }
-    if (hasFiveWithSamePartner) {
-        badges.add("5 buổi cùng bạn")
+        .any { it.value.size >= partnerThreshold }
+    if (hasEnoughWithSamePartner) {
+        badges.add("$partnerThreshold buổi cùng bạn")
     }
 
     return LearningProgress(

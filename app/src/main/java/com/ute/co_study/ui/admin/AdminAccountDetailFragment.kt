@@ -135,7 +135,7 @@ class AdminAccountDetailFragment : Fragment() {
 
             val isSelf = target.id == myId
             val isAdmin = target.role == Role.ADMIN
-            layoutAdminActions.visibleIf(!isSelf)
+            layoutAdminActions.visibleIf(!isSelf && !isAdmin)
 
             btnChangeRole.visibleIf(!isSelf && !isAdmin && !target.blocked)
             val nextRole = if (target.role == Role.LEARNER) Role.MODERATOR else Role.LEARNER

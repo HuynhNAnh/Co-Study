@@ -115,7 +115,7 @@
                         style="@style/Widget.CoStudy.FilterChip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Cấu hình" />
+                        android:text="@string/admin_filter_config" />
                 </com.google.android.material.chip.ChipGroup>
             </HorizontalScrollView>
         </LinearLayout>

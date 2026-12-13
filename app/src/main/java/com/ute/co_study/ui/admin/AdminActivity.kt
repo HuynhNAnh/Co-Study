@@ -228,6 +228,11 @@ class AdminActivity : AppCompatActivity() {
                     binding.tvTopSubtitle.text = me.fullName
                     binding.tvTopSubtitle.visibleIf(me.fullName.isNotBlank())
                 }
+                if (me.blocked) {
+                    toast(getString(R.string.err_account_blocked))
+                    startActivity(AuthIntentKeys.createLogoutIntent(this))
+                    finish()
+                }
             }
         }
 

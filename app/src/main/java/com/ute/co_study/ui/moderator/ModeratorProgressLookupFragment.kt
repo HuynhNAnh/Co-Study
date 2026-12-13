@@ -14,11 +14,12 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.chip.Chip
 import com.ute.co_study.R
 import com.ute.co_study.databinding.FragmentModeratorProgressLookupBinding
-import com.ute.co_study.model.ALL_LEARNING_BADGES
 import com.ute.co_study.model.Account
 import com.ute.co_study.model.Role
 import com.ute.co_study.model.SessionStatus
 import com.ute.co_study.model.StudySession
+import com.ute.co_study.model.SystemConfig
+import com.ute.co_study.model.buildLearningBadges
 import com.ute.co_study.model.calculateLearningProgress
 import com.ute.co_study.utils.formatDateTime
 import com.ute.co_study.utils.toStatusLabel
@@ -37,6 +38,7 @@ class ModeratorProgressLookupFragment : Fragment() {
 
     private var cachedAccounts: List<Account> = emptyList()
     private var cachedSessions: List<StudySession> = emptyList()
+    private var cachedConfig: SystemConfig? = null
     private var selectedLearnerId: Long = -1L
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -90,6 +92,10 @@ class ModeratorProgressLookupFragment : Fragment() {
         }
         viewModel.allSessions.observe(viewLifecycleOwner) { sessions ->
             cachedSessions = sessions
+            renderSelectedLearnerProgress()
+        }
+        viewModel.systemConfig.observe(viewLifecycleOwner) { config ->
+            cachedConfig = config
             renderSelectedLearnerProgress()
         }
     }
@@ -162,7 +168,7 @@ class ModeratorProgressLookupFragment : Fragment() {
 
         binding.cardLearnerProgress.visibleIf(true)
         val now = System.currentTimeMillis()
-        val progress = calculateLearningProgress(cachedSessions, learner.id, now)
+        val progress = calculateLearningProgress(cachedSessions, learner.id, now, cachedConfig)
         with(binding) {
             tvSelectedLearnerName.text = "${learner.fullName} · ${learner.email}"
             tvLookupCurrentStreak.text = String.format(Locale.getDefault(), "%d", progress.currentStreak)
@@ -231,7 +237,7 @@ class ModeratorProgressLookupFragment : Fragment() {
         group.removeAllViews()
         val pillRadius = resources.getDimension(R.dimen.radius_pill)
 
-        (ALL_LEARNING_BADGES + earnedSet).distinct().forEach { badge ->
+        (buildLearningBadges(cachedConfig) + earnedSet).distinct().forEach { badge ->
             val earned = badge in earnedSet
             val chip = Chip(ctx).apply {
                 text = if (earned) "✓ $badge" else badge
