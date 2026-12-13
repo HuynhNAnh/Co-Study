@@ -129,6 +129,16 @@
         <item name="hintTextColor">@color/primary_green</item>
     </style>
 
+    <style name="Widget.CoStudy.ComboBox" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="boxBackgroundColor">@color/card_surface</item>
+        <item name="boxCornerRadiusTopStart">@dimen/radius_button</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/radius_button</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/radius_button</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/radius_button</item>
+        <item name="boxStrokeColor">@color/primary_green</item>
+        <item name="hintTextColor">@color/primary_green</item>
+    </style>
+
     <style name="Widget.CoStudy.FilterChip" parent="Widget.Material3.Chip.Filter">
         <item name="chipCornerRadius">@dimen/radius_pill</item>
         <item name="chipStrokeWidth">1dp</item>

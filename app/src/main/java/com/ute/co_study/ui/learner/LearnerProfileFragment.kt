@@ -8,6 +8,7 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -15,18 +16,21 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.Chip
 import com.ute.co_study.R
 import com.ute.co_study.databinding.FragmentLearnerProfileBinding
 import com.ute.co_study.model.ALL_LEARNING_BADGES
-import com.ute.co_study.model.WeekDayProgress
+import com.ute.co_study.model.Account
 import com.ute.co_study.model.calculateLearningProgress
+import com.ute.co_study.model.calculateLevelInfo
+import com.ute.co_study.model.calculateProfileCompletionPercent
 import com.ute.co_study.model.calculateWeekProgress
+import com.ute.co_study.model.formatStudyDuration
 import com.ute.co_study.utils.bindAvatar
 import com.ute.co_study.utils.parseSkillTokens
 import com.ute.co_study.utils.saveAvatarToInternalStorage
 import com.ute.co_study.utils.toast
-import com.ute.co_study.utils.trimmedText
 import com.ute.co_study.utils.visibleIf
 import com.ute.co_study.viewmodel.CoStudyViewModel
 
@@ -37,21 +41,25 @@ class LearnerProfileFragment : Fragment() {
 
     private val viewModel: CoStudyViewModel by activityViewModels()
 
-    private var selectedAvatarPath: String = ""
-    private var formInitialized: Boolean = false
-    private var editingLearnSkills: Boolean = false
-    private var currentFullName: String = ""
+    private var currentAccount: Account? = null
 
-    // Activity Result API GetContent (Bài 3) kết hợp lưu Internal Storage (Bài 9)
+    // Activity Result API GetContent (Bài 3) kết hợp lưu trực tiếp vào Internal Storage (Bài 9)
     private val selectAvatarLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         uri?.let { imageUri ->
+            val me = currentAccount
             val userId = viewModel.currentUserId.value ?: 0L
             val savedPath = requireContext().saveAvatarToInternalStorage(userId, imageUri)
-            if (savedPath != null) {
-                selectedAvatarPath = savedPath
-                bindAvatar(binding.imgAvatar, binding.tvAvatarInitial, currentFullName, selectedAvatarPath)
+            if (savedPath != null && me != null) {
+                bindAvatar(binding.imgAvatar, binding.tvAvatarInitial, me.fullName, savedPath)
+                viewModel.updateProfile(
+                    fullName = me.fullName,
+                    bio = me.bio,
+                    shareSkills = me.shareSkills,
+                    learnSkills = me.learnSkills,
+                    avatarPath = savedPath
+                )
                 requireContext().toast(getString(R.string.msg_avatar_updated))
             }
         } ?: run {
@@ -70,68 +78,29 @@ class LearnerProfileFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        selectedAvatarPath = savedInstanceState?.getString(KEY_AVATAR_PATH).orEmpty()
-        formInitialized = savedInstanceState?.getBoolean(KEY_FORM_INIT, false) ?: false
-
-        binding.btnPickAvatar.setOnClickListener {
-            selectAvatarLauncher.launch("image/*")
-        }
-
-        binding.edtShareSkills.setOnFocusChangeListener { _, hasFocus ->
-            if (hasFocus) {
-                editingLearnSkills = false
-                updateSkillTargetHint()
-            }
-        }
-        binding.edtLearnSkills.setOnFocusChangeListener { _, hasFocus ->
-            if (hasFocus) {
-                editingLearnSkills = true
-                updateSkillTargetHint()
-            }
-        }
-        binding.tvSkillTargetHint.setOnClickListener {
-            editingLearnSkills = !editingLearnSkills
-            updateSkillTargetHint()
-        }
-
-        binding.btnSaveProfile.setOnClickListener {
-            val fullName = binding.edtFullName.trimmedText()
-            if (fullName.isBlank()) {
-                binding.tilFullName.error = getString(R.string.err_name_empty)
-                binding.edtFullName.requestFocus()
-                return@setOnClickListener
-            }
-            binding.tilFullName.error = null
-            viewModel.updateProfile(
-                fullName = fullName,
-                bio = binding.edtBio.trimmedText(),
-                shareSkills = binding.edtShareSkills.trimmedText(),
-                learnSkills = binding.edtLearnSkills.trimmedText(),
-                avatarPath = selectedAvatarPath
-            )
-        }
-
-        updateSkillTargetHint()
+        setupListeners()
         observeViewModel()
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putString(KEY_AVATAR_PATH, selectedAvatarPath)
-        outState.putBoolean(KEY_FORM_INIT, formInitialized)
-    }
-
-    private fun updateSkillTargetHint() {
-        val ctx = requireContext()
-        binding.tvSkillTargetHint.text = getString(
-            if (editingLearnSkills) R.string.profile_target_learn else R.string.profile_target_share
-        )
-        binding.tvSkillTargetHint.setTextColor(
-            ContextCompat.getColor(
-                ctx,
-                if (editingLearnSkills) R.color.chip_learn_text else R.color.chip_share_text
-            )
-        )
+    private fun setupListeners() {
+        val openEditor = View.OnClickListener {
+            if (childFragmentManager.findFragmentByTag(EditProfileBottomSheetFragment.TAG) == null) {
+                EditProfileBottomSheetFragment().show(childFragmentManager, EditProfileBottomSheetFragment.TAG)
+            }
+        }
+        with(binding) {
+            btnEditProfileTop.setOnClickListener(openEditor)
+            btnOpenEditProfile.setOnClickListener(openEditor)
+            btnLogoutTop.setOnClickListener {
+                (activity as? LearnerActivity)?.requestLogout()
+            }
+            layoutAvatarPicker.setOnClickListener {
+                selectAvatarLauncher.launch("image/*")
+            }
+            btnPickAvatar.setOnClickListener {
+                selectAvatarLauncher.launch("image/*")
+            }
+        }
     }
 
     private fun observeViewModel() {
@@ -139,198 +108,309 @@ class LearnerProfileFragment : Fragment() {
 
         viewModel.allAccounts.observe(viewLifecycleOwner) { accounts ->
             val me = accounts.find { it.id == myId } ?: return@observe
-            currentFullName = me.fullName
-            binding.tvGreetingName.text = getString(R.string.greeting_learner, me.fullName)
-            binding.tvGreetingEmail.text = me.email
-
-            if (!formInitialized) {
-                formInitialized = true
-                with(binding) {
-                    edtFullName.setText(me.fullName)
-                    edtBio.setText(me.bio)
-                    edtShareSkills.setText(me.shareSkills)
-                    edtLearnSkills.setText(me.learnSkills)
-                }
-            }
-            if (selectedAvatarPath.isEmpty()) {
-                selectedAvatarPath = me.avatarPath
-            }
-            bindAvatar(binding.imgAvatar, binding.tvAvatarInitial, me.fullName, selectedAvatarPath)
-        }
-
-        viewModel.allSkills.observe(viewLifecycleOwner) { skills ->
-            renderSkillCatalogChips(skills.map { it.name })
+            currentAccount = me
+            renderAccountHeaderAndSkills(me)
         }
 
         viewModel.allSessions.observe(viewLifecycleOwner) { sessions ->
             val progress = calculateLearningProgress(sessions, myId)
             val weekDays = calculateWeekProgress(sessions, myId)
+            val levelInfo = calculateLevelInfo(progress)
 
             with(binding) {
+                // Thẻ cấp độ & thanh tiến trình kinh nghiệm
+                tvLevelMotivation.text = when {
+                    progress.currentStreak >= 3 -> getString(R.string.profile_motivate_strong)
+                    progress.completedSessions > 0 -> getString(R.string.profile_motivate_growing)
+                    else -> getString(R.string.profile_motivate_empty)
+                }
+                tvLevelLabel.text = getString(R.string.profile_level_label, levelInfo.level)
+                progressLevelBar.setProgressCompat(levelInfo.progressPercent, true)
+                tvLevelPercent.text = getString(R.string.profile_level_percent, levelInfo.progressPercent)
+
+                // Thẻ Chuỗi học tập 7 ngày nổi bật tiến hóa theo nhiệt độ lửa
+                val flameTier = StreakUiHelper.resolveTierForStreak(progress.currentStreak)
+                val accentColor = ContextCompat.getColor(requireContext(), flameTier.accentColorRes)
+
+                cardProgress.setCardBackgroundColor(accentColor)
+                layoutProfileStreakBg.setBackgroundResource(flameTier.heroBgRes)
+                StreakUiHelper.applyHeroFlameIcon(imgProfileStreakFlame, flameTier)
+
                 tvStreakHeadline.text = if (progress.currentStreak > 0) {
                     getString(R.string.streak_days_active, progress.currentStreak)
                 } else {
                     getString(R.string.streak_days_empty)
                 }
-                tvRecordBadge.text = getString(R.string.streak_record_badge, progress.longestStreak)
-                tvRecordBadge.background?.mutate()?.setTint(
-                    ContextCompat.getColor(requireContext(), R.color.card_surface)
+                tvProfileStreakTier.text = getString(
+                    R.string.streak_tier_badge_format,
+                    getString(flameTier.nameRes)
                 )
-                tvStreakHint.visibleIf(progress.currentStreak == 0)
+                tvStreakSubtitle.text = StreakUiHelper.buildStreakSubtitle(requireContext(), progress, weekDays)
+                tvStreakMilestone.text = StreakUiHelper.buildNextMilestoneText(requireContext(), progress)
+                tvRecordBadge.text = getString(R.string.streak_record_badge, progress.longestStreak)
+                tvRecordBadge.setTextColor(accentColor)
+                tvRecordBadge.background?.mutate()?.setTint(
+                    ContextCompat.getColor(requireContext(), R.color.white)
+                )
+                StreakUiHelper.renderHeroWeekDots(layoutStreakWeek, weekDays, flameTier)
 
-                tvKpiCurrent.text = progress.currentStreak.toString()
-                tvKpiLongest.text = progress.longestStreak.toString()
-                tvKpiCompleted.text = progress.completedSessions.toString()
+                // Lưới thống kê Bento 1 + 2 (icon lửa cũng tiến hóa theo cấp hiện tại)
+                imgStatStreakFlame.setImageResource(flameTier.iconRes)
+                imgStatStreakFlame.imageTintList = null
+                layoutStatStreakHalo.backgroundTintList = ColorStateList.valueOf(
+                    ContextCompat.getColor(requireContext(), flameTier.badgeHaloColorRes)
+                )
+                val nextSessionGoal = when {
+                    progress.completedSessions < 5 -> 5
+                    progress.completedSessions < 10 -> 10
+                    progress.completedSessions < 20 -> 20
+                    else -> ((progress.completedSessions / 10) + 1) * 10
+                }
+                tvKpiCompleted.text = getString(
+                    R.string.profile_stat_sessions_format,
+                    progress.completedSessions,
+                    nextSessionGoal
+                )
+                tvKpiCurrent.text = getString(R.string.profile_stat_streak_value, progress.currentStreak)
+                tvKpiTimeSpent.text = formatStudyDuration(progress.totalStudyMinutes)
 
-                renderWeekStreakTimeline(weekDays)
-                renderBadges(progress.badges.toSet())
+                // Khu vực Thành tích & Huy hiệu
+                val earnedSet = progress.badges.toSet()
+                val allBadges = (ALL_LEARNING_BADGES + earnedSet).distinct()
+                tvAchievementsCount.text = getString(
+                    R.string.profile_achievements_count,
+                    earnedSet.size,
+                    allBadges.size
+                )
+                tvAchievementsCount.background?.mutate()?.setTint(
+                    ContextCompat.getColor(requireContext(), R.color.profile_level_badge_bg)
+                )
+                renderAchievementCards(allBadges, earnedSet)
             }
         }
     }
 
-    private fun renderWeekStreakTimeline(weekDays: List<WeekDayProgress>) {
+    private fun renderAccountHeaderAndSkills(me: Account) {
+        val shareTokens = parseSkillTokens(me.shareSkills)
+        val learnTokens = parseSkillTokens(me.learnSkills)
+        val completion = calculateProfileCompletionPercent(me)
+
+        with(binding) {
+            tvGreetingName.text = me.fullName
+            tvGreetingEmail.text = shareTokens.take(2).joinToString(" · ").ifBlank { me.email }
+            bindAvatar(imgAvatar, tvAvatarInitial, me.fullName, me.avatarPath)
+
+            progressProfileComplete.setProgressCompat(completion, true)
+            tvProfileCompletePercent.text = getString(R.string.profile_level_percent, completion)
+
+            tvSkillsSummary.text = if (me.bio.isNotBlank()) {
+                me.bio
+            } else if (shareTokens.isNotEmpty() || learnTokens.isNotEmpty()) {
+                getString(
+                    R.string.profile_card_skills_summary,
+                    shareTokens.joinToString(", ").ifBlank { getString(R.string.label_not_updated) },
+                    learnTokens.joinToString(", ").ifBlank { getString(R.string.label_not_updated) }
+                )
+            } else {
+                getString(R.string.profile_card_skills_empty)
+            }
+
+            renderPreviewSkillChips(shareTokens, learnTokens)
+        }
+    }
+
+    private fun renderPreviewSkillChips(shareTokens: List<String>, learnTokens: List<String>) {
+        val ctx = requireContext()
+        val group = binding.cgProfileSkillsPreview
+        group.removeAllViews()
+
+        val hasAny = shareTokens.isNotEmpty() || learnTokens.isNotEmpty()
+        group.visibleIf(hasAny)
+        if (!hasAny) return
+
+        shareTokens.take(3).forEach { skill ->
+            group.addView(
+                Chip(ctx).apply {
+                    text = skill
+                    isClickable = false
+                    isCheckable = false
+                    setEnsureMinTouchTargetSize(false)
+                    chipCornerRadius = resources.getDimension(R.dimen.radius_pill)
+                    chipBackgroundColor = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.chip_share_bg))
+                    setTextColor(ContextCompat.getColor(ctx, R.color.chip_share_text))
+                    chipStrokeWidth = 0f
+                    textSize = 11.5f
+                }
+            )
+        }
+        learnTokens.take(3).forEach { skill ->
+            group.addView(
+                Chip(ctx).apply {
+                    text = "Học: $skill"
+                    isClickable = false
+                    isCheckable = false
+                    setEnsureMinTouchTargetSize(false)
+                    chipCornerRadius = resources.getDimension(R.dimen.radius_pill)
+                    chipBackgroundColor = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.chip_learn_bg))
+                    setTextColor(ContextCompat.getColor(ctx, R.color.chip_learn_text))
+                    chipStrokeWidth = 0f
+                    textSize = 11.5f
+                }
+            )
+        }
+    }
+
+    private fun renderAchievementCards(allBadges: List<String>, earnedSet: Set<String>) {
         val ctx = requireContext()
         val density = resources.displayMetrics.density
-        val dotSize = (28 * density).toInt()
-        val iconPad = (6 * density).toInt()
-        val labelMarginTop = (6 * density).toInt()
-
-        val labels = listOf(
-            getString(R.string.day_mon),
-            getString(R.string.day_tue),
-            getString(R.string.day_wed),
-            getString(R.string.day_thu),
-            getString(R.string.day_fri),
-            getString(R.string.day_sat),
-            getString(R.string.day_sun)
-        )
-
-        val container = binding.layoutStreakWeek
+        val container = binding.layoutAchievementsGrid
         container.removeAllViews()
 
-        weekDays.forEachIndexed { index, day ->
-            val col = LinearLayout(ctx).apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER_HORIZONTAL
-            }
-
-            val circle = ImageView(ctx).apply {
-                layoutParams = LinearLayout.LayoutParams(dotSize, dotSize)
-                setPadding(iconPad, iconPad, iconPad, iconPad)
-                scaleType = ImageView.ScaleType.CENTER_INSIDE
-                when {
-                    day.studied -> {
-                        setBackgroundResource(R.drawable.bg_streak_dot_done)
-                        setImageResource(R.drawable.ic_check_white)
-                    }
-                    day.isToday -> {
-                        setBackgroundResource(R.drawable.bg_streak_dot_today)
-                        setImageDrawable(null)
-                    }
-                    else -> {
-                        setBackgroundResource(R.drawable.bg_streak_dot_empty)
-                        setImageDrawable(null)
-                    }
-                }
-            }
-
-            val tvDay = TextView(ctx).apply {
+        allBadges.chunked(2).forEachIndexed { rowIndex, rowItems ->
+            val row = LinearLayout(ctx).apply {
                 layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply {
-                    topMargin = labelMarginTop
+                    if (rowIndex > 0) topMargin = (10 * density).toInt()
                 }
-                text = labels.getOrElse(index) { "" }
-                textSize = 11f
-                if (day.studied || day.isToday) {
+                orientation = LinearLayout.HORIZONTAL
+                weightSum = 2f
+            }
+
+            rowItems.forEachIndexed { colIndex, badgeName ->
+                val earned = badgeName in earnedSet
+                val badgeTier = StreakUiHelper.resolveTierForBadge(badgeName)
+
+                val cardBgRes = when {
+                    earned && badgeTier != null -> badgeTier.badgeBgColorRes
+                    earned -> R.color.primary_light
+                    else -> R.color.card_surface
+                }
+                val cardStrokeRes = when {
+                    earned && badgeTier != null -> badgeTier.badgeBorderColorRes
+                    earned -> R.color.primary_border
+                    else -> R.color.border_stroke
+                }
+                val haloBgRes = when {
+                    badgeTier != null && earned -> badgeTier.badgeHaloColorRes
+                    badgeTier != null -> R.color.surface_muted
+                    earned -> R.color.profile_time_bg
+                    else -> R.color.surface_muted
+                }
+                val titleColorRes = when {
+                    earned && badgeTier != null -> badgeTier.badgeTitleColorRes
+                    earned -> R.color.primary_green_dark
+                    else -> R.color.text_primary
+                }
+                val statusColorRes = when {
+                    earned && badgeTier != null -> badgeTier.accentColorRes
+                    earned -> R.color.primary_green
+                    else -> R.color.text_secondary
+                }
+
+                val card = MaterialCardView(ctx).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        if (colIndex == 0) marginEnd = (5 * density).toInt() else marginStart = (5 * density).toInt()
+                    }
+                    radius = 16f * density
+                    cardElevation = if (earned) 3f * density else 0f
+                    strokeWidth = (if (earned) 1.5f * density else 1f * density).toInt()
+                    setCardBackgroundColor(ContextCompat.getColor(ctx, cardBgRes))
+                    strokeColor = ContextCompat.getColor(ctx, cardStrokeRes)
+                }
+
+                val inner = LinearLayout(ctx).apply {
+                    layoutParams = ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    )
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    val pad = (14 * density).toInt()
+                    setPadding(pad, pad, pad, pad)
+                }
+
+                // Vòng chứa ngọn lửa lớn dần theo cấp (3 ngày -> đỏ, 7 ngày -> xanh, 30 ngày -> tím)
+                val haloSizeDp = badgeTier?.badgeHaloSizeDp ?: 46
+                val iconSizeDp = badgeTier?.badgeIconSizeDp ?: 24
+                val iconWrap = FrameLayout(ctx).apply {
+                    val size = (haloSizeDp * density).toInt()
+                    layoutParams = LinearLayout.LayoutParams(size, size)
+                    setBackgroundResource(R.drawable.bg_circle_avatar)
+                    backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, haloBgRes))
+                }
+                val icon = ImageView(ctx).apply {
+                    val iconSize = (iconSizeDp * density).toInt()
+                    layoutParams = FrameLayout.LayoutParams(iconSize, iconSize, Gravity.CENTER)
+                    if (badgeTier != null) {
+                        setImageResource(badgeTier.iconRes)
+                        imageTintList = null
+                        alpha = if (earned) 1f else 0.42f
+                    } else {
+                        setImageResource(R.drawable.ic_trophy_24)
+                        imageTintList = ColorStateList.valueOf(
+                            ContextCompat.getColor(
+                                ctx,
+                                if (earned) R.color.star_gold else R.color.text_secondary
+                            )
+                        )
+                        alpha = if (earned) 1f else 0.45f
+                    }
+                }
+                iconWrap.addView(icon)
+
+                val tvTitle = TextView(ctx).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = (8 * density).toInt() }
+                    gravity = Gravity.CENTER
+                    text = badgeName
+                    textSize = 13f
                     setTypeface(typeface, Typeface.BOLD)
-                    setTextColor(ContextCompat.getColor(ctx, R.color.streak_accent))
+                    setTextColor(ContextCompat.getColor(ctx, titleColorRes))
+                }
+
+                val baseStatus = getString(if (earned) R.string.profile_badge_earned else R.string.profile_badge_locked)
+                val statusText = if (badgeTier != null) {
+                    getString(R.string.badge_status_with_tier, getString(badgeTier.nameRes), baseStatus)
                 } else {
-                    setTextColor(ContextCompat.getColor(ctx, R.color.streak_text))
+                    baseStatus
                 }
+                val tvStatus = TextView(ctx).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = (4 * density).toInt() }
+                    gravity = Gravity.CENTER
+                    text = statusText
+                    textSize = 11f
+                    setTypeface(typeface, if (earned) Typeface.BOLD else Typeface.NORMAL)
+                    setTextColor(ContextCompat.getColor(ctx, statusColorRes))
+                }
+
+                inner.addView(iconWrap)
+                inner.addView(tvTitle)
+                inner.addView(tvStatus)
+                card.addView(inner)
+                row.addView(card)
             }
 
-            col.addView(circle)
-            col.addView(tvDay)
-            container.addView(col)
-        }
-    }
-
-    private fun renderBadges(earnedSet: Set<String>) {
-        val ctx = requireContext()
-        val group = binding.cgBadges
-        group.removeAllViews()
-
-        val allBadges = (ALL_LEARNING_BADGES + earnedSet).distinct()
-        allBadges.forEach { badgeName ->
-            val earned = badgeName in earnedSet
-            val chip = Chip(ctx).apply {
-                text = if (earned) "✓ $badgeName" else badgeName
-                isClickable = false
-                isCheckable = false
-                chipCornerRadius = resources.getDimension(R.dimen.radius_pill)
-                textSize = 12f
-                setEnsureMinTouchTargetSize(false)
-                if (earned) {
-                    chipBackgroundColor = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.streak_accent))
-                    setTextColor(ContextCompat.getColor(ctx, R.color.white))
-                    chipStrokeWidth = 0f
-                } else {
-                    chipBackgroundColor = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.card_surface))
-                    setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary))
-                    chipStrokeWidth = resources.getDimension(R.dimen.stroke_width)
-                    chipStrokeColor = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.streak_border))
-                }
+            if (rowItems.size == 1) {
+                row.addView(View(ctx).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, 1, 1f).apply {
+                        marginStart = (5 * density).toInt()
+                    }
+                })
             }
-            group.addView(chip)
-        }
-    }
 
-    private fun renderSkillCatalogChips(skillNames: List<String>) {
-        val ctx = requireContext()
-        val group = binding.cgSkillCatalog
-        group.removeAllViews()
-
-        skillNames.forEach { skillName ->
-            val chip = Chip(ctx).apply {
-                text = "+ $skillName"
-                isCheckable = false
-                chipCornerRadius = resources.getDimension(R.dimen.radius_pill)
-                chipBackgroundColor = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.chip_share_bg))
-                setTextColor(ContextCompat.getColor(ctx, R.color.chip_share_text))
-                chipStrokeWidth = 0f
-                textSize = 12f
-                setOnClickListener {
-                    toggleSkillInTargetField(skillName)
-                }
-            }
-            group.addView(chip)
+            container.addView(row)
         }
-    }
-
-    private fun toggleSkillInTargetField(skillName: String) {
-        val targetEdit = if (editingLearnSkills) binding.edtLearnSkills else binding.edtShareSkills
-        val existing = parseSkillTokens(targetEdit.trimmedText()).toMutableList()
-        val idx = existing.indexOfFirst { it.equals(skillName, ignoreCase = true) }
-        if (idx >= 0) {
-            existing.removeAt(idx)
-        } else {
-            existing.add(skillName)
-        }
-        val nextText = existing.joinToString(", ")
-        targetEdit.setText(nextText)
-        targetEdit.setSelection(nextText.length)
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-    }
-
-    companion object {
-        private const val KEY_AVATAR_PATH = "KEY_AVATAR_PATH"
-        private const val KEY_FORM_INIT = "KEY_FORM_INIT"
     }
 }

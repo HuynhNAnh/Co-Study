@@ -6,21 +6,6 @@
     android:layout_height="match_parent"
     android:background="@color/bg_surface">
 
-    <TextView
-        android:id="@+id/tvChatNote"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="@color/primary_light"
-        android:gravity="center"
-        android:paddingHorizontal="@dimen/space_lg"
-        android:paddingVertical="6dp"
-        android:text="@string/chat_offline_note"
-        android:textColor="@color/primary_green"
-        android:textSize="12sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvMessages"
         android:layout_width="0dp"
@@ -30,7 +15,7 @@
         app:layout_constraintBottom_toTopOf="@id/composerDivider"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvChatNote" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/tvChatEmpty"

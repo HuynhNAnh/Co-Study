@@ -12,19 +12,19 @@
         android:layout_height="wrap_content"
         android:background="@color/card_surface"
         android:gravity="center_vertical"
-        android:minHeight="60dp"
+        android:minHeight="52dp"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_lg"
-        android:paddingVertical="@dimen/space_sm"
+        android:paddingVertical="6dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageButton
             android:id="@+id/btnBackNav"
-            android:layout_width="@dimen/touch_min"
-            android:layout_height="@dimen/touch_min"
-            android:layout_marginStart="-12dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="-8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/action_back"
             android:src="@drawable/ic_back"
@@ -32,8 +32,8 @@
 
         <ImageView
             android:id="@+id/imgBrandLogo"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:contentDescription="@string/app_name"
             android:src="@drawable/ic_book_logo"
             app:tint="@color/role_moderator" />
@@ -53,7 +53,7 @@
                 android:maxLines="1"
                 android:text="@string/toolbar_moderator"
                 android:textColor="@color/role_moderator"
-                android:textSize="18sp"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -63,7 +63,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                android:textSize="11.5sp" />
         </LinearLayout>
 
         <TextView
@@ -73,7 +73,7 @@
             android:layout_marginEnd="@dimen/space_sm"
             android:background="@drawable/bg_pill_badge"
             android:paddingHorizontal="10dp"
-            android:paddingVertical="5dp"
+            android:paddingVertical="4dp"
             android:textColor="@color/role_moderator"
             android:textSize="11sp"
             android:textStyle="bold"
@@ -81,12 +81,12 @@
 
         <ImageButton
             android:id="@+id/btnLogout"
-            android:layout_width="@dimen/touch_min"
-            android:layout_height="@dimen/touch_min"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="@drawable/bg_icon_circle_soft"
             android:contentDescription="@string/desc_logout"
             android:foreground="?attr/selectableItemBackgroundBorderless"
-            android:padding="12dp"
+            android:padding="10dp"
             android:src="@drawable/ic_logout_24"
             app:tint="@color/text_secondary" />
     </LinearLayout>

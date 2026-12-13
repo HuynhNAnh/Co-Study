@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <!-- Cấp 3 (7–29 ngày): Lửa xanh lam siêu nhiệt -->
+    <gradient
+        android:angle="135"
+        android:centerColor="#2563EB"
+        android:endColor="#1E3A8A"
+        android:startColor="#38BDF8"
+        android:type="linear" />
+    <corners android:radius="@dimen/radius_card_lg" />
+    <stroke
+        android:width="1.5dp"
+        android:color="#73BAE6FD" />
+</shape>

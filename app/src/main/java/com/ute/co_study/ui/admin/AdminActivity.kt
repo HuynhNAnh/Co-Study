@@ -52,6 +52,7 @@ class AdminActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         viewModel.setCurrentUserId(currentUserId)
+        viewModel.ensureSampleCatalogData()
         selectedTab = savedInstanceState?.getString(KEY_SELECTED_TAB) ?: TAB_HOME
 
         setupListeners()

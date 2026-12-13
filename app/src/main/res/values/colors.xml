@@ -27,12 +27,49 @@
     <color name="border_stroke">#E2E8F0</color>
     <color name="divider_soft">#EEF2F6</color>
 
-    <!-- Chuỗi học tập (Streak) cam đào ấm áp -->
+    <!-- Chuỗi học tập (Streak) cam đào ấm áp & phiên bản nổi bật (Hero) -->
     <color name="streak_bg">#FFF3EB</color>
     <color name="streak_border">#FCD9C2</color>
     <color name="streak_accent">#EA580C</color>
     <color name="streak_accent_soft">#FED7AA</color>
     <color name="streak_text">#9A3412</color>
+    <color name="streak_hero_start">#FF9224</color>
+    <color name="streak_hero_center">#F96316</color>
+    <color name="streak_hero_end">#D63B0A</color>
+    <color name="streak_hero_gold">#FDE047</color>
+    <color name="streak_hero_sub">#FFF3E8</color>
+    <color name="streak_hero_tray">#2BFFFFFF</color>
+    <color name="streak_hero_tray_stroke">#45FFFFFF</color>
+    <color name="streak_hero_line">#66FFFFFF</color>
+
+    <!-- Các cấp nhiệt độ ngọn lửa (Đốm nhỏ -> Vàng -> Đỏ -> Xanh -> Tím) -->
+    <color name="flame_t0_accent">#D97706</color>
+    <color name="flame_t1_accent">#EA580C</color>
+    <color name="flame_t2_accent">#DC2626</color>
+    <color name="flame_t2_bg">#FFF1EE</color>
+    <color name="flame_t2_border">#FCA5A5</color>
+    <color name="flame_t2_halo">#FEE2E2</color>
+    <color name="flame_t2_text">#991B1B</color>
+    <color name="flame_t3_accent">#2563EB</color>
+    <color name="flame_t3_bg">#EFF6FF</color>
+    <color name="flame_t3_border">#93C5FD</color>
+    <color name="flame_t3_halo">#DBEAFE</color>
+    <color name="flame_t3_text">#1E40AF</color>
+    <color name="flame_t4_accent">#7C3AED</color>
+    <color name="flame_t4_bg">#F5F3FF</color>
+    <color name="flame_t4_border">#C4B5FD</color>
+    <color name="flame_t4_halo">#EDE9FE</color>
+    <color name="flame_t4_text">#5B21B6</color>
+
+    <!-- Giao diện màn Cá nhân (Profile pastel hero + cấp độ + hoàn thiện hồ sơ) -->
+    <color name="profile_hero_top">#CBEFEA</color>
+    <color name="profile_hero_bottom">#E9FAF7</color>
+    <color name="profile_level_accent">#6D28D9</color>
+    <color name="profile_level_track">#ECE8FA</color>
+    <color name="profile_level_badge_bg">#EDE9FE</color>
+    <color name="profile_ring_bg">#F5F3FF</color>
+    <color name="profile_time_bg">#FEF3C7</color>
+    <color name="profile_streak_icon_bg">#FFEDD5</color>
 
     <!-- Chip kỹ năng & thẻ buổi học pastel -->
     <color name="chip_share_bg">#E0F4F1</color>

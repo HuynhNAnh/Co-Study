@@ -10,9 +10,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/space_lg">
+        android:paddingHorizontal="@dimen/space_lg"
+        android:paddingTop="@dimen/space_md"
+        android:paddingBottom="@dimen/space_lg">
 
-        <!-- Lời chào + Avatar tròn -->
+        <!-- Lời chào gọn gàng + Avatar tròn -->
         <LinearLayout
             android:id="@+id/layoutGreetingRow"
             android:layout_width="match_parent"
@@ -21,8 +23,8 @@
             android:orientation="horizontal">
 
             <FrameLayout
-                android:layout_width="48dp"
-                android:layout_height="48dp">
+                android:layout_width="40dp"
+                android:layout_height="40dp">
 
                 <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/imgHomeAvatar"
@@ -40,14 +42,14 @@
                     android:background="@drawable/bg_circle_avatar"
                     android:gravity="center"
                     android:textColor="@color/white"
-                    android:textSize="18sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
             </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_md"
+                android:layout_marginStart="@dimen/space_sm"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -58,99 +60,44 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textColor="@color/text_primary"
-                    android:textSize="18sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
                     android:text="@string/greeting_sub"
                     android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Hero Banner xanh ngọc -->
-        <LinearLayout
-            android:id="@+id/layoutHeroBanner"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:background="@drawable/bg_hero_banner"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="@dimen/space_lg">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:lineSpacingMultiplier="1.1"
-                    android:text="@string/home_hero_title"
-                    android:textColor="@color/white"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:lineSpacingMultiplier="1.2"
-                    android:text="@string/home_hero_desc"
-                    android:textColor="@color/primary_light"
                     android:textSize="12sp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnHeroFindPartner"
-                    style="@style/Widget.CoStudy.Button.Compact"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:text="@string/home_hero_cta"
-                    android:textColor="@color/primary_green"
-                    app:backgroundTint="@color/white"
-                    app:cornerRadius="@dimen/radius_pill" />
             </LinearLayout>
 
-            <FrameLayout
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:layout_marginStart="@dimen/space_md"
-                android:background="@drawable/bg_circle_avatar"
-                android:backgroundTint="@color/primary_teal">
-
-                <ImageView
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_book_logo"
-                    app:tint="@color/white" />
-            </FrameLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHeroFindPartner"
+                style="@style/Widget.CoStudy.Button.Compact"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_sm"
+                android:text="@string/home_hero_cta"
+                app:cornerRadius="@dimen/radius_pill" />
         </LinearLayout>
 
-        <!-- Thẻ Streak 7 ngày cam đào (chạm để mở tab Cá nhân) -->
+        <!-- Thẻ Streak 7 ngày nổi bật tiến hóa theo nhiệt độ lửa (chạm để mở tab Cá nhân) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardHomeStreak"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
             android:foreground="?attr/selectableItemBackground"
-            app:cardBackgroundColor="@color/streak_bg"
+            app:cardBackgroundColor="@color/streak_hero_center"
             app:cardCornerRadius="@dimen/radius_card_lg"
-            app:cardElevation="@dimen/card_elevation"
-            app:strokeColor="@color/streak_border"
-            app:strokeWidth="@dimen/stroke_width">
+            app:cardElevation="6dp"
+            app:strokeWidth="0dp">
 
             <LinearLayout
+                android:id="@+id/layoutHomeStreakBg"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/bg_streak_hero_tier_1"
                 android:orientation="vertical"
                 android:padding="@dimen/space_lg">
 
@@ -160,22 +107,55 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_flame" />
+                    <FrameLayout
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:background="@drawable/bg_streak_flame_halo">
 
-                    <TextView
-                        android:id="@+id/tvHomeStreakTitle"
+                        <ImageView
+                            android:id="@+id/imgHomeStreakFlame"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_flame_tier_1_yellow" />
+                    </FrameLayout>
+
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_sm"
+                        android:layout_marginStart="@dimen/space_md"
+                        android:layout_marginEnd="@dimen/space_sm"
                         android:layout_weight="1"
-                        android:text="@string/streak_days_empty"
-                        android:textColor="@color/streak_text"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvHomeStreakTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/streak_days_empty"
+                            android:textColor="@color/white"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvHomeStreakTier"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textColor="@color/streak_hero_gold"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvHomeStreakSubtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/streak_hero_subtitle_empty"
+                            android:textColor="@color/streak_hero_sub"
+                            android:textSize="12sp" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tvHomeStreakRecord"
@@ -183,23 +163,27 @@
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_pill_badge"
                         android:paddingHorizontal="10dp"
-                        android:paddingVertical="3dp"
-                        android:textColor="@color/streak_accent"
+                        android:paddingVertical="5dp"
+                        android:textColor="@color/streak_hero_end"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
+                <!-- Khay kính mờ nổi bật cho dải 7 ngày T2..CN -->
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md">
+                    android:layout_marginTop="@dimen/space_md"
+                    android:background="@drawable/bg_streak_tray"
+                    android:paddingHorizontal="@dimen/space_sm"
+                    android:paddingVertical="12dp">
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="2dp"
-                        android:layout_marginHorizontal="18dp"
-                        android:layout_marginTop="13dp"
-                        android:background="@color/streak_accent_soft" />
+                        android:layout_height="2.5dp"
+                        android:layout_marginHorizontal="22dp"
+                        android:layout_marginTop="15dp"
+                        android:background="@color/streak_hero_line" />
 
                     <LinearLayout
                         android:id="@+id/layoutHomeStreakWeek"
@@ -208,6 +192,33 @@
                         android:orientation="horizontal"
                         android:weightSum="7" />
                 </FrameLayout>
+
+                <!-- Thanh động lực mốc huy hiệu tiếp theo -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvHomeStreakMilestone"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textColor="@color/streak_hero_gold"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_sm"
+                        android:text="@string/streak_tap_detail"
+                        android:textColor="@color/white"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

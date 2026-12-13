@@ -106,6 +106,21 @@ interface CoStudyDao {
     @Query("SELECT COUNT(*) FROM sessions")
     suspend fun getSessionCount(): Int
 
+    @Query("SELECT COUNT(*) FROM sessions WHERE owner_id = :userId OR partner_id = :userId")
+    suspend fun getSessionCountForUser(userId: Long): Int
+
+    @Query("SELECT COUNT(*) FROM connections")
+    suspend fun getConnectionCount(): Int
+
+    @Query("SELECT COUNT(*) FROM messages")
+    suspend fun getMessageCount(): Int
+
+    @Query("SELECT COUNT(*) FROM reviews")
+    suspend fun getReviewCount(): Int
+
+    @Query("SELECT * FROM skills WHERE LOWER(name) = LOWER(:name) LIMIT 1")
+    suspend fun getSkillByName(name: String): Skill?
+
     @Query("SELECT * FROM accounts WHERE email = :email LIMIT 1")
     suspend fun getAccountByEmail(email: String): Account?
 

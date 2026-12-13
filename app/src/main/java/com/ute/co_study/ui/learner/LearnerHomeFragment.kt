@@ -1,14 +1,9 @@
 package com.ute.co_study.ui.learner
 
-import android.graphics.Typeface
 import android.os.Bundle
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -20,7 +15,6 @@ import com.ute.co_study.model.ConnectionStatus
 import com.ute.co_study.model.Role
 import com.ute.co_study.model.SessionStatus
 import com.ute.co_study.model.StudySession
-import com.ute.co_study.model.WeekDayProgress
 import com.ute.co_study.model.calculateLearningProgress
 import com.ute.co_study.model.calculateWeekProgress
 import com.ute.co_study.utils.bindAvatar
@@ -114,19 +108,33 @@ class LearnerHomeFragment : Fragment() {
             tvHomeGreeting.text = getString(R.string.greeting_learner, fullName)
             bindAvatar(imgHomeAvatar, tvHomeAvatarInitial, fullName, me?.avatarPath.orEmpty())
 
-            // 2. Streak 7 ngày
+            // 2. Streak 7 ngày nổi bật tiến hóa theo nhiệt độ ngọn lửa
             val progress = calculateLearningProgress(cachedSessions, myId)
             val weekDays = calculateWeekProgress(cachedSessions, myId)
+            val flameTier = StreakUiHelper.resolveTierForStreak(progress.currentStreak)
+            val accentColor = ContextCompat.getColor(requireContext(), flameTier.accentColorRes)
+
+            cardHomeStreak.setCardBackgroundColor(accentColor)
+            layoutHomeStreakBg.setBackgroundResource(flameTier.heroBgRes)
+            StreakUiHelper.applyHeroFlameIcon(imgHomeStreakFlame, flameTier)
+
             tvHomeStreakTitle.text = if (progress.currentStreak > 0) {
                 getString(R.string.streak_days_active, progress.currentStreak)
             } else {
                 getString(R.string.streak_days_empty)
             }
-            tvHomeStreakRecord.text = getString(R.string.streak_record_badge, progress.longestStreak)
-            tvHomeStreakRecord.background?.mutate()?.setTint(
-                ContextCompat.getColor(requireContext(), R.color.card_surface)
+            tvHomeStreakTier.text = getString(
+                R.string.streak_tier_badge_format,
+                getString(flameTier.nameRes)
             )
-            renderWeekDots(weekDays)
+            tvHomeStreakSubtitle.text = StreakUiHelper.buildStreakSubtitle(requireContext(), progress, weekDays)
+            tvHomeStreakMilestone.text = StreakUiHelper.buildNextMilestoneText(requireContext(), progress)
+            tvHomeStreakRecord.text = getString(R.string.streak_record_badge, progress.longestStreak)
+            tvHomeStreakRecord.setTextColor(accentColor)
+            tvHomeStreakRecord.background?.mutate()?.setTint(
+                ContextCompat.getColor(requireContext(), R.color.white)
+            )
+            StreakUiHelper.renderHeroWeekDots(layoutHomeStreakWeek, weekDays, flameTier)
 
             // 3. Bạn học phù hợp nổi bật
             val candidates = cachedAccounts.filter {
@@ -206,70 +214,6 @@ class LearnerHomeFragment : Fragment() {
                 tvUpcomingTitle.text = getString(R.string.home_section_upcoming)
                 tvUpcomingMeta.text = getString(R.string.home_no_upcoming)
             }
-        }
-    }
-
-    private fun renderWeekDots(weekDays: List<WeekDayProgress>) {
-        val ctx = requireContext()
-        val density = resources.displayMetrics.density
-        val dotSize = (28 * density).toInt()
-        val iconPad = (6 * density).toInt()
-        val labelMarginTop = (5 * density).toInt()
-        val labels = listOf(
-            getString(R.string.day_mon),
-            getString(R.string.day_tue),
-            getString(R.string.day_wed),
-            getString(R.string.day_thu),
-            getString(R.string.day_fri),
-            getString(R.string.day_sat),
-            getString(R.string.day_sun)
-        )
-
-        val container = binding.layoutHomeStreakWeek
-        container.removeAllViews()
-
-        weekDays.forEachIndexed { index, day ->
-            val col = LinearLayout(ctx).apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER_HORIZONTAL
-            }
-            val circle = ImageView(ctx).apply {
-                layoutParams = LinearLayout.LayoutParams(dotSize, dotSize)
-                setPadding(iconPad, iconPad, iconPad, iconPad)
-                scaleType = ImageView.ScaleType.CENTER_INSIDE
-                when {
-                    day.studied -> {
-                        setBackgroundResource(R.drawable.bg_streak_dot_done)
-                        setImageResource(R.drawable.ic_check_white)
-                    }
-                    day.isToday -> {
-                        setBackgroundResource(R.drawable.bg_streak_dot_today)
-                        setImageDrawable(null)
-                    }
-                    else -> {
-                        setBackgroundResource(R.drawable.bg_streak_dot_empty)
-                        setImageDrawable(null)
-                    }
-                }
-            }
-            val tvDay = TextView(ctx).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { topMargin = labelMarginTop }
-                text = labels.getOrElse(index) { "" }
-                textSize = 11f
-                if (day.studied || day.isToday) {
-                    setTypeface(typeface, Typeface.BOLD)
-                    setTextColor(ContextCompat.getColor(ctx, R.color.streak_accent))
-                } else {
-                    setTextColor(ContextCompat.getColor(ctx, R.color.streak_text))
-                }
-            }
-            col.addView(circle)
-            col.addView(tvDay)
-            container.addView(col)
         }
     }
 

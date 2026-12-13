@@ -52,7 +52,7 @@ class LoginActivity : AppCompatActivity() {
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        viewModel.seedDefaultData()
+        viewModel.ensureSampleCatalogData()
         setupListeners()
         observeViewModel()
     }

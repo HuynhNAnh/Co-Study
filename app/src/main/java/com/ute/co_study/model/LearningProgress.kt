@@ -4,7 +4,15 @@ data class LearningProgress(
     val currentStreak: Int,
     val longestStreak: Int,
     val completedSessions: Int,
-    val badges: List<String>
+    val badges: List<String>,
+    val totalStudyMinutes: Int = 0
+)
+
+data class LearnerLevelInfo(
+    val level: Int,
+    val progressPercent: Int,
+    val currentXp: Int,
+    val nextLevelXp: Int
 )
 
 data class WeekDayProgress(
@@ -74,8 +82,51 @@ fun calculateLearningProgress(
         currentStreak = current,
         longestStreak = longest,
         completedSessions = completed.size,
-        badges = badges
+        badges = badges,
+        totalStudyMinutes = completed.sumOf { it.minutes }
     )
+}
+
+/** Tính cấp độ học tập (Level & %) từ tiến độ thực tế của học viên. */
+fun calculateLevelInfo(progress: LearningProgress): LearnerLevelInfo {
+    val xpPerLevel = 180
+    val totalXp = progress.completedSessions * 40 +
+        progress.longestStreak * 25 +
+        progress.badges.size * 60 +
+        (progress.totalStudyMinutes / 10) * 3
+    val level = (totalXp / xpPerLevel) + 1
+    val currentXp = totalXp % xpPerLevel
+    val progressPercent = ((currentXp * 100) / xpPerLevel).coerceIn(0, 99)
+    return LearnerLevelInfo(
+        level = level,
+        progressPercent = progressPercent,
+        currentXp = currentXp,
+        nextLevelXp = xpPerLevel
+    )
+}
+
+/** Tính mức độ hoàn thiện hồ sơ cá nhân (%) dựa trên 5 trường thông tin cốt lõi. */
+fun calculateProfileCompletionPercent(account: Account?): Int {
+    if (account == null) return 0
+    var score = 0
+    if (account.fullName.isNotBlank()) score += 20
+    if (account.bio.isNotBlank()) score += 20
+    if (account.shareSkills.isNotBlank()) score += 20
+    if (account.learnSkills.isNotBlank()) score += 20
+    if (account.avatarPath.isNotBlank()) score += 20
+    return score
+}
+
+/** Định dạng tổng thời lượng học gọn gàng (ví dụ: 4g 30p, 45p). */
+fun formatStudyDuration(totalMinutes: Int): String {
+    if (totalMinutes <= 0) return "0p"
+    val hours = totalMinutes / 60
+    val mins = totalMinutes % 60
+    return when {
+        hours > 0 && mins > 0 -> "${hours}g ${mins}p"
+        hours > 0 -> "${hours}g"
+        else -> "${mins}p"
+    }
 }
 
 /** Trả về trạng thái 7 ngày (T2..CN) trong tuần hiện tại theo giờ Việt Nam (UTC+7). */

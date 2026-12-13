@@ -50,6 +50,16 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         seedDefaultDataWithoutLock()
     }
 
+    /**
+     * Đảm bảo kho dữ liệu mẫu đầy đủ (~30 tài khoản, 15 kỹ năng, kết nối, buổi học, tin nhắn, đánh giá)
+     * được nạp idempotent vào Room trên máy mà không ghi đè dữ liệu người dùng đã chỉnh sửa.
+     */
+    suspend fun ensureSampleCatalogData() = seedMutex.withLock {
+        seedDefaultDataWithoutLock()
+        ensureSampleAccountsAndSkillsWithoutLock()
+        ensureSampleLearnerInteractionsWithoutLock()
+    }
+
     // Tạo thêm dữ liệu mẫu cho màn Kiểm duyệt (tách học viên Chi riêng để không đụng luồng Anh - Bình)
     suspend fun ensureModeratorDemoData() = seedMutex.withLock {
         seedDefaultDataWithoutLock()
@@ -966,6 +976,543 @@ class CoStudyRepository(private val dao: CoStudyDao) {
                 evidence = "Lịch học hẹn lúc 19:00 ngày hôm qua tại thư viện nhưng chưa có phản hồi xác nhận."
             )
         )
+    }
+
+    private suspend fun ensureSampleAccountsAndSkillsWithoutLock() {
+        val sampleAccounts = listOf(
+            // 3 tài khoản dùng chung với luồng kiểm duyệt
+            Account(
+                email = "chi@costudy.local",
+                password = "123456",
+                fullName = "Phạm Minh Chi",
+                role = Role.LEARNER,
+                bio = "Sinh viên năm 3 thích chia sẻ Tiếng Anh giao tiếp và Thiết kế UI.",
+                shareSkills = "Tiếng Anh, Thiết kế UI",
+                learnSkills = "Kotlin, SQL"
+            ),
+            Account(
+                email = "dung@costudy.local",
+                password = "123456",
+                fullName = "Đỗ Hoàng Dũng",
+                role = Role.LEARNER,
+                bio = "Tập trung luyện Android XML và cấu trúc dữ liệu.",
+                shareSkills = "Android XML, Cấu trúc dữ liệu",
+                learnSkills = "Tiếng Anh, SQL"
+            ),
+            Account(
+                email = "hanh@costudy.local",
+                password = "123456",
+                fullName = "Võ Mỹ Hạnh",
+                role = Role.LEARNER,
+                bio = "Đam mê thiết kế giao diện Figma và quản lý mã nguồn với Git.",
+                shareSkills = "Thiết kế UI, Figma",
+                learnSkills = "Kotlin, Android XML"
+            ),
+            // 20 học viên đang hoạt động đa dạng kỹ năng
+            Account(
+                email = "khoa@costudy.local",
+                password = "123456",
+                fullName = "Lê Đăng Khoa",
+                role = Role.LEARNER,
+                bio = "Lập trình viên Android năm 4, sẵn sàng kèm Room Database và Kotlin.",
+                shareSkills = "Kotlin, Room Database, Git & GitHub",
+                learnSkills = "IELTS Speaking, Thiết kế UI"
+            ),
+            Account(
+                email = "linh@costudy.local",
+                password = "123456",
+                fullName = "Nguyễn Khánh Linh",
+                role = Role.LEARNER,
+                bio = "IELTS 7.5, muốn tìm bạn trao đổi lập trình di động và SQL cơ bản.",
+                shareSkills = "Tiếng Anh, IELTS Speaking",
+                learnSkills = "Kotlin, SQL"
+            ),
+            Account(
+                email = "minh@costudy.local",
+                password = "123456",
+                fullName = "Trần Nhật Minh",
+                role = Role.LEARNER,
+                bio = "Chuyên tối ưu truy vấn SQL và xây dựng API với Node.js.",
+                shareSkills = "SQL, Node.js",
+                learnSkills = "Android XML, Jetpack Compose"
+            ),
+            Account(
+                email = "ngoc@costudy.local",
+                password = "123456",
+                fullName = "Huỳnh Bảo Ngọc",
+                role = Role.LEARNER,
+                bio = "Thích thiết kế trải nghiệm người dùng di động và học lập trình Kotlin.",
+                shareSkills = "Figma, Thiết kế UI",
+                learnSkills = "Kotlin, Jetpack Compose"
+            ),
+            Account(
+                email = "phuc@costudy.local",
+                password = "123456",
+                fullName = "Đặng Gia Phúc",
+                role = Role.LEARNER,
+                bio = "Ôn tập Java OOP, thuật toán và muốn luyện nói tiếng Anh mỗi tối.",
+                shareSkills = "Java, Cấu trúc dữ liệu",
+                learnSkills = "Tiếng Anh, IELTS Speaking"
+            ),
+            Account(
+                email = "quynh@costudy.local",
+                password = "123456",
+                fullName = "Bùi Như Quỳnh",
+                role = Role.LEARNER,
+                bio = "Đam mê phân tích dữ liệu với Python và SQL Server.",
+                shareSkills = "Python, SQL",
+                learnSkills = "Tiếng Anh, Git & GitHub"
+            ),
+            Account(
+                email = "son@costudy.local",
+                password = "123456",
+                fullName = "Hoàng Thái Sơn",
+                role = Role.LEARNER,
+                bio = "Sinh viên Kỹ thuật phần mềm, mạnh về Git workflow và Jetpack Compose.",
+                shareSkills = "Jetpack Compose, Git & GitHub",
+                learnSkills = "SQL, Node.js"
+            ),
+            Account(
+                email = "thao@costudy.local",
+                password = "123456",
+                fullName = "Phan Phương Thảo",
+                role = Role.LEARNER,
+                bio = "Đang chuẩn bị đồ án môn Lập trình di động, thích học nhóm đều đặn.",
+                shareSkills = "SQL, Tiếng Anh",
+                learnSkills = "Kotlin, Room Database"
+            ),
+            Account(
+                email = "trung@costudy.local",
+                password = "123456",
+                fullName = "Vũ Thành Trung",
+                role = Role.LEARNER,
+                bio = "Luyện giải đề Cấu trúc dữ liệu & Toán rời rạc cho kỳ thi Olympic Tin học.",
+                shareSkills = "Cấu trúc dữ liệu, Toán rời rạc",
+                learnSkills = "Kotlin, Tiếng Anh"
+            ),
+            Account(
+                email = "uyen@costudy.local",
+                password = "123456",
+                fullName = "Ngô Tú Uyên",
+                role = Role.LEARNER,
+                bio = "Thích kết hợp UI đẹp với code gọn gàng trên Android Studio.",
+                shareSkills = "Thiết kế UI, Android XML",
+                learnSkills = "Room Database, SQL"
+            ),
+            Account(
+                email = "vy@costudy.local",
+                password = "123456",
+                fullName = "Đinh Thảo Vy",
+                role = Role.LEARNER,
+                bio = "Muốn xây thói quen học mỗi ngày 45 phút cùng bạn học nghiêm túc.",
+                shareSkills = "IELTS Speaking, Figma",
+                learnSkills = "Python, SQL"
+            ),
+            Account(
+                email = "dat@costudy.local",
+                password = "123456",
+                fullName = "Trương Tiến Đạt",
+                role = Role.LEARNER,
+                bio = "Đam mê backend Node.js và thiết kế cơ sở dữ liệu quan hệ.",
+                shareSkills = "Node.js, SQL, Git & GitHub",
+                learnSkills = "Kotlin, Jetpack Compose"
+            ),
+            Account(
+                email = "giang@costudy.local",
+                password = "123456",
+                fullName = "Lý Hương Giang",
+                role = Role.LEARNER,
+                bio = "Sinh viên năm 2 khoa CNTT, học nhanh qua trao đổi trực tiếp.",
+                shareSkills = "Toán rời rạc, Java",
+                learnSkills = "Android XML, Thiết kế UI"
+            ),
+            Account(
+                email = "hieu@costudy.local",
+                password = "123456",
+                fullName = "Dương Minh Hiếu",
+                role = Role.LEARNER,
+                bio = "Phát triển ứng dụng Android ngoại tuyến dùng Room và MVVM.",
+                shareSkills = "Kotlin, Room Database, Android XML",
+                learnSkills = "Node.js, IELTS Speaking"
+            ),
+            Account(
+                email = "khanh@costudy.local",
+                password = "123456",
+                fullName = "Cao Duy Khánh",
+                role = Role.LEARNER,
+                bio = "Chú trọng tư duy thuật toán và phân tích bài toán thực tế.",
+                shareSkills = "Python, Cấu trúc dữ liệu",
+                learnSkills = "Jetpack Compose, Tiếng Anh"
+            ),
+            Account(
+                email = "lan@costudy.local",
+                password = "123456",
+                fullName = "Tô Ngọc Lan",
+                role = Role.LEARNER,
+                bio = "Thiết kế prototype trên Figma và luyện thuyết trình tiếng Anh CNTT.",
+                shareSkills = "Figma, Tiếng Anh",
+                learnSkills = "Android XML, Git & GitHub"
+            ),
+            Account(
+                email = "nam@costudy.local",
+                password = "123456",
+                fullName = "Mai Hải Nam",
+                role = Role.LEARNER,
+                bio = "Đang chuyển từ Java sang Kotlin và muốn làm dự án nhóm bài bản.",
+                shareSkills = "Java, SQL",
+                learnSkills = "Kotlin, Room Database"
+            ),
+            Account(
+                email = "oanh@costudy.local",
+                password = "123456",
+                fullName = "Hà Kiều Oanh",
+                role = Role.LEARNER,
+                bio = "Học chuyên sâu tiếng Anh học thuật và luyện phỏng vấn thực tập.",
+                shareSkills = "IELTS Speaking, Tiếng Anh",
+                learnSkills = "Python, Cấu trúc dữ liệu"
+            ),
+            Account(
+                email = "phong@costudy.local",
+                password = "123456",
+                fullName = "Chu Quốc Phong",
+                role = Role.LEARNER,
+                bio = "Thích xây dựng giao diện Material 3 và tối ưu hiệu năng ứng dụng.",
+                shareSkills = "Jetpack Compose, Android XML",
+                learnSkills = "SQL, Tiếng Anh"
+            ),
+            Account(
+                email = "trang@costudy.local",
+                password = "123456",
+                fullName = "Kiều Thu Trang",
+                role = Role.LEARNER,
+                bio = "Sinh viên năm 3, tìm bạn học cùng giữ chuỗi 30 ngày môn SQL & Python.",
+                shareSkills = "Python, Toán rời rạc",
+                learnSkills = "SQL, Thiết kế UI"
+            ),
+            // 1 tài khoản đang bị khóa mẫu để kiểm thử bộ lọc Admin
+            Account(
+                email = "tuan@costudy.local",
+                password = "123456",
+                fullName = "Lâm Anh Tuấn",
+                role = Role.LEARNER,
+                bio = "Tài khoản đang tạm khóa do vi phạm quy tắc quảng cáo.",
+                shareSkills = "Java",
+                learnSkills = "Kotlin",
+                blocked = true,
+                lockReason = "Gửi tin nhắn quảng cáo ngoài nội dung học tập nhiều lần"
+            ),
+            // 1 Kiểm duyệt viên bổ sung & 1 Quản trị viên bổ sung (tổng đúng 30 tài khoản)
+            Account(
+                email = "mod2@costudy.local",
+                password = "123456",
+                fullName = "Lê Thảo Nguyên",
+                role = Role.MODERATOR,
+                bio = "Kiểm duyệt viên phụ trách xác minh minh chứng kỹ năng và hỗ trợ học viên."
+            ),
+            Account(
+                email = "admin2@costudy.local",
+                password = "123456",
+                fullName = "Trần Thái Nguyên",
+                role = Role.ADMIN,
+                bio = "Quản trị viên phụ trách cấu hình hệ thống và nhật ký vận hành."
+            )
+        )
+
+        sampleAccounts.forEach { account ->
+            if (dao.getAccountByEmail(account.email) == null) {
+                dao.insertAccount(account)
+            }
+        }
+
+        val extendedSkills = listOf(
+            "Kotlin",
+            "Android XML",
+            "SQL",
+            "Tiếng Anh",
+            "Thiết kế UI",
+            "Room Database",
+            "Jetpack Compose",
+            "Java",
+            "Python",
+            "Cấu trúc dữ liệu",
+            "Git & GitHub",
+            "IELTS Speaking",
+            "Figma",
+            "Node.js",
+            "Toán rời rạc"
+        )
+        extendedSkills.forEach { skillName ->
+            if (dao.getSkillByName(skillName) == null) {
+                dao.insertSkill(Skill(name = skillName))
+            }
+        }
+    }
+
+    private suspend fun ensureSampleLearnerInteractionsWithoutLock() {
+        val anh = dao.getAccountByEmail("anh@costudy.local") ?: return
+        val binh = dao.getAccountByEmail("binh@costudy.local") ?: return
+        val chi = dao.getAccountByEmail("chi@costudy.local") ?: return
+        val dung = dao.getAccountByEmail("dung@costudy.local") ?: return
+        val hanh = dao.getAccountByEmail("hanh@costudy.local") ?: return
+        val khoa = dao.getAccountByEmail("khoa@costudy.local") ?: return
+        val linh = dao.getAccountByEmail("linh@costudy.local") ?: return
+        val minh = dao.getAccountByEmail("minh@costudy.local") ?: return
+        val phuc = dao.getAccountByEmail("phuc@costudy.local") ?: return
+        val quynh = dao.getAccountByEmail("quynh@costudy.local") ?: return
+        val thao = dao.getAccountByEmail("thao@costudy.local") ?: return
+        val ngoc = dao.getAccountByEmail("ngoc@costudy.local") ?: return
+        val son = dao.getAccountByEmail("son@costudy.local") ?: return
+
+        // Kết nối mẫu (giữ cặp anh - binh chưa kết nối để tiện kiểm thử gửi lời mời)
+        val sampleConnections = listOf(
+            Triple(anh.id, chi.id, ConnectionStatus.ACCEPTED),
+            Triple(anh.id, linh.id, ConnectionStatus.ACCEPTED),
+            Triple(anh.id, minh.id, ConnectionStatus.ACCEPTED),
+            Triple(anh.id, khoa.id, ConnectionStatus.ACCEPTED),
+            Triple(thao.id, anh.id, ConnectionStatus.PENDING),
+            Triple(anh.id, phuc.id, ConnectionStatus.PENDING),
+            Triple(binh.id, chi.id, ConnectionStatus.ACCEPTED),
+            Triple(dung.id, hanh.id, ConnectionStatus.ACCEPTED),
+            Triple(khoa.id, linh.id, ConnectionStatus.ACCEPTED),
+            Triple(minh.id, quynh.id, ConnectionStatus.ACCEPTED),
+            Triple(ngoc.id, son.id, ConnectionStatus.ACCEPTED)
+        )
+        sampleConnections.forEach { (senderId, recipientId, status) ->
+            if (dao.getConnectionBetween(senderId, recipientId) == null) {
+                dao.insertConnection(
+                    Connection(senderId = senderId, recipientId = recipientId, status = status)
+                )
+            }
+        }
+
+        val now = System.currentTimeMillis()
+        val hour = 3_600_000L
+        val day = 86_400_000L
+
+        // Nạp buổi học mẫu để chuỗi học tập, cấp độ và lịch học sống động ngay lần mở đầu
+        val anhSessionsCount = dao.getSessionCountForUser(anh.id)
+        if (anhSessionsCount < 4) {
+            val completedIds = mutableListOf<Pair<Long, Long>>()
+            if (anhSessionsCount == 0) {
+                val s1 = dao.insertSession(
+                    StudySession(
+                        ownerId = anh.id,
+                        partnerId = khoa.id,
+                        subject = "Thiết kế kiến trúc MVVM & Room Database",
+                        startAt = now - 6 * day - 2 * hour,
+                        minutes = 75,
+                        place = "Thư viện tầng 3",
+                        status = SessionStatus.COMPLETED
+                    )
+                )
+                completedIds += s1 to khoa.id
+
+                val s2 = dao.insertSession(
+                    StudySession(
+                        ownerId = anh.id,
+                        partnerId = linh.id,
+                        subject = "Luyện hội thoại Tiếng Anh chuyên ngành",
+                        startAt = now - 3 * day - 2 * hour,
+                        minutes = 60,
+                        place = "Google Meet",
+                        status = SessionStatus.COMPLETED
+                    )
+                )
+                completedIds += s2 to linh.id
+
+                val s3 = dao.insertSession(
+                    StudySession(
+                        ownerId = anh.id,
+                        partnerId = chi.id,
+                        subject = "Ôn tập Kotlin & Room Database",
+                        startAt = now - 2 * day - 2 * hour,
+                        minutes = 60,
+                        place = "Thư viện khu A",
+                        status = SessionStatus.COMPLETED
+                    )
+                )
+                completedIds += s3 to chi.id
+
+                val s4 = dao.insertSession(
+                    StudySession(
+                        ownerId = anh.id,
+                        partnerId = minh.id,
+                        subject = "Thực hành truy vấn SQL nâng cao",
+                        startAt = now - 1 * day - 2 * hour,
+                        minutes = 75,
+                        place = "Phòng tự học B2",
+                        status = SessionStatus.COMPLETED
+                    )
+                )
+                completedIds += s4 to minh.id
+
+                val s5 = dao.insertSession(
+                    StudySession(
+                        ownerId = chi.id,
+                        partnerId = anh.id,
+                        subject = "Luyện phát âm & thuyết trình Tiếng Anh",
+                        startAt = now - 2 * hour,
+                        minutes = 45,
+                        place = "Google Meet",
+                        status = SessionStatus.COMPLETED
+                    )
+                )
+                completedIds += s5 to chi.id
+            } else {
+                // Đã có một số buổi từ luồng Kiểm duyệt -> bổ sung thêm buổi hoàn thành ngày thứ 4 để đủ chuỗi
+                val sExtra = dao.insertSession(
+                    StudySession(
+                        ownerId = anh.id,
+                        partnerId = linh.id,
+                        subject = "Luyện hội thoại Tiếng Anh chuyên ngành",
+                        startAt = now - 3 * day - 2 * hour,
+                        minutes = 60,
+                        place = "Google Meet",
+                        status = SessionStatus.COMPLETED
+                    )
+                )
+                completedIds += sExtra to linh.id
+            }
+
+            // Buổi học sắp tới để hiển thị ở Trang chủ & Lịch học
+            dao.insertSession(
+                StudySession(
+                    ownerId = anh.id,
+                    partnerId = linh.id,
+                    subject = "Luyện IELTS Speaking chủ đề Công nghệ",
+                    startAt = now + 1 * day + 2 * hour,
+                    minutes = 60,
+                    place = "Google Meet",
+                    status = SessionStatus.CONFIRMED
+                )
+            )
+            dao.insertSession(
+                StudySession(
+                    ownerId = minh.id,
+                    partnerId = anh.id,
+                    subject = "Tối ưu truy vấn JOIN & Index trong SQL",
+                    startAt = now + 2 * day + 3 * hour,
+                    minutes = 90,
+                    place = "Thư viện khu A",
+                    status = SessionStatus.PENDING
+                )
+            )
+
+            // Buổi học giữa các bạn học khác để màn Tra cứu & Đánh giá thêm phong phú
+            val peerSession1 = dao.insertSession(
+                StudySession(
+                    ownerId = dung.id,
+                    partnerId = hanh.id,
+                    subject = "Thực hành ConstraintLayout (ca sáng)",
+                    startAt = now - 1 * day - 5 * hour,
+                    minutes = 60,
+                    place = "Phòng tự học A1",
+                    status = SessionStatus.COMPLETED
+                )
+            )
+            dao.insertSession(
+                StudySession(
+                    ownerId = dung.id,
+                    partnerId = hanh.id,
+                    subject = "Thực hành ViewBinding & Fragment (ca chiều)",
+                    startAt = now - 1 * day - 2 * hour,
+                    minutes = 60,
+                    place = "Phòng tự học A1",
+                    status = SessionStatus.COMPLETED
+                )
+            )
+            val peerSession2 = dao.insertSession(
+                StudySession(
+                    ownerId = ngoc.id,
+                    partnerId = son.id,
+                    subject = "Chuyển giao diện Figma sang Jetpack Compose",
+                    startAt = now - 2 * day - 4 * hour,
+                    minutes = 90,
+                    place = "Discord Co-Study",
+                    status = SessionStatus.COMPLETED
+                )
+            )
+
+            if (dao.getReviewCount() == 0) {
+                completedIds.forEachIndexed { index, (sessionId, partnerId) ->
+                    val stars = if (index % 3 == 0) 4 else 5
+                    val comment = when (index % 3) {
+                        0 -> "Trao đổi rất rõ ràng, chuẩn bị tài liệu chu đáo."
+                        1 -> "Buổi học hiệu quả, giữ đúng giờ và hỗ trợ nhiệt tình!"
+                        else -> "Giải thích dễ hiểu, mong sớm học tiếp buổi sau."
+                    }
+                    dao.insertReview(
+                        Review(
+                            sessionId = sessionId,
+                            authorId = anh.id,
+                            stars = stars,
+                            comment = comment
+                        )
+                    )
+                    if (index < 2) {
+                        dao.insertReview(
+                            Review(
+                                sessionId = sessionId,
+                                authorId = partnerId,
+                                stars = 5,
+                                comment = "Ngọc Anh học rất tập trung và chia sẻ Kotlin cực kỳ dễ hiểu."
+                            )
+                        )
+                    }
+                }
+                dao.insertReview(
+                    Review(
+                        sessionId = peerSession1,
+                        authorId = hanh.id,
+                        stars = 5,
+                        comment = "Hoàng Dũng hướng dẫn layout XML rất chi tiết."
+                    )
+                )
+                dao.insertReview(
+                    Review(
+                        sessionId = peerSession2,
+                        authorId = ngoc.id,
+                        stars = 5,
+                        comment = "Thái Sơn chia sẻ kinh nghiệm Jetpack Compose siêu thực tế."
+                    )
+                )
+            }
+        }
+
+        if (dao.getMessageCount() == 0) {
+            dao.insertMessage(
+                ChatMessage(
+                    senderId = linh.id,
+                    recipientId = anh.id,
+                    content = "Chào Ngọc Anh! Tối mai 19h mình luyện IELTS Speaking qua Google Meet nhé.",
+                    createdAt = now - 90 * 60_000L
+                )
+            )
+            dao.insertMessage(
+                ChatMessage(
+                    senderId = anh.id,
+                    recipientId = linh.id,
+                    content = "Ok Linh nha, mình chuẩn bị sẵn vài câu hỏi chủ đề Mobile App rồi!",
+                    createdAt = now - 75 * 60_000L
+                )
+            )
+            dao.insertMessage(
+                ChatMessage(
+                    senderId = chi.id,
+                    recipientId = anh.id,
+                    content = "Buổi phát âm hồi nãy vui ghê, nhớ giữ chuỗi học tập tuần này nha!",
+                    createdAt = now - 50 * 60_000L
+                )
+            )
+            dao.insertMessage(
+                ChatMessage(
+                    senderId = minh.id,
+                    recipientId = anh.id,
+                    content = "Mình vừa đề xuất lịch học SQL cuối tuần, rảnh thì xác nhận giúp mình nhé.",
+                    createdAt = now - 25 * 60_000L
+                )
+            )
+        }
     }
 
     suspend fun login(email: String, password: String): Account {
