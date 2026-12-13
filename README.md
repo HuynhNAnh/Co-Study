@@ -1,6 +1,6 @@
 # Co-Study — Ứng dụng Ghép cặp Học tập (Android Kotlin + XML Views)
 
-Ứng dụng Android học phần **Lập trình thiết bị di động**, giúp sinh viên tìm bạn học phù hợp, trao đổi kỹ năng, lên lịch học cùng nhau và duy trì chuỗi ngày học tập. Dự án được xây dựng theo kiến trúc **MVVM + Room Database** chạy hoàn toàn **ngoại tuyến** (lưu trữ bền vững trên thiết bị, không cần backend, máy chủ hay kết nối Internet).
+Ứng dụng Android học phần **Lập trình thiết bị di động**, giúp sinh viên tìm bạn học phù hợp, trao đổi kỹ năng, lên lịch học cùng nhau và duy trì chuỗi ngày học tập. Dự án được xây dựng theo kiến trúc **MVVM + Room Database** chạy hoàn toàn **ngoại tuyến** (lưu trữ bền vững trên thiết bị qua SQLite/Room, không cần máy chủ hay kết nối Internet).
 
 ---
 
@@ -10,9 +10,11 @@
 2. Chọn module `app` và nhấn **Run** trên máy ảo hoặc thiết bị Android (API 24 / Android 7.0 trở lên).
 3. Cấu hình hiện tại: AGP `9.3.3`, Gradle `9.5.0`, Kotlin `2.3.20`, `compileSdk`/`targetSdk` `37`, `minSdk` `24`.
 
-### Tài khoản mẫu (tự tạo lần đầu trong Room)
+### Kho dữ liệu mẫu (lưu bền vững trong Room `costudy_database.db`)
 
-Tất cả tài khoản mẫu dùng chung mật khẩu **`123456`** (có sẵn `RadioGroup` chọn nhanh ngay trên màn hình Đăng nhập):
+Ứng dụng tự động nạp idempotent **30 tài khoản mẫu** (26 Học viên gồm 25 đang hoạt động và 1 tài khoản đang khóa `tuan@costudy.local`, 2 Kiểm duyệt viên, 2 Quản trị viên), **15 kỹ năng mẫu**, cùng kết nối, tin nhắn, lịch học (có sẵn chuỗi 4 ngày liên tiếp cho `anh@costudy.local`), đánh giá, báo cáo và minh chứng kỹ năng.
+
+Tất cả tài khoản mẫu dùng chung mật khẩu **`123456`** (4 tài khoản chính có sẵn `RadioGroup` chọn nhanh trên màn hình Đăng nhập):
 
 | Email | Mật khẩu | Vai trò (`role`) | Giao diện đích |
 | :--- | :--- | :--- | :--- |
@@ -21,37 +23,48 @@ Tất cả tài khoản mẫu dùng chung mật khẩu **`123456`** (có sẵn `
 | `mod@costudy.local` | `123456` | `MODERATOR` (Kiểm duyệt viên) | `ModeratorActivity` |
 | `admin@costudy.local` | `123456` | `ADMIN` (Quản trị viên) | `AdminActivity` |
 
-> Đây là dữ liệu đăng nhập cục bộ phục vụ học tập trên thiết bị, không sử dụng mật khẩu thật.
+> Ngoài 4 tài khoản trên còn có 26 tài khoản `@costudy.local` khác (`chi`, `dung`, `hanh`, `khoa`, `linh`, `minh`, `ngoc`, `phuc`, `quynh`, `son`, `thao`, `trung`, `uyen`, `vy`, `dat`, `giang`, `hieu`, `khanh`, `lan`, `nam`, `oanh`, `phong`, `trang`, `tuan` [đang khóa], `mod2`, `admin2`) đều dùng mật khẩu `123456`. Đây là dữ liệu cục bộ phục vụ học tập trên thiết bị.
 
 ---
 
-## 2. Đăng nhập phân quyền & 3 giao diện theo vai trò
+## 2. Đăng nhập phân quyền & 3 giao diện 5 tab theo vai trò
 
 - **Đăng nhập phân quyền (`LoginActivity`) & Đăng ký (`RegisterActivity`)**:
-  - Xác thực email, mật khẩu và trạng thái khóa tài khoản trong Room Database (`costudy_database.db`).
+  - Xác thực email, mật khẩu và trạng thái khóa tài khoản trong Room Database (`costudy_database.db`, `version = 3` với 12 bảng và Migration `1→2→3`).
   - Biểu mẫu `TextInputLayout` (Material 3) có nhãn nổi, nút ẩn/hiện mật khẩu và báo lỗi trực tiếp trên từng trường.
-  - Dựa vào trường `role` để điều hướng bằng **Explicit Intent** vào đúng giao diện với tông màu nhận diện riêng:
+  - Điều hướng bằng **Explicit Intent** vào đúng giao diện theo `role`:
     - `LEARNER` → `LearnerActivity` (xanh ngọc `#0F766E`)
     - `MODERATOR` → `ModeratorActivity` (hổ phách `#B45309`)
-    - `ADMIN` → `AdminActivity` (xanh dương `#1D4ED8`)
+    - `ADMIN` → `AdminActivity` (xanh ngọc / xanh dương quản trị)
   - Đăng ký tài khoản Học viên mới dùng **Activity Result API (`StartActivityForResult`)**, tự điền lại email sau khi tạo thành công.
 
-- **Giao diện Học viên — `LearnerActivity` (5 tab dạng pill: Trang chủ · Ghép cặp · Tin nhắn · Lịch học · Cá nhân)**:
-  - **Trang chủ (`LearnerHomeFragment`)**: lời chào kèm ảnh đại diện cắt tròn, banner mở nhanh Ghép cặp, thẻ Streak 7 ngày (`T2–CN`), gợi ý bạn học phù hợp và buổi học sắp tới gần nhất.
-  - **Ghép cặp (`PartnerListFragment`, `PartnerDetailFragment`)**: tìm kiếm theo tên/kỹ năng có nút xóa nhanh; lọc bằng `ChipGroup` (*Tất cả*, *Lời mời & Kết nối* và lọc nhanh theo danh mục kỹ năng); thẻ bạn học hiển thị ảnh đại diện cắt tròn (`ShapeableImageView`), nhãn kỹ năng *Chia sẻ* / *Muốn học*, trạng thái kết nối hoặc `% phù hợp`, điểm đánh giá trung bình từ bảng `Review`; gửi/chấp nhận/từ chối lời mời, gửi email qua **Implicit Intent (`ACTION_SENDTO`)**, gửi báo cáo vi phạm.
-  - **Tin nhắn (`ChatListFragment`, `ChatFragment`)**: danh sách cuộc trò chuyện với bạn học đã kết nối kèm tin nhắn cuối và thời gian; màn hình trò chuyện bong bóng căn trái/phải lưu trong Room, tự ẩn thanh tab đáy khi mở hội thoại (đổi tài khoản trên cùng thiết bị để phản hồi).
-  - **Lịch học (`SessionListFragment`)**: dải lịch tuần 7 ngày (`T2–CN`) có chấm đánh dấu ngày có lịch và lọc nhanh theo ngày; bộ chuyển đổi *Sắp tới / Đã hoàn thành*; thẻ buổi học kiểu Timeline theo màu trạng thái; đề xuất lịch (`DatePickerDialog` + `TimePickerDialog`), xác nhận, hủy, hoàn thành sau giờ kết thúc và đánh giá 1–5 sao bằng `RatingBar` (mỗi người 1 lần/buổi).
-  - **Cá nhân (`LearnerProfileFragment`)**: ảnh đại diện cắt tròn chọn bằng `ActivityResultContracts.GetContent()` (lưu vào **Internal Storage** `filesDir`); **thẻ Streak cam đào có dòng 7 ngày học trong tuần (`T2–CN`)**, 3 thẻ KPI (*Chuỗi hiện tại / Kỷ lục / Buổi đã học*), bộ huy hiệu (`Chuỗi 3/7/30 ngày`, `5 buổi cùng bạn`); form `TextInputLayout` kèm chip kỹ năng chạm để thêm/bớt nhanh.
+- **Giao diện Học viên — `LearnerActivity` (5 tab: Trang chủ · Ghép cặp · Tin nhắn · Lịch học · Cá nhân)**:
+  - **Trang chủ (`LearnerHomeFragment`)**: hàng lời chào gọn kèm nút *Tìm bạn học* nhanh; **thẻ Chuỗi học tập 7 ngày nổi bật** có 5 cấp tiến hóa ngọn lửa theo nhiệt độ (*Đốm lửa nhỏ → Lửa vàng ấm → Lửa đỏ rực → Lửa xanh siêu nhiệt → Lửa tím cực đại*); gợi ý bạn học phù hợp nhất và buổi học sắp tới gần nhất.
+  - **Ghép cặp (`PartnerListFragment`, `PartnerDetailFragment`)**: thanh tìm kiếm và dải chip lọc (*Tất cả*, *Lời mời & Kết nối*, danh mục 15 kỹ năng) tự cuộn ẩn (`CoordinatorLayout` + `AppBarLayout`) để ưu tiên danh sách bạn học; thẻ bạn học hiển thị ảnh đại diện tròn, kỹ năng *Chia sẻ* / *Muốn học*, `% phù hợp`, điểm đánh giá trung bình; gửi/chấp nhận/từ chối lời mời, gửi email qua **Implicit Intent (`ACTION_SENDTO`)**, báo cáo vi phạm.
+  - **Tin nhắn (`ChatListFragment`, `ChatFragment`)**: danh sách cuộc trò chuyện có thanh tìm kiếm tự cuộn ẩn; màn hình trò chuyện bong bóng trái/phải tối ưu toàn chiều cao, tự ẩn thanh tab đáy khi mở hội thoại.
+  - **Lịch học (`SessionListFragment`)**: điều hướng tháng gọn 1 dòng có nút **Thu gọn / Lịch tuần**; dải 7 ngày (`T2–CN`) căn giữa đều có chấm đánh dấu và tự cuộn ẩn khi lướt danh sách; bộ chuyển *Sắp tới / Đã hoàn thành*; thẻ buổi học dạng Timeline; đề xuất lịch (`DatePickerDialog` + `TimePickerDialog`), xác nhận, hủy, hoàn thành sau giờ kết thúc và đánh giá 1–5 sao bằng `RatingBar`.
+  - **Cá nhân (`LearnerProfileFragment`, `EditProfileBottomSheetFragment`)**:
+    - Nền Hero pastel bo cong kèm 2 nút tròn nổi (chỉnh sửa hồ sơ, đăng xuất), avatar trung tâm chạm đổi ảnh ngay bằng `ActivityResultContracts.GetContent()` và tự lưu vào **Internal Storage** (`filesDir`).
+    - Thẻ nổi **Cấp độ (`Lv. X`) & thanh tiến trình `%`** tính từ số buổi học, chuỗi, thời lượng và huy hiệu.
+    - **Thẻ Chuỗi học tập nổi bật** tiến hóa màu nền & ngọn lửa theo 5 cấp nhiệt độ.
+    - Thẻ vòng tròn **Hoàn thiện hồ sơ (`%`) & Kỹ năng trao đổi** kèm nút mở **BottomSheet chỉnh sửa hồ sơ** sử dụng **ComboBox (`ExposedDropdownMenu`) tự nhập tìm gợi ý không phân biệt dấu tiếng Việt**, mỗi kỹ năng chọn sẽ hiển thị thành **chip nhỏ có nút `×` để gỡ** ngay bên dưới.
+    - Lưới thống kê Bento 1 + 2 (*Số buổi hoàn thành*, *Chuỗi hiện tại*, *Tổng thời gian học*) và khu vực **Thành tích & Huy hiệu** dạng lưới 2 cột có ngọn lửa lớn dần & đổi màu theo mốc (`Chuỗi 3 ngày` đỏ rực, `Chuỗi 7 ngày` xanh siêu nhiệt, `Chuỗi 30 ngày` tím cực đại, `5 buổi cùng bạn`).
 
-- **Giao diện Kiểm duyệt viên — `ModeratorActivity`**:
-  - 3 thẻ KPI hàng đợi báo cáo (*Mới tiếp nhận / Đang xử lý / Chuyển Quản trị*).
-  - Tìm kiếm và lọc báo cáo bằng `ChipGroup` (*Tất cả / Cần xử lý / Đã đóng*).
-  - Xem chi tiết báo cáo, nhập ghi chú và cập nhật trạng thái (*Tiếp nhận xử lý*, *Chuyển Quản trị*, *Đã xử lý*, *Bác bỏ*). Báo cáo đã chuyển cấp (`ESCALATED`) chỉ Quản trị viên mới có quyền xử lý tiếp.
+- **Giao diện Kiểm duyệt viên — `ModeratorActivity` (5 tab: Tổng quan · Báo cáo · Minh chứng · Thông báo · Hồ sơ)**:
+  - **Tổng quan (`ModeratorHomeFragment`)**: bảng điều khiển KPI nhanh, danh sách báo cáo ưu tiên và công cụ kiểm duyệt.
+  - **Báo cáo (`ModerationListFragment`, `ReportDetailFragment`)**: 3 thẻ KPI + tìm kiếm + lọc trạng thái tự cuộn ẩn, phân trang, xem bằng chứng, ghi nhận lịch sử xử lý đa bước (`ReportHistory`), yêu cầu User bổ sung, cảnh báo/ẩn nội dung, bác bỏ hoặc chuyển cấp/bổ sung lại cho Quản trị viên.
+  - **Minh chứng (`ModeratorSkillProofListFragment`, `SkillProofDetailFragment`)**: hàng đợi kiểm duyệt minh chứng kỹ năng có phân trang; khi duyệt sẽ tự động cập nhật kỹ năng chia sẻ cho học viên.
+  - **Tra cứu buổi học & huy hiệu (`ModeratorProgressLookupFragment`)**: đối chiếu buổi học, quy tắc gộp trùng ngày và chuỗi ngày học theo UTC+7.
+  - **Thông báo (`ModeratorNotificationsFragment`) & Hồ sơ (`ModeratorProfileFragment`)**: lọc thông báo chưa đọc, đánh dấu đã đọc tất cả, cài đặt xác nhận thao tác kiểm duyệt.
 
-- **Giao diện Quản trị viên — `AdminActivity` (3 tab dạng pill: Tài khoản · Kỹ năng · Báo cáo)**:
-  - **Tài khoản**: 3 thẻ KPI (*Tổng tài khoản / Hoạt động / Đang khóa*), tìm kiếm và khóa/mở khóa tài khoản bằng `SwitchMaterial` kèm hộp thoại xác nhận (không cho tự khóa chính mình).
-  - **Kỹ năng**: thêm, sửa tên (`SkillDialogFragment` qua `FloatingActionButton`) và xóa danh mục kỹ năng.
-  - **Báo cáo**: theo dõi và xử lý toàn bộ báo cáo, bao gồm báo cáo được Kiểm duyệt viên chuyển cấp.
+- **Giao diện Quản trị viên — `AdminActivity` (5 tab: Tổng quan · Tài khoản · Kỹ năng · Báo cáo · Cá nhân)**:
+  - **Tổng quan (`AdminHomeFragment`)**: tóm tắt tình hình hệ thống, báo cáo chuyển cấp cần chú ý, thành viên và nhật ký gần đây.
+  - **Tài khoản (`AdminAccountsFragment`, `AdminAccountDetailFragment`)**: 3 thẻ KPI + tìm kiếm + lọc vai trò/trạng thái tự cuộn ẩn; xem chi tiết, khóa/mở khóa tài khoản kèm lý do khóa và phân quyền *Học viên ↔ Kiểm duyệt viên*.
+  - **Kỹ năng (`AdminSkillsFragment`, `SkillDialogFragment`)**: tìm kiếm tự cuộn ẩn, thêm/sửa/xóa danh mục kỹ năng hệ thống.
+  - **Báo cáo (`ModerationListFragment`, `ReportDetailFragment`)**: xử lý báo cáo chuyển cấp, trả về Kiểm duyệt viên bổ sung hoặc xử lý & khóa tài khoản vi phạm.
+  - **Cá nhân, Cấu hình & Nhật ký (`AdminProfileFragment`, `AdminConfigFragment`, `AdminJournalFragment`)**: thiết lập quy tắc hệ thống (`SystemConfig`: hạn mức lời mời, thời lượng tối thiểu, mốc streak/huy hiệu, hạn xử lý báo cáo) và tra cứu nhật ký thao tác quản trị (`AuditLog`).
+
+> **Tối ưu hiển thị chung:** Thanh tiêu đề (`52dp`) và các khối tìm kiếm/lọc/KPI trên toàn bộ màn hình danh sách đều được thu gọn và hỗ trợ tự cuộn ẩn (`CoordinatorLayout` + `AppBarLayout`) để ưu tiên không gian cho nội dung chính.
 
 ---
 
@@ -61,13 +74,13 @@ Tất cả tài khoản mẫu dùng chung mật khẩu **`123456`** (có sẵn `
 | :--- | :--- |
 | **Bài 2 — Kotlin (XML Views)** | `data class` + `copy()`, Null Safety (`?.`, `?:`), `lateinit var`, `by lazy`, Scope Functions (`apply`, `let`, `with`, `run`), Extension Functions & Higher-Order Function (`toast`, `show`, `gone`, `visibleIf`, `trimmedText`, `showConfirmDialog`, `bindAvatar` trong `utils/ViewExtensions.kt`), ViewBinding (`viewBinding = true`). |
 | **Bài 3 — Activity & Intent** | Khai báo Activity trong `AndroidManifest.xml` (`exported`), `onSaveInstanceState` giữ trạng thái khi xoay màn hình, **Explicit Intent** phân quyền + `FLAG_ACTIVITY_NEW_TASK \| FLAG_ACTIVITY_CLEAR_TASK` khi đăng xuất, **Implicit Intent** gửi email (kiểm tra `resolveActivity`), **Activity Result API** (`StartActivityForResult` cho Đăng ký & `GetContent` chọn ảnh). |
-| **Bài 4 — Views & Layouts** | `ConstraintLayout` làm bố cục chính phẳng, `LinearLayout` chia tỉ lệ `layout_weight` + `0dp`, Widgets Material 3 (`TextView`, `TextInputLayout`/`TextInputEditText`, `MaterialButton`, `ShapeableImageView`, `MaterialCardView`, `ChipGroup`, `RadioGroup`, `CheckBox`, `SwitchMaterial`, `RatingBar`), đơn vị chuẩn `dp`/`sp`, quản lý tài nguyên sạch tại `strings.xml`, `colors.xml`, `dimens.xml`, `styles.xml`. |
-| **Bài 5 — Tương tác người dùng** | Tìm kiếm thời gian thực (`doAfterTextChanged`), lọc bằng `ChipGroup`, kiểm tra dữ liệu đầu vào trước khi đóng Dialog (`setOnShowListener`), `Toast`, `AlertDialog` xác nhận, `DatePickerDialog`, `TimePickerDialog`. |
-| **Bài 7 — Fragment & MVVM** | `FragmentContainerView`, kiểm tra `if (savedInstanceState == null)`, `setReorderingAllowed(true)`, `addToBackStack(null)`, Backing Property `_binding = null` trong `onDestroyView()`, **Fragment Result API** (`setFragmentResult` / `setFragmentResultListener` trong `onCreate()`), không tạo constructor có tham số cho Fragment, chia sẻ ViewModel qua `activityViewModels()`. |
-| **Bài 8 — RecyclerView & ListAdapter** | `RecyclerView` + `ViewHolder` (ViewBinding) + `LinearLayoutManager`, `ListAdapter` + `DiffUtil.ItemCallback` + `submitList()`, Lambda Callback, trạng thái danh sách rỗng (`layoutEmpty`), `FloatingActionButton`, tách hoàn toàn `RecyclerView` khỏi `ScrollView` dọc và không khởi tạo lại Adapter khi cập nhật dữ liệu. |
-| **Bài 9 — Room Database & MVVM** | 3 trụ cột Room (`@Entity` khóa chính tự tăng `Long` + khóa ngoại `ForeignKey` + chỉ mục `Index`, `@Dao` với `@Insert`/`@Update`/`@Delete`/`@Query` + `suspend fun` + `Flow`, `@Database` Singleton `@Volatile` + `synchronized` + `applicationContext`), KSP Compiler, **Internal Storage** (`filesDir`) lưu ảnh đại diện, luồng một chiều UDF (`View → ViewModel → private Repository → DAO`), `CoStudyViewModelFactory`, `asLiveData(Dispatchers.IO)` + `observe(viewLifecycleOwner)` và `viewModelScope.launch(Dispatchers.IO)`. |
+| **Bài 4 — Views & Layouts** | `ConstraintLayout`, `CoordinatorLayout` + `AppBarLayout`, `LinearLayout` chia tỉ lệ `layout_weight`, Widgets Material 3 (`TextInputLayout`, `MaterialAutoCompleteTextView` / `ExposedDropdownMenu`, `BottomSheetDialogFragment`, `LinearProgressIndicator`, `CircularProgressIndicator`, `MaterialButton`, `ShapeableImageView`, `MaterialCardView`, `ChipGroup`, `RadioGroup`, `SwitchMaterial`, `RatingBar`), VectorDrawable đa lớp, quản lý tài nguyên tại `strings.xml`, `colors.xml`, `dimens.xml`, `styles.xml`. |
+| **Bài 5 — Tương tác người dùng** | Tìm kiếm thời gian thực (`doAfterTextChanged`), bộ lọc gợi ý bỏ dấu tiếng Việt cho ComboBox, lọc bằng `ChipGroup`, kiểm tra dữ liệu đầu vào trước khi đóng Dialog/BottomSheet, `Toast`, `AlertDialog`, `DatePickerDialog`, `TimePickerDialog`. |
+| **Bài 7 — Fragment & MVVM** | `FragmentContainerView`, kiểm tra `if (savedInstanceState == null)`, `setReorderingAllowed(true)`, `addToBackStack(null)`, Backing Property `_binding = null` trong `onDestroyView()`, **Fragment Result API** (`setFragmentResult` / `setFragmentResultListener`), không tạo constructor có tham số cho Fragment, chia sẻ ViewModel qua `activityViewModels()`. |
+| **Bài 8 — RecyclerView & ListAdapter** | `RecyclerView` + `ViewHolder` (ViewBinding) + `LinearLayoutManager`, `ListAdapter` + `DiffUtil.ItemCallback` + `submitList()`, Lambda Callback, trạng thái tải/lỗi/rỗng, `FloatingActionButton`, tách hoàn toàn `RecyclerView` khỏi `ScrollView` dọc. |
+| **Bài 9 — Room Database & MVVM** | 3 trụ cột Room (`@Entity` 12 bảng có `ForeignKey` & `Index`, `@Dao` với `suspend fun` & `Flow`, `@Database` Singleton + `MIGRATION_1_2` & `MIGRATION_2_3`), KSP Compiler, **Internal Storage** (`filesDir`) lưu ảnh đại diện, luồng một chiều UDF (`View → ViewModel → Repository → DAO`), `CoStudyViewModelFactory`, `asLiveData(Dispatchers.IO)` + `observe(viewLifecycleOwner)` và `viewModelScope.launch(Dispatchers.IO)`. |
 
-> **Lưu ý về phần REST API / Retrofit 2 (Bài 9):** Dự án được thiết kế chạy hoàn toàn ngoại tuyến bằng Room Database trên thiết bị (không dùng máy chủ backend), nên không khai báo thêm thư viện Retrofit 2 thừa.
+> **Lưu ý về REST API / Retrofit 2 (Bài 9):** Dự án chạy hoàn toàn ngoại tuyến bằng Room Database trên thiết bị nên không khai báo thêm thư viện Retrofit 2 thừa.
 
 ---
 
@@ -75,22 +88,22 @@ Tất cả tài khoản mẫu dùng chung mật khẩu **`123456`** (có sẵn `
 
 - `model/`
   - `Role.kt`: hằng số vai trò (`LEARNER`, `MODERATOR`, `ADMIN`) và trạng thái nghiệp vụ.
-  - `Entities.kt`: 7 bảng Room (`Account`, `Skill`, `Connection`, `StudySession`, `ChatMessage`, `Report`, `Review`).
-  - `LearningProgress.kt`: tính chuỗi ngày học tập, trạng thái 7 ngày trong tuần (`T2–CN`) và huy hiệu.
+  - `Entities.kt`: 12 bảng Room (`Account`, `Skill`, `Connection`, `StudySession`, `ChatMessage`, `Report`, `ReportHistory`, `SkillProof`, `ModerationNotification`, `Review`, `SystemConfig`, `AuditLog`).
+  - `LearningProgress.kt`: tính chuỗi ngày học tập (UTC+7), trạng thái 7 ngày trong tuần (`T2–CN`), huy hiệu, cấp độ (`LearnerLevelInfo`), `%` hoàn thiện hồ sơ và tổng thời lượng học.
 - `data/`
-  - `CoStudyDao.kt`: các hàm CRUD (`@Insert`, `@Update`, `@Delete`, `@Query`) và `Flow`.
-  - `CoStudyDatabase.kt`: Room Database Singleton (`costudy_database.db`).
+  - `CoStudyDao.kt`: các truy vấn CRUD (`@Insert`, `@Update`, `@Delete`, `@Query`) và `Flow`.
+  - `CoStudyDatabase.kt`: Room Database Singleton (`costudy_database.db`, `version = 3`, kèm `MIGRATION_1_2` và `MIGRATION_2_3`).
 - `repository/`
-  - `CoStudyRepository.kt`: xử lý nghiệp vụ, kiểm tra quyền theo vai trò và tạo dữ liệu mẫu lần đầu.
+  - `CoStudyRepository.kt`: xử lý toàn bộ nghiệp vụ, kiểm tra quyền theo vai trò, nạp kho dữ liệu mẫu 30 tài khoản (`ensureSampleCatalogData`) và dữ liệu kiểm duyệt (`ensureModeratorDemoData`).
 - `viewmodel/`
-  - `CoStudyViewModel.kt`, `CoStudyViewModelFactory.kt`: quản lý `LiveData` và thực thi Coroutines trên `Dispatchers.IO`.
+  - `CoStudyViewModel.kt`, `CoStudyViewModelFactory.kt`: quản lý `LiveData` và Coroutines trên `Dispatchers.IO`.
 - `utils/`
-  - `ViewExtensions.kt`: các hàm mở rộng Kotlin cho `Context`, `View`, `EditText`, hộp thoại xác nhận, định dạng ngày/giờ/nhãn, hiển thị avatar tròn, tính `% phù hợp` kỹ năng và lưu ảnh vào `filesDir`.
+  - `ViewExtensions.kt`: extension functions Kotlin, định dạng ngày/giờ/nhãn, hiển thị avatar tròn, tính `% phù hợp` kỹ năng và lưu ảnh vào `filesDir`.
 - `ui/`
   - `auth/`: `LoginActivity`, `RegisterActivity`, `AuthIntentKeys`.
-  - `learner/`: `LearnerActivity`, `LearnerHomeFragment`, `PartnerListFragment`, `PartnerDetailFragment`, `ChatListFragment`, `ChatFragment`, `SessionListFragment`, `LearnerProfileFragment`, `LearnerDialogs`.
-  - `moderator/`: `ModeratorActivity`, `ModerationListFragment`, `ReportDetailFragment`.
-  - `admin/`: `AdminActivity`, `AdminAccountsFragment`, `AdminSkillsFragment`, `SkillDialogFragment`.
+  - `learner/`: `LearnerActivity`, `LearnerHomeFragment`, `PartnerListFragment`, `PartnerDetailFragment`, `ChatListFragment`, `ChatFragment`, `SessionListFragment`, `LearnerProfileFragment`, `EditProfileBottomSheetFragment`, `StreakUiHelper`, `LearnerDialogs`.
+  - `moderator/`: `ModeratorActivity`, `ModeratorHomeFragment`, `ModerationListFragment`, `ReportDetailFragment`, `ModeratorSkillProofListFragment`, `SkillProofDetailFragment`, `ModeratorProgressLookupFragment`, `ModeratorNotificationsFragment`, `ModeratorProfileFragment`, `ModeratorSettings`, `ModeratorAdapters`, `ModeratorDialogs`.
+  - `admin/`: `AdminActivity`, `AdminHomeFragment`, `AdminAccountsFragment`, `AdminAccountDetailFragment`, `AdminSkillsFragment`, `SkillDialogFragment`, `AdminConfigFragment`, `AdminJournalFragment`, `AdminProfileFragment`.
   - `adapter/`: `CourseAdapters.kt` (`PartnerListAdapter`, `ConversationListAdapter`, `CardListAdapter`, `AdminAccountAdapter`, `SessionListAdapter`, `ChatMessageAdapter`).
 
 Các ảnh thiết kế tham khảo trong thư mục `figma/` được giữ nguyên để đối chiếu giao diện.
@@ -102,18 +115,18 @@ Các ảnh thiết kế tham khảo trong thư mục `figma/` được giữ ngu
 ### Kiểm thử tự động
 
 ```powershell
-# Biên dịch APK Debug và chạy Unit Test (LearningProgressTest)
+# Biên dịch APK Debug và chạy Unit Test (LearningProgressTest, ModeratorLogicTest)
 .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest
 
-# Chạy kiểm thử Room trên máy ảo / thiết bị Android (RoomWorkflowTest)
+# Chạy kiểm thử Room trên máy ảo / thiết bị Android (RoomWorkflowTest, ModeratorRoomTest)
 .\gradlew.bat :app:connectedDebugAndroidTest
 ```
 
 ### Kịch bản kiểm thử thủ công đề xuất
 
-1. **Phân quyền đăng nhập**: chọn lần lượt tài khoản `anh@costudy.local` → vào `LearnerActivity`; đăng xuất → chọn `mod@costudy.local` → vào `ModeratorActivity`; đăng xuất → chọn `admin@costudy.local` → vào `AdminActivity`.
-2. **Luồng Học viên**: đăng nhập Anh → chọn Bình → gửi lời mời kết nối → đăng xuất sang Bình → chấp nhận lời mời → mở **Nhắn tin** gửi tin và **Đề xuất lịch học** → đăng xuất sang Anh để xem tin nhắn, xác nhận lịch, hoàn thành và đánh giá.
-3. **Luồng Kiểm duyệt & Quản trị**: đăng nhập Kiểm duyệt viên → mở báo cáo mẫu → chọn **Chuyển Quản trị** → đăng xuất sang Quản trị viên → mở tab **Báo cáo** để xử lý dứt điểm, thử khóa/mở khóa tài khoản ở tab **Tài khoản** và thêm/sửa/xóa kỹ năng ở tab **Kỹ năng**.
+1. **Phân quyền đăng nhập & Kho 30 tài khoản**: thử đăng nhập lần lượt `anh@costudy.local` → `LearnerActivity`, `mod@costudy.local` → `ModeratorActivity`, `admin@costudy.local` → `AdminActivity`, và thử `tuan@costudy.local` để kiểm tra chặn đăng nhập tài khoản bị khóa.
+2. **Luồng Học viên**: xem thẻ chuỗi lửa tiến hóa trên **Trang chủ** & **Cá nhân**; mở **Chỉnh sửa hồ sơ & kỹ năng** để gõ tìm kỹ năng trên ComboBox và thêm/gỡ chip; sang **Ghép cặp** gửi lời mời cho Bình (`binh@costudy.local`); đăng xuất sang Bình để chấp nhận, nhắn tin và đề xuất lịch học; kiểm tra thu gọn lịch ở tab **Lịch học**.
+3. **Luồng Kiểm duyệt & Quản trị**: đăng nhập Kiểm duyệt viên → kiểm tra báo cáo, minh chứng kỹ năng, tra cứu buổi học & huy hiệu, chuyển cấp báo cáo lên Admin → đăng xuất sang Quản trị viên để xử lý/khóa tài khoản, quản lý 30 tài khoản, sửa kỹ năng, cập nhật cấu hình hệ thống và kiểm tra nhật ký quản trị.
 
 ---
 
@@ -121,11 +134,9 @@ Các ảnh thiết kế tham khảo trong thư mục `figma/` được giữ ngu
 
 | Thành viên | Vai trò phụ trách | Đóng góp chính trong dự án |
 | :--- | :--- | :--- |
-| **Huỳnh Ngọc Anh** | Học viên (`LEARNER`) & Điều phối | Quản lý Trello, thiết kế luồng Học viên (hồ sơ, ghép cặp, trò chuyện, lịch học, đánh giá, chuỗi học tập & huy hiệu), hợp nhất kiến trúc MVVM + Room và chuẩn hóa giao diện. |
-| **Bùi Tá Lanh** | Kiểm duyệt viên (`MODERATOR`) | Xây dựng luồng kiểm duyệt báo cáo (tổng quan hàng đợi, tìm kiếm/lọc báo cáo, chi tiết báo cáo, tiếp nhận xử lý, bác bỏ và chuyển cấp Quản trị viên — nhánh `Lanh`). |
-| **Đặng Thái Nguyên** | Quản trị viên (`ADMIN`) | Xây dựng khung quản trị và phân quyền (quản lý tài khoản, khóa/mở khóa, quản lý danh mục kỹ năng, xử lý báo cáo chuyển cấp và quy trình quản trị — nhánh `ThaiNguyen`). |
-
-> Trong đợt chuẩn hóa kiến trúc **MVVM + Room** (từ commit `a1e377f`), các chức năng cốt lõi của cả 3 vai trò (Học viên, Kiểm duyệt viên, Quản trị viên) đều được giữ lại và kết nối chung trên Room Database; các màn hình prototype rời rạc ban đầu của các nhánh `Lanh` và `ThaiNguyen` vẫn được lưu nguyên vẹn trong lịch sử Git.
+| **Huỳnh Ngọc Anh** | Học viên (`LEARNER`) & Điều phối | Quản lý Trello, thiết kế toàn bộ luồng Học viên 5 tab (Trang chủ, Ghép cặp, Tin nhắn, Lịch học, Cá nhân với hệ thống cấp độ, 5 cấp tiến hóa ngọn lửa streak và ComboBox chọn kỹ năng), xây dựng kho dữ liệu mẫu 30 tài khoản, hợp nhất kiến trúc MVVM + Room và tối ưu giao diện toàn ứng dụng (`HNgAnh`). |
+| **Bùi Tá Lanh** | Kiểm duyệt viên (`MODERATOR`) | Xây dựng hoàn chỉnh giao diện Kiểm duyệt viên 5 tab (Tổng quan, hàng đợi báo cáo phân trang kèm bằng chứng & lịch sử xử lý đa bước, duyệt minh chứng kỹ năng, tra cứu buổi học & huy hiệu, thông báo, cài đặt kiểm duyệt và bộ test `ModeratorLogicTest`/`ModeratorRoomTest` — nhánh `Lanh`). |
+| **Đặng Thái Nguyên** | Quản trị viên (`ADMIN`) | Xây dựng hoàn chỉnh giao diện Quản trị viên 5 tab (Tổng quan, quản lý tài khoản kèm chi tiết/khóa theo lý do/phân quyền, danh mục kỹ năng, xử lý báo cáo chuyển cấp, cấu hình quy tắc hệ thống `SystemConfig` và nhật ký quản trị `AuditLog` — nhánh `ThaiNguyen`). |
 
 ---
 
