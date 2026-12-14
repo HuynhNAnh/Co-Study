@@ -177,6 +177,15 @@ class CoStudyViewModel(private val repository: CoStudyRepository) : ViewModel() 
         repository.handleReport(requireUserId(), reportId, nextStatus, decision, actionTaken)
     }
 
+    fun submitSkillProof(
+        skillName: String,
+        title: String,
+        evidenceDetail: String,
+        attachmentPath: String = ""
+    ) = runAction("Đã gửi minh chứng kỹ năng — đang chờ Kiểm duyệt viên xác nhận") {
+        repository.submitSkillProof(requireUserId(), skillName, title, evidenceDetail, attachmentPath)
+    }
+
     fun reviewSkillProof(proofId: Long, approve: Boolean, note: String) =
         runAction(if (approve) "Đã duyệt minh chứng kỹ năng" else "Đã từ chối minh chứng kỹ năng") {
             repository.reviewSkillProof(requireUserId(), proofId, approve, note)

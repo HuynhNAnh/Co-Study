@@ -13,8 +13,10 @@ import com.ute.co_study.databinding.FragmentSkillProofDetailBinding
 import com.ute.co_study.model.Account
 import com.ute.co_study.model.SkillProof
 import com.ute.co_study.model.SkillProofStatus
+import com.ute.co_study.utils.bindProofImage
 import com.ute.co_study.utils.formatDateTime
 import com.ute.co_study.utils.showConfirmDialog
+import com.ute.co_study.utils.showFullImageDialog
 import com.ute.co_study.utils.toProofStatusLabel
 import com.ute.co_study.utils.trimmedText
 import com.ute.co_study.utils.visibleIf
@@ -134,6 +136,14 @@ class SkillProofDetailFragment : Fragment() {
             tvProofLearner.text = getString(R.string.proof_learner_format, learnerName, learnerEmail)
             tvProofTime.text = formatDateTime(proof.createdAt)
             tvProofEvidence.text = proof.evidenceDetail
+
+            val hasPhoto = bindProofImage(imgProofAttachment, proof.attachmentPath)
+            layoutProofAttachment.visibleIf(hasPhoto)
+            if (hasPhoto) {
+                imgProofAttachment.setOnClickListener {
+                    ctx.showFullImageDialog(proof.title, proof.attachmentPath)
+                }
+            }
 
             val isReviewed = proof.status != SkillProofStatus.PENDING
             tvProofReviewResult.visibleIf(isReviewed && proof.reviewNote.isNotBlank())

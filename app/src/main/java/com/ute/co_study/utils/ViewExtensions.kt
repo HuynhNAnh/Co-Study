@@ -172,3 +172,54 @@ fun Context.saveAvatarToInternalStorage(userId: Long, sourceUri: Uri): String? {
         null
     }
 }
+
+/**
+ * Lưu bản sao ảnh minh chứng kỹ năng vào Bộ nhớ trong (Internal Storage - filesDir)
+ * để cả Học viên và Kiểm duyệt viên xem được bền vững sau khi khởi động lại app.
+ */
+fun Context.saveSkillProofImageToInternalStorage(userId: Long, sourceUri: Uri): String? {
+    return try {
+        val outputFile = File(filesDir, "skill_proof_${userId}_${System.currentTimeMillis()}.jpg")
+        contentResolver.openInputStream(sourceUri)?.use { input ->
+            outputFile.outputStream().use { output ->
+                input.copyTo(output)
+            }
+        } ?: return null
+        outputFile.absolutePath
+    } catch (_: Exception) {
+        null
+    }
+}
+
+/** Hiển thị ảnh minh chứng từ Internal Storage nếu tệp tồn tại, trả về true nếu hiển thị thành công. */
+fun bindProofImage(imageView: ImageView, imagePath: String): Boolean {
+    val file = imagePath.takeIf { it.isNotBlank() }?.let(::File)
+    return if (file != null && file.exists()) {
+        imageView.setImageURI(null)
+        imageView.setImageURI(Uri.fromFile(file))
+        imageView.show()
+        true
+    } else {
+        imageView.setImageDrawable(null)
+        imageView.gone()
+        false
+    }
+}
+
+/** Mở hộp thoại phóng to xem ảnh minh chứng lưu trong Internal Storage. */
+fun Context.showFullImageDialog(title: String, imagePath: String) {
+    val file = imagePath.takeIf { it.isNotBlank() }?.let(::File) ?: return
+    if (!file.exists()) return
+    val pad = (16 * resources.displayMetrics.density).toInt()
+    val preview = ImageView(this).apply {
+        setPadding(pad, pad, pad, pad)
+        adjustViewBounds = true
+        scaleType = ImageView.ScaleType.FIT_CENTER
+        setImageURI(Uri.fromFile(file))
+    }
+    AlertDialog.Builder(this)
+        .setTitle(title)
+        .setView(preview)
+        .setPositiveButton(R.string.action_close, null)
+        .show()
+}

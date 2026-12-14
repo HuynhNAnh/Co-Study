@@ -75,25 +75,24 @@
                 android:textColor="@color/text_primary" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Combo box tự nhập tìm gợi ý: Kỹ năng có thể chia sẻ -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilShareSkills"
-            style="@style/Widget.CoStudy.ComboBox"
+        <!-- Kỹ năng có thể chia sẻ (chỉ hiển thị kỹ năng đã xác nhận; thêm mới qua minh chứng) -->
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
-            android:hint="@string/hint_share_skill_combo">
+            android:text="@string/profile_share_skills_label"
+            android:textColor="@color/text_primary"
+            android:textSize="13.5sp"
+            android:textStyle="bold" />
 
-            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                android:id="@+id/actvShareSkills"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:completionThreshold="1"
-                android:imeOptions="actionDone"
-                android:inputType="textCapSentences"
-                android:maxLines="1"
-                android:textColor="@color/text_primary" />
-        </com.google.android.material.textfield.TextInputLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:lineSpacingMultiplier="1.15"
+            android:text="@string/profile_share_skills_proof_notice"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/cgSelectedShareSkills"
@@ -112,6 +111,34 @@
             android:textColor="@color/text_secondary"
             android:textSize="12sp"
             android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvPendingShareSkillsLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/profile_share_skills_pending_label"
+            android:textColor="@color/role_moderator"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cgPendingShareSkills"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:visibility="gone"
+            app:chipSpacingHorizontal="6dp"
+            app:chipSpacingVertical="4dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRequestSkillProof"
+            style="@style/Widget.CoStudy.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:text="@string/btn_request_skill_proof" />
 
         <!-- Combo box tự nhập tìm gợi ý: Kỹ năng muốn học thêm -->
         <com.google.android.material.textfield.TextInputLayout

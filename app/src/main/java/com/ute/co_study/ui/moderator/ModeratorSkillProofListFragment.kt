@@ -204,7 +204,11 @@ class ModeratorSkillProofListFragment : Fragment() {
             CardItem(
                 id = proof.id,
                 title = "${proof.skillName} · $learnerName",
-                subtitle = proof.title,
+                subtitle = if (proof.attachmentPath.isNotBlank()) {
+                    getString(R.string.proof_has_attachment_tag, proof.title)
+                } else {
+                    proof.title
+                },
                 badge = proof.status.toProofStatusLabel(),
                 avatarColorRes = R.color.role_moderator,
                 badgeColorRes = badgeColor,

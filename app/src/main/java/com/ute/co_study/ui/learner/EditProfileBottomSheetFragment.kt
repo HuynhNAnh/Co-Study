@@ -19,6 +19,7 @@ import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.ute.co_study.R
 import com.ute.co_study.databinding.DialogEditProfileSheetBinding
+import com.ute.co_study.model.SkillProofStatus
 import com.ute.co_study.utils.parseSkillTokens
 import com.ute.co_study.utils.trimmedText
 import com.ute.co_study.utils.visibleIf
@@ -38,9 +39,9 @@ class EditProfileBottomSheetFragment : BottomSheetDialogFragment() {
     private var catalogSkills: List<String> = emptyList()
 
     private val selectedShareSkills = mutableListOf<String>()
+    private val pendingProofSkills = mutableListOf<String>()
     private val selectedLearnSkills = mutableListOf<String>()
 
-    private lateinit var shareAdapter: SkillSuggestionAdapter
     private lateinit var learnAdapter: SkillSuggestionAdapter
 
     override fun onCreateView(
@@ -89,15 +90,7 @@ class EditProfileBottomSheetFragment : BottomSheetDialogFragment() {
     }
 
     private fun setupSkillComboBoxes() {
-        val ctx = requireContext()
-        shareAdapter = SkillSuggestionAdapter(ctx)
-        learnAdapter = SkillSuggestionAdapter(ctx)
-
-        configureComboBox(
-            autoComplete = binding.actvShareSkills,
-            adapter = shareAdapter,
-            targetList = selectedShareSkills
-        )
+        learnAdapter = SkillSuggestionAdapter(requireContext())
         configureComboBox(
             autoComplete = binding.actvLearnSkills,
             adapter = learnAdapter,
@@ -146,6 +139,14 @@ class EditProfileBottomSheetFragment : BottomSheetDialogFragment() {
     }
 
     private fun setupButtons() {
+        binding.btnRequestSkillProof.setOnClickListener {
+            val hostManager = parentFragmentManager
+            dismiss()
+            if (hostManager.findFragmentByTag(SubmitSkillProofBottomSheetFragment.TAG) == null) {
+                SubmitSkillProofBottomSheetFragment.newInstance()
+                    .show(hostManager, SubmitSkillProofBottomSheetFragment.TAG)
+            }
+        }
         binding.btnCancelEdit.setOnClickListener {
             dismiss()
         }
@@ -158,10 +159,7 @@ class EditProfileBottomSheetFragment : BottomSheetDialogFragment() {
             }
             binding.tilFullName.error = null
 
-            // Nếu người dùng đang gõ dở kỹ năng trong combo box mà bấm Lưu luôn thì tự gom vào danh sách
-            parseSkillTokens(binding.actvShareSkills.trimmedText()).forEach { token ->
-                addSkillToList(resolveCanonicalSkillName(token), selectedShareSkills)
-            }
+            // Nếu người dùng đang gõ dở kỹ năng muốn học trong combo box mà bấm Lưu luôn thì tự gom vào danh sách
             parseSkillTokens(binding.actvLearnSkills.trimmedText()).forEach { token ->
                 addSkillToList(resolveCanonicalSkillName(token), selectedLearnSkills)
             }
@@ -202,6 +200,17 @@ class EditProfileBottomSheetFragment : BottomSheetDialogFragment() {
             catalogSkills = skills.map { it.name }.distinctBy { it.lowercase(Locale.getDefault()) }
             refreshDropdownAdapters()
         }
+
+        viewModel.allSkillProofs.observe(viewLifecycleOwner) { proofs ->
+            pendingProofSkills.clear()
+            pendingProofSkills.addAll(
+                proofs.filter { it.learnerId == myId && it.status == SkillProofStatus.PENDING }
+                    .map { it.skillName.trim() }
+                    .filter { it.isNotEmpty() }
+                    .distinctBy { it.lowercase(Locale.getDefault()) }
+            )
+            renderPendingShareSkillChips()
+        }
     }
 
     private fun resolveCanonicalSkillName(input: String): String {
@@ -219,13 +228,9 @@ class EditProfileBottomSheetFragment : BottomSheetDialogFragment() {
     }
 
     private fun refreshDropdownAdapters() {
-        val remainingShare = catalogSkills.filter { candidate ->
-            selectedShareSkills.none { it.equals(candidate, ignoreCase = true) }
-        }
         val remainingLearn = catalogSkills.filter { candidate ->
             selectedLearnSkills.none { it.equals(candidate, ignoreCase = true) }
         }
-        shareAdapter.updateAvailableSkills(remainingShare)
         learnAdapter.updateAvailableSkills(remainingLearn)
     }
 
@@ -237,6 +242,7 @@ class EditProfileBottomSheetFragment : BottomSheetDialogFragment() {
             bgColorRes = R.color.chip_share_bg,
             textColorRes = R.color.chip_share_text
         )
+        renderPendingShareSkillChips()
         renderSelectedChips(
             chipGroup = binding.cgSelectedLearnSkills,
             emptyView = binding.tvEmptyLearnSkills,
@@ -244,6 +250,34 @@ class EditProfileBottomSheetFragment : BottomSheetDialogFragment() {
             bgColorRes = R.color.chip_learn_bg,
             textColorRes = R.color.chip_learn_text
         )
+    }
+
+    private fun renderPendingShareSkillChips() {
+        val ctx = requireContext()
+        val group = binding.cgPendingShareSkills
+        group.removeAllViews()
+        val hasPending = pendingProofSkills.isNotEmpty()
+        binding.tvPendingShareSkillsLabel.visibleIf(hasPending)
+        group.visibleIf(hasPending)
+        if (!hasPending) return
+
+        val bgColor = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.role_moderator_light))
+        val textColor = ContextCompat.getColor(ctx, R.color.role_moderator)
+        pendingProofSkills.forEach { skillName ->
+            group.addView(
+                Chip(ctx).apply {
+                    text = getString(R.string.chip_pending_skill_format, skillName)
+                    isCheckable = false
+                    isClickable = false
+                    setEnsureMinTouchTargetSize(false)
+                    chipCornerRadius = resources.getDimension(R.dimen.radius_pill)
+                    chipBackgroundColor = bgColor
+                    setTextColor(textColor)
+                    chipStrokeWidth = 0f
+                    textSize = 11.5f
+                }
+            )
+        }
     }
 
     private fun renderSelectedChips(
@@ -289,74 +323,74 @@ class EditProfileBottomSheetFragment : BottomSheetDialogFragment() {
         _binding = null
     }
 
-    /**
-     * Adapter gợi ý cho ComboBox: hỗ trợ tìm kiếm chứa chuỗi (substring) và bỏ dấu tiếng Việt
-     * để gõ "tieng anh" vẫn hiện "Tiếng Anh", "thiet ke" vẫn hiện "Thiết kế UI".
-     */
-    private class SkillSuggestionAdapter(
-        context: Context
-    ) : ArrayAdapter<String>(context, android.R.layout.simple_dropdown_item_1line, mutableListOf()) {
-
-        private val availableItems = mutableListOf<String>()
-        private val filteredItems = mutableListOf<String>()
-
-        fun updateAvailableSkills(skills: List<String>) {
-            availableItems.clear()
-            availableItems.addAll(skills)
-            filteredItems.clear()
-            filteredItems.addAll(skills)
-            notifyDataSetChanged()
-        }
-
-        fun resetFilter() {
-            filteredItems.clear()
-            filteredItems.addAll(availableItems)
-            notifyDataSetChanged()
-        }
-
-        override fun getCount(): Int = filteredItems.size
-
-        override fun getItem(position: Int): String? = filteredItems.getOrNull(position)
-
-        override fun getFilter(): Filter = object : Filter() {
-            override fun performFiltering(constraint: CharSequence?): FilterResults {
-                val query = normalize(constraint?.toString().orEmpty())
-                val matches = if (query.isEmpty()) {
-                    availableItems.toList()
-                } else {
-                    availableItems.filter { normalize(it).contains(query) }
-                }
-                return FilterResults().apply {
-                    values = matches
-                    count = matches.size
-                }
-            }
-
-            @Suppress("UNCHECKED_CAST")
-            override fun publishResults(constraint: CharSequence?, results: FilterResults?) {
-                filteredItems.clear()
-                val next = results?.values as? List<String>
-                if (next != null) {
-                    filteredItems.addAll(next)
-                }
-                notifyDataSetChanged()
-            }
-        }
-
-        private fun normalize(raw: String): String {
-            val nfd = Normalizer.normalize(raw.trim().lowercase(Locale.getDefault()), Normalizer.Form.NFD)
-            return DIACRITIC_REGEX.replace(nfd, "").replace('đ', 'd')
-        }
-
-        companion object {
-            private val DIACRITIC_REGEX = Regex("\\p{InCombiningDiacriticalMarks}+")
-        }
-    }
-
     companion object {
         const val TAG = "EditProfileBottomSheet"
         private const val KEY_FORM_INIT = "KEY_FORM_INIT"
         private const val KEY_SHARE_SKILLS = "KEY_SHARE_SKILLS"
         private const val KEY_LEARN_SKILLS = "KEY_LEARN_SKILLS"
+    }
+}
+
+/**
+ * Adapter gợi ý cho ComboBox: hỗ trợ tìm kiếm chứa chuỗi (substring) và bỏ dấu tiếng Việt
+ * để gõ "tieng anh" vẫn hiện "Tiếng Anh", "thiet ke" vẫn hiện "Thiết kế UI".
+ */
+internal class SkillSuggestionAdapter(
+    context: Context
+) : ArrayAdapter<String>(context, android.R.layout.simple_dropdown_item_1line, mutableListOf()) {
+
+    private val availableItems = mutableListOf<String>()
+    private val filteredItems = mutableListOf<String>()
+
+    fun updateAvailableSkills(skills: List<String>) {
+        availableItems.clear()
+        availableItems.addAll(skills)
+        filteredItems.clear()
+        filteredItems.addAll(skills)
+        notifyDataSetChanged()
+    }
+
+    fun resetFilter() {
+        filteredItems.clear()
+        filteredItems.addAll(availableItems)
+        notifyDataSetChanged()
+    }
+
+    override fun getCount(): Int = filteredItems.size
+
+    override fun getItem(position: Int): String? = filteredItems.getOrNull(position)
+
+    override fun getFilter(): Filter = object : Filter() {
+        override fun performFiltering(constraint: CharSequence?): FilterResults {
+            val query = normalize(constraint?.toString().orEmpty())
+            val matches = if (query.isEmpty()) {
+                availableItems.toList()
+            } else {
+                availableItems.filter { normalize(it).contains(query) }
+            }
+            return FilterResults().apply {
+                values = matches
+                count = matches.size
+            }
+        }
+
+        @Suppress("UNCHECKED_CAST")
+        override fun publishResults(constraint: CharSequence?, results: FilterResults?) {
+            filteredItems.clear()
+            val next = results?.values as? List<String>
+            if (next != null) {
+                filteredItems.addAll(next)
+            }
+            notifyDataSetChanged()
+        }
+    }
+
+    private fun normalize(raw: String): String {
+        val nfd = Normalizer.normalize(raw.trim().lowercase(Locale.getDefault()), Normalizer.Form.NFD)
+        return DIACRITIC_REGEX.replace(nfd, "").replace('đ', 'd')
+    }
+
+    companion object {
+        private val DIACRITIC_REGEX = Regex("\\p{InCombiningDiacriticalMarks}+")
     }
 }

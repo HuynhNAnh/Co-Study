@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ute.co_study.data.CoStudyDatabase
 import com.ute.co_study.model.ModerationAction
+import com.ute.co_study.model.NotificationTargetType
 import com.ute.co_study.model.ReportStatus
 import com.ute.co_study.model.SkillProofStatus
 import com.ute.co_study.repository.CoStudyRepository
@@ -122,5 +123,62 @@ class ModeratorRoomTest {
         repo.markAllNotificationsRead()
         val afterAll = repo.allModerationNotifications.first().filter { !it.isRead }
         assertEquals(0, afterAll.size)
+    }
+
+    @Test
+    fun learnerSubmitSkillProofRequiresApprovalAndSyncsToModerator() = runBlocking {
+        val anhAccount = repo.login("anh@costudy.local", "123456")
+        val anh = anhAccount.id
+        val mod = repo.login("mod@costudy.local", "123456").id
+
+        // Không được tự chèn kỹ năng chia sẻ mới khi sửa hồ sơ mà chưa qua duyệt minh chứng
+        assertTrue(
+            runCatching {
+                repo.updateProfile(
+                    actorId = anh,
+                    fullName = anhAccount.fullName,
+                    bio = anhAccount.bio,
+                    shareSkills = "${anhAccount.shareSkills}, Python",
+                    learnSkills = anhAccount.learnSkills,
+                    avatarPath = anhAccount.avatarPath
+                )
+            }.isFailure
+        )
+
+        // Không được nộp minh chứng cho kỹ năng đã có trong danh sách chia sẻ
+        assertTrue(
+            runCatching {
+                repo.submitSkillProof(anh, "Kotlin", "Chứng chỉ trùng", "Đã có sẵn", "")
+            }.isFailure
+        )
+
+        // Gửi minh chứng kỹ năng mới kèm ảnh đính kèm -> tạo hồ sơ PENDING & thông báo Mod
+        val proofId = repo.submitSkillProof(
+            actorId = anh,
+            skillName = "Python",
+            title = "Chứng chỉ lập trình Python cơ bản",
+            evidenceDetail = "Hoàn thành khóa học Python Data Structures và đính kèm ảnh chứng chỉ.",
+            attachmentPath = "/data/user/0/com.ute.co_study/files/skill_proof_test.jpg"
+        )
+        val created = db.coStudyDao().getSkillProofById(proofId)!!
+        assertEquals(SkillProofStatus.PENDING, created.status)
+        assertEquals("/data/user/0/com.ute.co_study/files/skill_proof_test.jpg", created.attachmentPath)
+        assertTrue(
+            repo.allModerationNotifications.first().any {
+                it.targetType == NotificationTargetType.SKILL_PROOF && it.targetId == proofId && !it.isRead
+            }
+        )
+
+        // Chặn nộp trùng minh chứng đang chờ duyệt cho cùng 1 kỹ năng
+        assertTrue(
+            runCatching {
+                repo.submitSkillProof(anh, "Python", "Nộp trùng", "Chi tiết khác", "")
+            }.isFailure
+        )
+
+        // Khi Kiểm duyệt viên duyệt -> tự động cộng kỹ năng vào shareSkills của Học viên
+        repo.reviewSkillProof(mod, proofId, approve = true, note = "Ảnh chứng chỉ rõ ràng, hợp lệ")
+        val updatedAnh = db.coStudyDao().getAccountById(anh)!!
+        assertTrue(updatedAnh.shareSkills.contains("Python", ignoreCase = true))
     }
 }

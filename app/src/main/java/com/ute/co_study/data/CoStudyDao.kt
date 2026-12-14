@@ -97,6 +97,12 @@ interface CoStudyDao {
     @Query("SELECT * FROM skill_proofs WHERE id = :id LIMIT 1")
     suspend fun getSkillProofById(id: Long): SkillProof?
 
+    @Query(
+        "SELECT * FROM skill_proofs WHERE learner_id = :learnerId " +
+            "AND LOWER(skill_name) = LOWER(:skillName) AND status = 'PENDING' LIMIT 1"
+    )
+    suspend fun getPendingSkillProof(learnerId: Long, skillName: String): SkillProof?
+
     @Query("SELECT COUNT(*) FROM skill_proofs")
     suspend fun getSkillProofCount(): Int
 

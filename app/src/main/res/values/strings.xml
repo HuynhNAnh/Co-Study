@@ -429,4 +429,37 @@
     <string name="day_fri">T6</string>
     <string name="day_sat">T7</string>
     <string name="day_sun">CN</string>
+
+    <!-- Minh chứng kỹ năng chia sẻ phía Học viên -->
+    <string name="action_close">Đóng</string>
+    <string name="profile_share_skills_label">Kỹ năng có thể chia sẻ (đã xác nhận)</string>
+    <string name="profile_share_skills_proof_notice">Kỹ năng chia sẻ mới cần gửi minh chứng để Kiểm duyệt viên xác nhận trước khi hiển thị.</string>
+    <string name="profile_share_skills_pending_label">Đang chờ Kiểm duyệt viên xác nhận:</string>
+    <string name="btn_request_skill_proof">Gửi minh chứng thêm kỹ năng chia sẻ</string>
+    <string name="profile_proofs_section_title">Minh chứng kỹ năng chia sẻ</string>
+    <string name="profile_proofs_section_sub">Gửi chứng chỉ, đồ án hoặc ảnh chụp để Kiểm duyệt viên xác nhận kỹ năng bạn có thể chia sẻ.</string>
+    <string name="profile_proofs_count">%1$d chờ duyệt · %2$d hồ sơ</string>
+    <string name="profile_proofs_count_none">%1$d hồ sơ</string>
+    <string name="profile_proofs_empty">Chưa có hồ sơ minh chứng nào. Nhấn \"Gửi minh chứng\" để đăng ký thêm kỹ năng chia sẻ mới.</string>
+    <string name="btn_open_submit_proof">Gửi minh chứng</string>
+    <string name="btn_resubmit_proof">Gửi lại minh chứng</string>
+    <string name="chip_pending_skill_format">Chờ duyệt: %1$s</string>
+    <string name="proof_submit_sheet_title">Gửi minh chứng kỹ năng chia sẻ</string>
+    <string name="proof_submit_sheet_subtitle">Sau khi Kiểm duyệt viên duyệt, kỹ năng sẽ tự động hiển thị trong danh sách kỹ năng chia sẻ của bạn.</string>
+    <string name="hint_proof_skill_combo">Chọn kỹ năng muốn chia sẻ</string>
+    <string name="hint_proof_title">Tiêu đề minh chứng (VD: Chứng chỉ IELTS 7.0, Đồ án Android…)</string>
+    <string name="hint_proof_evidence">Mô tả bằng chứng hoặc đường dẫn xác minh</string>
+    <string name="proof_attachment_label">Ảnh minh chứng đính kèm</string>
+    <string name="btn_pick_proof_image">Chọn ảnh minh chứng (tùy chọn)</string>
+    <string name="btn_change_proof_image">Đổi ảnh minh chứng</string>
+    <string name="btn_remove_proof_image">Gỡ ảnh</string>
+    <string name="btn_submit_proof">Gửi chờ duyệt</string>
+    <string name="err_proof_skill_empty">Vui lòng chọn kỹ năng muốn chia sẻ</string>
+    <string name="err_proof_title_empty">Vui lòng nhập tiêu đề minh chứng</string>
+    <string name="err_proof_evidence_empty">Vui lòng nhập mô tả bằng chứng hoặc chọn ảnh minh chứng</string>
+    <string name="msg_proof_image_selected">Đã đính kèm ảnh minh chứng</string>
+    <string name="msg_proof_image_error">Không thể đọc ảnh minh chứng vừa chọn</string>
+    <string name="proof_has_attachment_tag">%1$s · Có ảnh đính kèm</string>
+    <string name="proof_image_tap_hint">Chạm vào ảnh để phóng to kiểm tra</string>
+    <string name="desc_proof_image">Ảnh minh chứng kỹ năng</string>
 </resources>

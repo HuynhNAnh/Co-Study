@@ -35,9 +35,9 @@ public class ReportCh4AndBack {
         );
 
         doc.addHeading3("4.2.2. Bộ kiểm thử tích hợp Room Database (Android Instrumented Tests)");
-        doc.addParagraph("Bảng 10 liệt kê 10 ca kiểm thử tích hợp CSDL Room (`RoomWorkflowTest.kt` và `ModeratorRoomTest.kt`) sử dụng `Room.inMemoryDatabaseBuilder` nhằm xác minh ràng buộc RBAC và toàn vẹn dữ liệu ở tầng `CoStudyRepository` + `CoStudyDao`.");
+        doc.addParagraph("Bảng 10 liệt kê 11 ca kiểm thử tích hợp CSDL Room (`RoomWorkflowTest.kt` và `ModeratorRoomTest.kt`) sử dụng `Room.inMemoryDatabaseBuilder` nhằm xác minh ràng buộc RBAC và toàn vẹn dữ liệu ở tầng `CoStudyRepository` + `CoStudyDao`.");
 
-        doc.addTableCaption("Danh mục 10 ca kiểm thử tích hợp Room Database (Android Instrumented Tests)");
+        doc.addTableCaption("Danh mục 11 ca kiểm thử tích hợp Room Database (Android Instrumented Tests)");
         doc.addTable(
                 new String[]{"STT", "Lớp kiểm thử", "Tên ca kiểm thử", "Kịch bản và ràng buộc xác minh trên Room SQLite"},
                 Arrays.asList(
@@ -50,7 +50,8 @@ public class ReportCh4AndBack {
                         new String[]{"7", "`ModeratorRoomTest`", "`reportNeedInfoAndMultiStepHistoryPreserved`", "Xử lý đa bước `IN_REVIEW → NEED_INFO → RESOLVED (WARNING_AND_HIDE)` lưu đủ 3 bản ghi bất biến trong `report_history`."},
                         new String[]{"8", "`ModeratorRoomTest`", "`escalateReturnByAdminAndResubmitFlow`", "Luồng khép kín `ESCALATED → ADMIN_NEED_INFO` (phát thông báo chưa đọc) → chặn Mod tự đóng → Mod bổ sung gửi lại `ESCALATED` → Admin đóng `RESOLVED`."},
                         new String[]{"9", "`ModeratorRoomTest`", "`skillProofApproveUpdatesLearnerShareSkillsAndRejectWorks`", "Duyệt minh chứng `APPROVED` tự động cộng kỹ năng vào `accounts.share_skills`; chặn duyệt lại hồ sơ đã xử lý; kiểm thử từ chối `REJECTED`."},
-                        new String[]{"10", "`ModeratorRoomTest`", "`notificationsMarkReadAndMarkAllRead`", "Kiểm chứng đánh dấu đã đọc 1 thông báo (giảm số chưa đọc đi 1) và đánh dấu đọc toàn bộ (số chưa đọc về 0)."}
+                        new String[]{"10", "`ModeratorRoomTest`", "`notificationsMarkReadAndMarkAllRead`", "Kiểm chứng đánh dấu đã đọc 1 thông báo (giảm số chưa đọc đi 1) và đánh dấu đọc toàn bộ (số chưa đọc về 0)."},
+                        new String[]{"11", "`ModeratorRoomTest`", "`learnerSubmitSkillProofRequiresApprovalAndSyncsToModerator`", "Chặn Học viên chèn thẳng kỹ năng chia sẻ mới khi sửa hồ sơ; gửi minh chứng kèm đường dẫn ảnh tạo bản ghi `PENDING` + thông báo Mod; chặn nộp trùng và tự động cộng vào `share_skills` sau khi Mod duyệt."}
                 ),
                 new int[]{6, 21, 30, 43},
                 10
@@ -68,7 +69,7 @@ public class ReportCh4AndBack {
                         new String[]{"TC02", "Xác thực", "Đăng nhập tài khoản bị khóa `tuan@costudy.local` (`123456`).", "Từ chối đăng nhập, hiển thị thông báo tài khoản đã bị Quản trị viên khóa.", "**Đạt**"},
                         new String[]{"TC03", "Xác thực", "Đăng ký tài khoản mới qua `RegisterActivity` với email hợp lệ và mật khẩu >= 6 ký tự.", "Tạo tài khoản `LEARNER` mới trong Room, quay về `LoginActivity` tự điền sẵn email vừa đăng ký.", "**Đạt**"},
                         new String[]{"TC04", "Học viên", "Đăng nhập `anh@costudy.local`, kiểm tra Thẻ Chuỗi học tập 7 ngày ở Trang chủ & Cá nhân.", "Hiển thị chuỗi 4 ngày, ngọn lửa đỏ rực cấp 2, đánh dấu đủ các ngày đã học trong tuần `T2–CN`.", "**Đạt**"},
-                        new String[]{"TC05", "Học viên", "Mở `EditProfileBottomSheetFragment`, gõ `tieng anh` và `thiet ke` trong ComboBox kỹ năng.", "Gợi ý chính xác `Tiếng Anh`, `Thiết kế UI`; chọn tạo chip màu; bấm `×` gỡ chip và cập nhật danh sách gợi ý.", "**Đạt**"},
+                        new String[]{"TC05", "Học viên", "Mở `EditProfileBottomSheetFragment` chọn kỹ năng muốn học (`tieng anh`), sau đó gửi minh chứng thêm kỹ năng chia sẻ kèm ảnh qua `SubmitSkillProofBottomSheetFragment`.", "ComboBox gợi ý không dấu chính xác; minh chứng mới hiển thị trạng thái `Chờ duyệt` kèm ảnh thu nhỏ ở Tab Cá nhân và phát thông báo tới Kiểm duyệt viên.", "**Đạt**"},
                         new String[]{"TC06", "Học viên", "Chạm ảnh đại diện ở Tab Cá nhân chọn ảnh từ thư viện, sau đó tắt hẳn app mở lại.", "Ảnh lưu bền vững trong `filesDir/avatar_user_{id}.jpg`, hiển thị tròn chuẩn xác sau khi khởi động lại.", "**Đạt**"},
                         new String[]{"TC07", "Học viên", "Tìm kiếm, lọc theo chip ở Tab Ghép cặp; cuộn danh sách xuống dưới; gửi lời mời cho `binh@costudy.local`.", "Khối tìm kiếm/chip tự cuộn ẩn mượt; gửi lời mời tạo trạng thái `Đang chờ xác nhận`; nút gửi Email mở ứng dụng Mail.", "**Đạt**"},
                         new String[]{"TC08", "Học viên", "Đăng nhập `binh@costudy.local`, chấp nhận lời mời của Anh, nhắn tin 1–1 và đề xuất lịch học.", "Thanh tab đáy tự ẩn trong `ChatFragment`; tin nhắn đồng bộ 2 chiều; lịch học mới xuất hiện ở mục Sắp tới.", "**Đạt**"},
@@ -88,7 +89,7 @@ public class ReportCh4AndBack {
         doc.addHeading2("4.4. Đánh giá tổng thể sản phẩm");
         doc.addHeading3("4.4.1. Những ưu điểm và kết quả đạt được");
         doc.addBullet("**Hoàn thiện trọn vẹn 3 phân hệ khép kín (15 Tab):** Đáp ứng toàn bộ chu trình từ tìm bạn – ghép cặp – nhắn tin – lên lịch – tích lũy chuỗi/huy hiệu của Học viên đến kiểm duyệt đa bước của Kiểm duyệt viên và giám sát/cấu hình của Quản trị viên.");
-        doc.addBullet("**Kiến trúc sạch và tuân thủ chuẩn hiện đại Android:** Áp dụng đồng bộ MVVM + UDF + Room Database (`12` bảng, `Migration 1→2→3`, KSP) + ViewBinding + `ListAdapter/DiffUtil` + Fragment Result API + Activity Result API; không xuất hiện lỗi truy vấn trên Main Thread hay rò rỉ `ViewBinding`.");
+        doc.addBullet("**Kiến trúc sạch và tuân thủ chuẩn hiện đại Android:** Áp dụng đồng bộ MVVM + UDF + Room Database (`12` bảng, `Migration 1→2→3→4`, KSP) + ViewBinding + `ListAdapter/DiffUtil` + Fragment Result API + Activity Result API; không xuất hiện lỗi truy vấn trên Main Thread hay rò rỉ `ViewBinding`.");
         doc.addBullet("**Trải nghiệm người dùng (UI/UX) đầu tư kỹ lưỡng:** Hệ thống màu sắc phân biệt 3 vai trò rõ ràng, thẻ Chuỗi học tập 5 cấp tiến hóa ngọn lửa sinh động, hồ sơ Pastel Hero & lưới Bento hiện đại, ComboBox tìm kỹ năng không dấu tiếng Việt thân thiện và tối ưu không gian hiển thị bằng `CoordinatorLayout + AppBarLayout` tự cuộn ẩn.");
         doc.addBullet("**Độ tin cậy và khả năng trình diễn cao:** Dữ liệu mẫu 30 tài khoản & 15 kỹ năng nạp idempotent cho phép trải nghiệm ngay không cần cài đặt máy chủ; đạt 100% kết quả vượt qua trên bộ Unit Test và có đầy đủ Instrumented Room Tests.");
 

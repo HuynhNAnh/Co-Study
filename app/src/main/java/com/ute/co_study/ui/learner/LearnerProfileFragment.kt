@@ -20,7 +20,10 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.Chip
 import com.ute.co_study.R
 import com.ute.co_study.databinding.FragmentLearnerProfileBinding
+import com.ute.co_study.databinding.ItemLearnerSkillProofBinding
 import com.ute.co_study.model.Account
+import com.ute.co_study.model.SkillProof
+import com.ute.co_study.model.SkillProofStatus
 import com.ute.co_study.model.StudySession
 import com.ute.co_study.model.SystemConfig
 import com.ute.co_study.model.buildLearningBadges
@@ -30,8 +33,12 @@ import com.ute.co_study.model.calculateProfileCompletionPercent
 import com.ute.co_study.model.calculateWeekProgress
 import com.ute.co_study.model.formatStudyDuration
 import com.ute.co_study.utils.bindAvatar
+import com.ute.co_study.utils.bindProofImage
+import com.ute.co_study.utils.formatDateTime
 import com.ute.co_study.utils.parseSkillTokens
 import com.ute.co_study.utils.saveAvatarToInternalStorage
+import com.ute.co_study.utils.showFullImageDialog
+import com.ute.co_study.utils.toProofStatusLabel
 import com.ute.co_study.utils.toast
 import com.ute.co_study.utils.visibleIf
 import com.ute.co_study.viewmodel.CoStudyViewModel
@@ -46,6 +53,7 @@ class LearnerProfileFragment : Fragment() {
     private var currentAccount: Account? = null
     private var cachedSessions: List<StudySession> = emptyList()
     private var cachedConfig: SystemConfig? = null
+    private var cachedMyProofs: List<SkillProof> = emptyList()
 
     // Activity Result API GetContent (Bài 3) kết hợp lưu trực tiếp vào Internal Storage (Bài 9)
     private val selectAvatarLauncher = registerForActivityResult(
@@ -95,6 +103,9 @@ class LearnerProfileFragment : Fragment() {
         with(binding) {
             btnEditProfileTop.setOnClickListener(openEditor)
             btnOpenEditProfile.setOnClickListener(openEditor)
+            btnSubmitSkillProof.setOnClickListener {
+                openSubmitSkillProofSheet(null)
+            }
             btnLogoutTop.setOnClickListener {
                 (activity as? LearnerActivity)?.requestLogout()
             }
@@ -107,6 +118,13 @@ class LearnerProfileFragment : Fragment() {
         }
     }
 
+    private fun openSubmitSkillProofSheet(presetSkill: String?) {
+        if (childFragmentManager.findFragmentByTag(SubmitSkillProofBottomSheetFragment.TAG) == null) {
+            SubmitSkillProofBottomSheetFragment.newInstance(presetSkill)
+                .show(childFragmentManager, SubmitSkillProofBottomSheetFragment.TAG)
+        }
+    }
+
     private fun observeViewModel() {
         val myId = viewModel.currentUserId.value ?: 0L
 
@@ -114,6 +132,13 @@ class LearnerProfileFragment : Fragment() {
             val me = accounts.find { it.id == myId } ?: return@observe
             currentAccount = me
             renderAccountHeaderAndSkills(me)
+            renderSkillProofsSection()
+        }
+
+        viewModel.allSkillProofs.observe(viewLifecycleOwner) { proofs ->
+            cachedMyProofs = proofs.filter { it.learnerId == myId }
+            currentAccount?.let { renderAccountHeaderAndSkills(it) }
+            renderSkillProofsSection()
         }
 
         viewModel.allSessions.observe(viewLifecycleOwner) { sessions ->
@@ -236,7 +261,13 @@ class LearnerProfileFragment : Fragment() {
         val group = binding.cgProfileSkillsPreview
         group.removeAllViews()
 
-        val hasAny = shareTokens.isNotEmpty() || learnTokens.isNotEmpty()
+        val pendingSkills = cachedMyProofs
+            .filter { it.status == SkillProofStatus.PENDING }
+            .map { it.skillName.trim() }
+            .filter { it.isNotEmpty() }
+            .distinctBy { it.lowercase() }
+
+        val hasAny = shareTokens.isNotEmpty() || pendingSkills.isNotEmpty() || learnTokens.isNotEmpty()
         group.visibleIf(hasAny)
         if (!hasAny) return
 
@@ -250,6 +281,21 @@ class LearnerProfileFragment : Fragment() {
                     chipCornerRadius = resources.getDimension(R.dimen.radius_pill)
                     chipBackgroundColor = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.chip_share_bg))
                     setTextColor(ContextCompat.getColor(ctx, R.color.chip_share_text))
+                    chipStrokeWidth = 0f
+                    textSize = 11.5f
+                }
+            )
+        }
+        pendingSkills.take(2).forEach { skill ->
+            group.addView(
+                Chip(ctx).apply {
+                    text = getString(R.string.chip_pending_skill_format, skill)
+                    isClickable = false
+                    isCheckable = false
+                    setEnsureMinTouchTargetSize(false)
+                    chipCornerRadius = resources.getDimension(R.dimen.radius_pill)
+                    chipBackgroundColor = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.role_moderator_light))
+                    setTextColor(ContextCompat.getColor(ctx, R.color.role_moderator))
                     chipStrokeWidth = 0f
                     textSize = 11.5f
                 }
@@ -269,6 +315,82 @@ class LearnerProfileFragment : Fragment() {
                     textSize = 11.5f
                 }
             )
+        }
+    }
+
+    private fun renderSkillProofsSection() {
+        if (_binding == null) return
+        val ctx = requireContext()
+        val proofs = cachedMyProofs
+        val pendingCount = proofs.count { it.status == SkillProofStatus.PENDING }
+
+        binding.tvSkillProofsCount.text = if (pendingCount > 0) {
+            getString(R.string.profile_proofs_count, pendingCount, proofs.size)
+        } else {
+            getString(R.string.profile_proofs_count_none, proofs.size)
+        }
+        val countBgRes = if (pendingCount > 0) R.color.role_moderator_light else R.color.profile_level_badge_bg
+        val countFgRes = if (pendingCount > 0) R.color.role_moderator else R.color.profile_level_accent
+        binding.tvSkillProofsCount.background?.mutate()?.setTint(ContextCompat.getColor(ctx, countBgRes))
+        binding.tvSkillProofsCount.setTextColor(ContextCompat.getColor(ctx, countFgRes))
+
+        binding.tvSkillProofsEmpty.visibleIf(proofs.isEmpty())
+        val container = binding.layoutSkillProofsList
+        container.removeAllViews()
+        container.visibleIf(proofs.isNotEmpty())
+        if (proofs.isEmpty()) return
+
+        val approvedSkills = parseSkillTokens(currentAccount?.shareSkills.orEmpty())
+        val pendingSkills = proofs
+            .filter { it.status == SkillProofStatus.PENDING }
+            .map { it.skillName.trim() }
+
+        proofs.forEach { proof ->
+            val itemBinding = ItemLearnerSkillProofBinding.inflate(layoutInflater, container, false)
+            val (statusFg, statusBg) = when (proof.status) {
+                SkillProofStatus.APPROVED -> R.color.status_success to R.color.status_success_bg
+                SkillProofStatus.REJECTED -> R.color.status_danger to R.color.status_danger_bg
+                else -> R.color.role_moderator to R.color.role_moderator_light
+            }
+            with(itemBinding) {
+                tvItemProofSkill.text = proof.skillName
+                tvItemProofSkill.background?.mutate()?.setTint(ContextCompat.getColor(ctx, R.color.chip_share_bg))
+                tvItemProofStatus.text = proof.status.toProofStatusLabel()
+                tvItemProofStatus.setTextColor(ContextCompat.getColor(ctx, statusFg))
+                tvItemProofStatus.background?.mutate()?.setTint(ContextCompat.getColor(ctx, statusBg))
+
+                tvItemProofTitle.text = proof.title
+                tvItemProofTime.text = formatDateTime(proof.createdAt)
+                tvItemProofDetail.text = proof.evidenceDetail
+
+                val hasPhoto = bindProofImage(imgItemProofAttachment, proof.attachmentPath)
+                if (hasPhoto) {
+                    imgItemProofAttachment.setOnClickListener {
+                        ctx.showFullImageDialog(proof.title, proof.attachmentPath)
+                    }
+                }
+
+                val showReviewNote = proof.status != SkillProofStatus.PENDING && proof.reviewNote.isNotBlank()
+                tvItemProofReviewNote.visibleIf(showReviewNote)
+                if (showReviewNote) {
+                    tvItemProofReviewNote.text = getString(
+                        R.string.proof_review_result_format,
+                        proof.reviewedBy.ifBlank { getString(R.string.role_moderator) },
+                        proof.reviewNote
+                    )
+                }
+
+                val canResubmit = proof.status == SkillProofStatus.REJECTED &&
+                    approvedSkills.none { it.equals(proof.skillName, ignoreCase = true) } &&
+                    pendingSkills.none { it.equals(proof.skillName, ignoreCase = true) }
+                btnResubmitProof.visibleIf(canResubmit)
+                if (canResubmit) {
+                    btnResubmitProof.setOnClickListener {
+                        openSubmitSkillProofSheet(proof.skillName)
+                    }
+                }
+            }
+            container.addView(itemBinding.root)
         }
     }
 

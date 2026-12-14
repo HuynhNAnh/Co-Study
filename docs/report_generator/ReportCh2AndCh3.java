@@ -78,15 +78,15 @@ public class ReportCh2AndCh3 {
                 "Sơ đồ kiến trúc tổng thể MVVM + UDF + Room Database của ứng dụng Co-Study");
 
         // 2.4 Thiết kế cơ sở dữ liệu Room
-        doc.addHeading2("2.4. Thiết kế cơ sở dữ liệu Room (`costudy_database.db`, version = 3)");
+        doc.addHeading2("2.4. Thiết kế cơ sở dữ liệu Room (`costudy_database.db`, version = 4)");
         doc.addHeading3("2.4.1. Sơ đồ quan hệ thực thể (ERD)");
         doc.addParagraph("Cơ sở dữ liệu cục bộ `costudy_database.db` bao gồm **12 bảng quan hệ** được thiết kế chuẩn hóa xoay quanh bảng trung tâm `accounts`, tách biệt rõ 3 nhóm nghiệp vụ: tương tác học tập (`connections`, `messages`, `sessions`, `reviews`), kiểm duyệt nội dung (`reports`, `report_history`, `skill_proofs`, `moderation_notifications`) và quản trị hệ thống (`skills`, `system_config`, `audit_logs`). Sơ đồ ERD đầy đủ được trình bày tại Hình 3.");
         doc.addSingleImage(diag("fig_2_3_erd_12_tables.png"), 15.6, 11.4,
-                "Sơ đồ quan hệ thực thể (ERD) 12 bảng của cơ sở dữ liệu Room Co-Study (version = 3)");
+                "Sơ đồ quan hệ thực thể (ERD) 12 bảng của cơ sở dữ liệu Room Co-Study (version = 4)");
 
         doc.addHeading3("2.4.2. Đặc tả chi tiết 12 bảng dữ liệu");
         doc.addParagraph("Bảng 5 tóm tắt cấu trúc cột, khóa chính, khóa ngoại, chỉ mục duy nhất và vai trò lưu trữ của toàn bộ 12 bảng thực thể được ánh xạ trong tệp `model/Entities.kt`.");
-        doc.addTableCaption("Đặc tả lược đồ 12 bảng trong cơ sở dữ liệu Room costudy_database.db (version = 3)");
+        doc.addTableCaption("Đặc tả lược đồ 12 bảng trong cơ sở dữ liệu Room costudy_database.db (version = 4)");
         doc.addTable(
                 new String[]{"STT", "Tên bảng (@Entity)", "Các cột chính & Kiểu dữ liệu", "Ràng buộc PK / FK / Index & Mục đích"},
                 Arrays.asList(
@@ -98,7 +98,7 @@ public class ReportCh2AndCh3 {
                         new String[]{"6", "`reviews`", "`id`, `session_id`, `author_id`, `stars`, `comment`", "**PK:** `id` · **FK:** `session_id → sessions.id`, `author_id → accounts.id` (`CASCADE`) · **Unique:** `(session_id, author_id)`. Đánh giá 1–5 sao mỗi buổi."},
                         new String[]{"7", "`reports`", "`id`, `author_id`, `target_id`, `reason`, `status`, `decision`, `category`, `evidence`, `action_taken`, `created_at`", "**PK:** `id` · **FK:** `author_id`, `target_id → accounts.id` (`CASCADE`). Báo cáo vi phạm gồm 7 trạng thái đa cấp và biện pháp xử lý."},
                         new String[]{"8", "`report_history`", "`id`, `report_id`, `actor_id`, `actor_name`, `actor_role`, `status`, `action_taken`, `note`, `created_at`", "**PK:** `id` · **FK:** `report_id → reports.id`, `actor_id → accounts.id` (`CASCADE`). Nhật ký từng bước xử lý báo cáo của Mod & Admin."},
-                        new String[]{"9", "`skill_proofs`", "`id`, `learner_id`, `skill_name`, `title`, `evidence_detail`, `status`, `review_note`, `reviewed_by`, `created_at`", "**PK:** `id` · **FK:** `learner_id → accounts.id` (`CASCADE`). Hàng đợi minh chứng kỹ năng (`PENDING`/`APPROVED`/`REJECTED`)."},
+                        new String[]{"9", "`skill_proofs`", "`id`, `learner_id`, `skill_name`, `title`, `evidence_detail`, `attachment_path`, `status`, `review_note`, `reviewed_by`, `created_at`", "**PK:** `id` · **FK:** `learner_id → accounts.id` (`CASCADE`). Minh chứng kỹ năng chia sẻ kèm ảnh `filesDir` (`PENDING`/`APPROVED`/`REJECTED`)."},
                         new String[]{"10", "`moderation_notifications`", "`id`, `title`, `message`, `target_type`, `target_id`, `is_read`, `created_at`", "**PK:** `id`. Thông báo tới Kiểm duyệt viên (báo cáo mới, Admin trả bổ sung, minh chứng mới, phản ánh tiến độ)."},
                         new String[]{"11", "`system_config`", "`id (=1)`, `daily_invite_limit`, `min_study_minutes`, `confirm_hours`, `streak_milestone_1/2/3`, `partner_session_badge_count`, `report_deadline_hours`", "**PK:** `id` (bản ghi đơn `id = 1`). Lưu 8 tham số quy tắc vận hành toàn hệ thống do Quản trị viên cấu hình."},
                         new String[]{"12", "`audit_logs`", "`id`, `actor_id`, `actor_name`, `action`, `target_label`, `reason`, `created_at`", "**PK:** `id`. Lưu vết bất biến mọi thao tác quản trị (khóa/mở tài khoản, phân quyền, CRUD kỹ năng, xử lý báo cáo, đổi cấu hình)."}
@@ -107,10 +107,11 @@ public class ReportCh2AndCh3 {
                 10
         );
 
-        doc.addHeading3("2.4.3. Chiến lược Migration (1→2→3) và nạp dữ liệu mẫu");
-        doc.addParagraph("Trong quá trình mở rộng dần từ phân hệ Học viên sang Kiểm duyệt viên và Quản trị viên, nhóm thiết kế hai trình nâng cấp lược đồ tường minh trong `CoStudyDatabase.kt` để không làm mất dữ liệu người dùng khi nâng phiên bản ứng dụng:");
+        doc.addHeading3("2.4.3. Chiến lược Migration (1→2→3→4) và nạp dữ liệu mẫu");
+        doc.addParagraph("Trong quá trình mở rộng dần từ phân hệ Học viên sang Kiểm duyệt viên, Quản trị viên và luồng đính kèm ảnh minh chứng, nhóm thiết kế ba trình nâng cấp lược đồ tường minh trong `CoStudyDatabase.kt` để không làm mất dữ liệu người dùng khi nâng phiên bản ứng dụng:");
         doc.addBullet("**`MIGRATION_1_2` (Phiên bản 1 → 2 — Mở rộng phân hệ Kiểm duyệt viên):** Bổ sung 4 cột `category`, `evidence`, `action_taken`, `created_at` vào bảng `reports` và tạo mới 3 bảng `report_history`, `skill_proofs`, `moderation_notifications` cùng đầy đủ khóa ngoại và chỉ mục.");
         doc.addBullet("**`MIGRATION_2_3` (Phiên bản 2 → 3 — Mở rộng phân hệ Quản trị viên):** Bổ sung cột `lock_reason` vào bảng `accounts` để lưu lý do khóa tài khoản và tạo mới 2 bảng `system_config`, `audit_logs`.");
+        doc.addBullet("**`MIGRATION_3_4` (Phiên bản 3 → 4 — Đính kèm ảnh minh chứng kỹ năng):** Bổ sung cột `attachment_path` vào bảng `skill_proofs` để lưu đường dẫn ảnh minh chứng trong `filesDir` phục vụ kiểm duyệt trực quan.");
         doc.addBullet("**Cơ chế nạp dữ liệu mẫu idempotent (`seedMutex`):** Hàm `ensureSampleCatalogData()` và `ensureModeratorDemoData()` trong `CoStudyRepository` được bảo vệ bằng khóa bất đồng bộ `kotlinx.coroutines.sync.Mutex`, chỉ bổ sung bản ghi khi thiếu (dựa trên kiểm tra email/đếm bản ghi), không bao giờ ghi đè dữ liệu người dùng đã chỉnh sửa. Kho dữ liệu mẫu bao gồm **30 tài khoản** (25 Học viên hoạt động, 1 Học viên bị khóa `tuan@costudy.local`, 2 Kiểm duyệt viên, 2 Quản trị viên), **15 kỹ năng**, các kết nối, tin nhắn, chuỗi học tập 4 ngày liên tiếp cho `anh@costudy.local`, hơn 20 báo cáo đa trạng thái và 12 hồ sơ minh chứng kỹ năng.");
 
         // 2.5 Thuật toán & Máy trạng thái
@@ -155,19 +156,19 @@ public class ReportCh2AndCh3 {
 
         // 3.1 Cấu trúc mã nguồn
         doc.addHeading2("3.1. Tổ chức cấu trúc mã nguồn dự án");
-        doc.addParagraph("Toàn bộ mã nguồn ứng dụng được tổ chức theo cấu trúc gói chức năng rõ ràng dưới namespace `com.ute.co_study`, bao gồm **45 tệp mã nguồn Kotlin** (trong `app/src/main/java/com/ute/co_study/`), **42 tệp giao diện XML** (trong `app/src/main/res/layout/`) cùng đầy đủ tài nguyên `drawable` (VectorDrawable ngọn lửa 5 cấp, bong bóng chat, nền gradient pastel), `values` và 4 tệp kiểm thử tự động.");
+        doc.addParagraph("Toàn bộ mã nguồn ứng dụng được tổ chức theo cấu trúc gói chức năng rõ ràng dưới namespace `com.ute.co_study`, bao gồm **46 tệp mã nguồn Kotlin** (trong `app/src/main/java/com/ute/co_study/`), **44 tệp giao diện XML** (trong `app/src/main/res/layout/`) cùng đầy đủ tài nguyên `drawable` (VectorDrawable ngọn lửa 5 cấp, bong bóng chat, nền gradient pastel), `values` và 4 tệp kiểm thử tự động.");
 
         doc.addTableCaption("Cấu trúc các gói mã nguồn chính trong ứng dụng Co-Study");
         doc.addTable(
                 new String[]{"Gói / Thư mục", "Số tệp", "Các lớp tiêu biểu & Vai trò"},
                 Arrays.asList(
                         new String[]{"`model/`", "3", "`Role.kt` (hằng số vai trò/trạng thái), `Entities.kt` (12 bảng Room), `LearningProgress.kt` (Streak UTC+7, XP, Huy hiệu, Hoàn thiện hồ sơ)."},
-                        new String[]{"`data/`", "2", "`CoStudyDao.kt` (52 phương thức `@Query` Flow & CRUD), `CoStudyDatabase.kt` (Singleton Room v3 + `MIGRATION_1_2` & `MIGRATION_2_3`)."},
-                        new String[]{"`repository/`", "1", "`CoStudyRepository.kt` (~2.100 dòng: nghiệp vụ RBAC, kiểm tra biên, nạp 30 tài khoản & 15 kỹ năng mẫu idempotent)."},
+                        new String[]{"`data/`", "2", "`CoStudyDao.kt` (53 phương thức `@Query` Flow & CRUD), `CoStudyDatabase.kt` (Singleton Room v4 + `MIGRATION_1_2`, `2_3` & `3_4`)."},
+                        new String[]{"`repository/`", "1", "`CoStudyRepository.kt` (~2.200 dòng: nghiệp vụ RBAC, kiểm tra biên, gửi/duyệt minh chứng, nạp 30 tài khoản & 15 kỹ năng mẫu idempotent)."},
                         new String[]{"`viewmodel/`", "2", "`CoStudyViewModel.kt` (11 luồng LiveData + Coroutines IO), `CoStudyViewModelFactory.kt`."},
-                        new String[]{"`utils/`", "1", "`ViewExtensions.kt` (Extension Functions, định dạng thời gian, `computeSkillMatchPercent`, `bindAvatar`, `saveAvatarToInternalStorage`)."},
+                        new String[]{"`utils/`", "1", "`ViewExtensions.kt` (Extension Functions, định dạng thời gian, `computeSkillMatchPercent`, `bindAvatar`, `saveAvatarToInternalStorage`, `saveSkillProofImageToInternalStorage`)."},
                         new String[]{"`ui/auth/`", "3", "`LoginActivity.kt`, `RegisterActivity.kt`, `AuthIntentKeys.kt`."},
-                        new String[]{"`ui/learner/`", "11", "`LearnerActivity`, 5 Fragment tab chính, `PartnerDetailFragment`, `ChatFragment`, `EditProfileBottomSheetFragment`, `StreakUiHelper`, `LearnerDialogs`."},
+                        new String[]{"`ui/learner/`", "12", "`LearnerActivity`, 5 Fragment tab chính, `PartnerDetailFragment`, `ChatFragment`, `EditProfileBottomSheetFragment`, `SubmitSkillProofBottomSheetFragment`, `StreakUiHelper`, `LearnerDialogs`."},
                         new String[]{"`ui/moderator/`", "12", "`ModeratorActivity`, 5 Fragment tab chính, `ReportDetailFragment`, `SkillProofDetailFragment`, `ModeratorProgressLookupFragment`, `ModeratorSettings`, `ModeratorAdapters` (2 `ListAdapter`), `ModeratorDialogs`."},
                         new String[]{"`ui/admin/`", "9", "`AdminActivity`, 5 Fragment tab chính, `AdminAccountDetailFragment`, `SkillDialogFragment`, `AdminConfigFragment`, `AdminJournalFragment`."},
                         new String[]{"`ui/adapter/`", "1", "`CourseAdapters.kt` (6 lớp `ListAdapter` + `DiffUtil`: Partner, Conversation, Card, AdminAccount, Session, ChatMessage — tổng toàn dự án 8 `ListAdapter`)."}
@@ -190,7 +191,7 @@ public class ReportCh2AndCh3 {
                         new String[]{"**Bài 5 — Tương tác người dùng**", "Tìm kiếm tức thời (`doAfterTextChanged`), lọc gợi ý bỏ dấu tiếng Việt, lọc `ChipGroup`, kiểm tra hợp lệ dữ liệu trước khi đóng Dialog/BottomSheet, `Toast`, `AlertDialog`, `DatePickerDialog`, `TimePickerDialog`."},
                         new String[]{"**Bài 7 — Fragment & MVVM**", "`FragmentContainerView`, chỉ nạp Fragment gốc khi `savedInstanceState == null`, `setReorderingAllowed(true)`, `addToBackStack(null)`, Backing Property `_binding = null` ở `onDestroyView()`, Fragment Result API, không tạo constructor có tham số, chia sẻ ViewModel qua `activityViewModels()`."},
                         new String[]{"**Bài 8 — RecyclerView & ListAdapter**", "`RecyclerView` + `ViewHolder` (ViewBinding) + `LinearLayoutManager`, `ListAdapter` + `DiffUtil.ItemCallback` + `submitList()`, Lambda Callback, xử lý trạng thái rỗng/lỗi, FAB, tuyệt đối không lồng `RecyclerView` trong `ScrollView` dọc."},
-                        new String[]{"**Bài 9 — Room Database & Lưu trữ**", "Đủ 3 trụ cột Room (`@Entity` 12 bảng có FK/Index, `@Dao` `Flow` & `suspend fun`, `@Database` Singleton + `MIGRATION_1_2` & `MIGRATION_2_3`), KSP Compiler, Internal Storage (`filesDir`) lưu ảnh đại diện, `asLiveData(Dispatchers.IO)` & `viewModelScope.launch(Dispatchers.IO)`."}
+                        new String[]{"**Bài 9 — Room Database & Lưu trữ**", "Đủ 3 trụ cột Room (`@Entity` 12 bảng có FK/Index, `@Dao` `Flow` & `suspend fun`, `@Database` Singleton + `MIGRATION_1_2`, `2_3` & `3_4`), KSP Compiler, Internal Storage (`filesDir`) lưu ảnh đại diện & ảnh minh chứng, `asLiveData(Dispatchers.IO)` & `viewModelScope.launch(Dispatchers.IO)`."}
                 ),
                 new int[]{28, 72},
                 11
@@ -313,8 +314,8 @@ public class ReportCh2AndCh3 {
         );
 
         doc.addHeading3("3.5.3. Hồ sơ Pastel Hero, Lưu ảnh nội bộ và ComboBox kỹ năng");
-        doc.addParagraph("**Tab Cá nhân (`LearnerProfileFragment` & `EditProfileBottomSheetFragment`)** là điểm nhấn thẩm mỹ của ứng dụng: phần đầu dùng nền Hero pastel bo cong (`#CBEFEA → #E9FAF7`) kèm hai nút tròn nổi (chỉnh sửa hồ sơ, đăng xuất) và avatar trung tâm chạm đổi ảnh ngay bằng `ActivityResultContracts.GetContent()` rồi lưu vào `filesDir/avatar_user_{id}.jpg`. Bên dưới là thẻ nổi **Cấp độ (`Lv. X`) & thanh tiến trình XP**, **Thẻ Chuỗi học tập 5 cấp lửa**, thẻ vòng tròn **Hoàn thiện hồ sơ (`%`) & Kỹ năng trao đổi**, lưới thống kê Bento 1 + 2 (*Số buổi hoàn thành*, *Chuỗi hiện tại*, *Tổng thời gian học*) và lưới 2 cột **4 Huy hiệu thành tích**.");
-        doc.addParagraph("Khi mở **BottomSheet chỉnh sửa hồ sơ**, học viên chọn kỹ năng chia sẻ/muốn học qua **ComboBox (`ExposedDropdownMenu`)** hỗ trợ gõ tìm gợi ý không phân biệt dấu tiếng Việt (`SkillSuggestionAdapter`); mỗi kỹ năng chọn hiển thị ngay thành chip màu có nút `×` để gỡ bỏ trực quan và đồng bộ danh sách gợi ý còn lại.");
+        doc.addParagraph("**Tab Cá nhân (`LearnerProfileFragment`, `EditProfileBottomSheetFragment` & `SubmitSkillProofBottomSheetFragment`)** là điểm nhấn thẩm mỹ của ứng dụng: phần đầu dùng nền Hero pastel bo cong (`#CBEFEA → #E9FAF7`) kèm hai nút tròn nổi (chỉnh sửa hồ sơ, đăng xuất) và avatar trung tâm chạm đổi ảnh ngay bằng `ActivityResultContracts.GetContent()` rồi lưu vào `filesDir/avatar_user_{id}.jpg`. Bên dưới là thẻ nổi **Cấp độ (`Lv. X`) & thanh tiến trình XP**, **Thẻ Chuỗi học tập 5 cấp lửa**, thẻ vòng tròn **Hoàn thiện hồ sơ (`%`) & Kỹ năng trao đổi**, thẻ **Minh chứng kỹ năng chia sẻ** (hiển thị đầy đủ trạng thái *Chờ duyệt / Đã duyệt / Đã từ chối*, phản hồi từ Kiểm duyệt viên và nút gửi lại), lưới thống kê Bento 1 + 2 và lưới 2 cột **4 Huy hiệu thành tích**.");
+        doc.addParagraph("Khi mở **BottomSheet chỉnh sửa hồ sơ**, kỹ năng muốn học được chọn tự do qua **ComboBox (`ExposedDropdownMenu`)** bỏ dấu tiếng Việt (`SkillSuggestionAdapter`) kèm chip gỡ nhanh; còn khi muốn thêm **kỹ năng chia sẻ mới**, học viên mở **`SubmitSkillProofBottomSheetFragment`** để chọn kỹ năng, nhập mô tả bằng chứng, tùy chọn tải ảnh minh chứng lưu vào `filesDir` và gửi sang hàng đợi chờ Kiểm duyệt viên xác nhận.");
 
         doc.addMobileScreenGrid(
                 new File[]{figma("01_Nguoi_dung/U15_Ho_so_ca_nhan.png"), figma("01_Nguoi_dung/U16_Chinh_sua_ho_so.png")},
@@ -330,7 +331,7 @@ public class ReportCh2AndCh3 {
         doc.addHeading2("3.6. Xây dựng phân hệ Kiểm duyệt viên (`ModeratorActivity` — 5 Tab)");
         doc.addParagraph("`ModeratorActivity` sử dụng màu hổ phách đặc trưng (`#B45309`) cùng huy hiệu số lượng thông báo chưa đọc ngay trên thanh tiêu đề. Năm tab nghiệp vụ gồm: **Tổng quan**, **Báo cáo**, **Minh chứng**, **Thông báo** và **Hồ sơ**, đảm bảo Kiểm duyệt viên nắm bắt tức thì các hồ sơ cần xử lý ưu tiên.");
         doc.addBullet("**Tổng quan & Hàng đợi báo cáo (`ModeratorHomeFragment`, `ModerationListFragment`, `ReportDetailFragment`):** Hiển thị 3 thẻ KPI tự cuộn ẩn, ô tìm kiếm, dải chip lọc trạng thái và phân trang. Màn chi tiết báo cáo hiển thị rõ người gửi, đối tượng bị báo cáo, phân loại, bằng chứng đính kèm và dòng thời gian **Lịch sử xử lý đa bước (`ReportHistory`)**. Kiểm duyệt viên có thể tiếp nhận (`IN_REVIEW`), yêu cầu User bổ sung (`NEED_INFO`), chọn biện pháp xử lý (`WARNING`, `HIDE_CONTENT`, `WARNING_AND_HIDE`), bác bỏ (`DISMISSED`) hoặc chuyển cấp lên Quản trị viên (`ESCALATED`). Khi Quản trị viên trả về trạng thái `ADMIN_NEED_INFO`, hệ thống khóa quyền tự đóng và chỉ cho phép Kiểm duyệt viên bổ sung hồ sơ rồi chuyển lại Admin.");
-        doc.addBullet("**Duyệt minh chứng kỹ năng (`ModeratorSkillProofListFragment`, `SkillProofDetailFragment`):** Danh sách hồ sơ minh chứng phân trang lọc theo trạng thái (`Chờ duyệt`, `Đã duyệt`, `Đã từ chối`). Khi phê duyệt (`APPROVED`), `CoStudyRepository.reviewSkillProof()` tự động kiểm tra và nối tên kỹ năng vào cột `share_skills` của học viên tương ứng.");
+        doc.addBullet("**Duyệt minh chứng kỹ năng (`ModeratorSkillProofListFragment`, `SkillProofDetailFragment`):** Danh sách hồ sơ minh chứng phân trang lọc theo trạng thái (`Chờ duyệt`, `Đã duyệt`, `Đã từ chối`), hiển thị và phóng to ảnh minh chứng do học viên đính kèm từ `filesDir`. Khi phê duyệt (`APPROVED`), `CoStudyRepository.reviewSkillProof()` tự động kiểm tra và nối tên kỹ năng vào cột `share_skills` của học viên tương ứng.");
         doc.addBullet("**Tra cứu buổi học & huy hiệu (`ModeratorProgressLookupFragment`):** Công cụ hỗ trợ Kiểm duyệt viên chọn bất kỳ học viên nào để đối chiếu toàn bộ buổi học `COMPLETED`, kiểm tra các buổi trùng ngày theo UTC+7, chuỗi hiện tại/dài nhất và giải thích lý do mở khóa hoặc chưa mở khóa từng huy hiệu.");
         doc.addBullet("**Thông báo & Hồ sơ (`ModeratorNotificationsFragment`, `ModeratorProfileFragment`, `ModeratorSettings`):** Hỗ trợ lọc thông báo chưa đọc, chạm mở thẳng đối tượng đích (Báo cáo / Minh chứng / Tra cứu tiến độ), đánh dấu đã đọc tất cả và công tắc `SwitchMaterial` lưu bằng `SharedPreferences` để bật/tắt hộp thoại xác nhận trước khi xử lý.");
 
