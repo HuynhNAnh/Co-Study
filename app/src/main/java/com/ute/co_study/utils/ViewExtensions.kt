@@ -1,6 +1,8 @@
 package com.ute.co_study.utils
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.view.View
 import android.widget.EditText
@@ -9,6 +11,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
+import coil.load
 import com.ute.co_study.R
 import com.ute.co_study.model.Account
 import com.ute.co_study.model.ConnectionStatus
@@ -95,7 +98,7 @@ fun computeSkillMatchPercent(me: Account?, partner: Account): Int? {
     return ((matched * 100) / totalWanted).coerceIn(50, 99)
 }
 
-/** Hiển thị ảnh đại diện thật từ Internal Storage nếu có, ngược lại hiển thị chữ cái đầu trên nền tròn. */
+/** Hiển thị ảnh đại diện từ Supabase Storage URL hoặc Internal Storage; fallback chữ cái đầu nếu không có. */
 fun bindAvatar(
     imageView: ImageView,
     initialView: TextView,
@@ -103,19 +106,42 @@ fun bindAvatar(
     avatarPath: String,
     bgColorRes: Int = R.color.primary_green
 ) {
-    val file = avatarPath.takeIf { it.isNotBlank() }?.let(::File)
-    if (file != null && file.exists()) {
-        imageView.setImageURI(null)
-        imageView.setImageURI(Uri.fromFile(file))
-        imageView.show()
-        initialView.gone()
-    } else {
+    val trimmed = avatarPath.trim()
+    val isRemoteUrl = trimmed.startsWith("http://", ignoreCase = true) ||
+        trimmed.startsWith("https://", ignoreCase = true)
+    val localFile = if (!isRemoteUrl && trimmed.isNotEmpty()) File(trimmed) else null
+
+    fun showInitialFallback() {
         imageView.gone()
         initialView.show()
         initialView.text = fullName.trim().take(1).uppercase(Locale.getDefault()).ifEmpty { "?" }
         initialView.background?.mutate()?.setTint(
             ContextCompat.getColor(initialView.context, bgColorRes)
         )
+    }
+
+    when {
+        isRemoteUrl -> {
+            imageView.show()
+            initialView.gone()
+            imageView.load(trimmed) {
+                crossfade(true)
+                listener(
+                    onError = { _, _ -> showInitialFallback() }
+                )
+            }
+        }
+        localFile != null && localFile.exists() -> {
+            imageView.show()
+            initialView.gone()
+            imageView.load(localFile) {
+                crossfade(false)
+                listener(
+                    onError = { _, _ -> showInitialFallback() }
+                )
+            }
+        }
+        else -> showInitialFallback()
     }
 }
 
@@ -155,67 +181,123 @@ fun String.toProofStatusLabel(): String = when (this) {
     else -> "Chờ duyệt"
 }
 
+private fun Context.saveCompressedImageToFile(
+    sourceUri: Uri,
+    outputFile: File,
+    maxDimension: Int = 1080,
+    jpegQuality: Int = 82
+): String? {
+    return try {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        contentResolver.openInputStream(sourceUri)?.use { input ->
+            BitmapFactory.decodeStream(input, null, bounds)
+        }
+        if (bounds.outWidth > 0 && bounds.outHeight > 0) {
+            var sampleSize = 1
+            while (bounds.outWidth / sampleSize > maxDimension * 2 ||
+                bounds.outHeight / sampleSize > maxDimension * 2
+            ) {
+                sampleSize *= 2
+            }
+            val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+            val decoded = contentResolver.openInputStream(sourceUri)?.use { input ->
+                BitmapFactory.decodeStream(input, null, decodeOpts)
+            }
+            if (decoded != null) {
+                val maxSide = maxOf(decoded.width, decoded.height)
+                val finalBitmap = if (maxSide > maxDimension) {
+                    val ratio = maxDimension.toFloat() / maxSide.toFloat()
+                    val targetW = (decoded.width * ratio).toInt().coerceAtLeast(1)
+                    val targetH = (decoded.height * ratio).toInt().coerceAtLeast(1)
+                    Bitmap.createScaledBitmap(decoded, targetW, targetH, true).also {
+                        if (it !== decoded) decoded.recycle()
+                    }
+                } else {
+                    decoded
+                }
+                outputFile.outputStream().use { out ->
+                    finalBitmap.compress(Bitmap.CompressFormat.JPEG, jpegQuality, out)
+                }
+                finalBitmap.recycle()
+                return outputFile.absolutePath
+            }
+        }
+
+        contentResolver.openInputStream(sourceUri)?.use { input ->
+            outputFile.outputStream().use { output ->
+                input.copyTo(output)
+            }
+        } ?: return null
+        outputFile.absolutePath
+    } catch (_: Exception) {
+        null
+    }
+}
+
 /**
- * Lưu bản sao ảnh đại diện vào Bộ nhớ trong (Internal Storage - filesDir)
- * để ảnh vẫn hiển thị bền vững sau khi tắt/mở lại ứng dụng.
+ * Lưu bản sao ảnh đại diện đã nén vào Bộ nhớ trong (filesDir) trước khi tải lên Supabase Storage.
  */
 fun Context.saveAvatarToInternalStorage(userId: Long, sourceUri: Uri): String? {
-    return try {
-        val outputFile = File(filesDir, "avatar_user_$userId.jpg")
-        contentResolver.openInputStream(sourceUri)?.use { input ->
-            outputFile.outputStream().use { output ->
-                input.copyTo(output)
-            }
-        } ?: return null
-        outputFile.absolutePath
-    } catch (_: Exception) {
-        null
-    }
+    val outputFile = File(filesDir, "avatar_user_${userId}_${System.currentTimeMillis()}.jpg")
+    return saveCompressedImageToFile(sourceUri, outputFile, maxDimension = 720, jpegQuality = 82)
 }
 
 /**
- * Lưu bản sao ảnh minh chứng kỹ năng vào Bộ nhớ trong (Internal Storage - filesDir)
- * để cả Học viên và Kiểm duyệt viên xem được bền vững sau khi khởi động lại app.
+ * Lưu bản sao ảnh minh chứng kỹ năng đã nén vào Bộ nhớ trong (filesDir) trước khi tải lên Supabase Storage.
  */
 fun Context.saveSkillProofImageToInternalStorage(userId: Long, sourceUri: Uri): String? {
-    return try {
-        val outputFile = File(filesDir, "skill_proof_${userId}_${System.currentTimeMillis()}.jpg")
-        contentResolver.openInputStream(sourceUri)?.use { input ->
-            outputFile.outputStream().use { output ->
-                input.copyTo(output)
-            }
-        } ?: return null
-        outputFile.absolutePath
-    } catch (_: Exception) {
-        null
-    }
+    val outputFile = File(filesDir, "skill_proof_${userId}_${System.currentTimeMillis()}.jpg")
+    return saveCompressedImageToFile(sourceUri, outputFile, maxDimension = 1280, jpegQuality = 82)
 }
 
-/** Hiển thị ảnh minh chứng từ Internal Storage nếu tệp tồn tại, trả về true nếu hiển thị thành công. */
+/** Hiển thị ảnh minh chứng từ Supabase Storage URL hoặc Internal Storage. */
 fun bindProofImage(imageView: ImageView, imagePath: String): Boolean {
-    val file = imagePath.takeIf { it.isNotBlank() }?.let(::File)
-    return if (file != null && file.exists()) {
-        imageView.setImageURI(null)
-        imageView.setImageURI(Uri.fromFile(file))
-        imageView.show()
-        true
-    } else {
-        imageView.setImageDrawable(null)
-        imageView.gone()
-        false
+    val trimmed = imagePath.trim()
+    val isRemoteUrl = trimmed.startsWith("http://", ignoreCase = true) ||
+        trimmed.startsWith("https://", ignoreCase = true)
+    val localFile = if (!isRemoteUrl && trimmed.isNotEmpty()) File(trimmed) else null
+
+    return when {
+        isRemoteUrl -> {
+            imageView.show()
+            imageView.load(trimmed) {
+                crossfade(true)
+            }
+            true
+        }
+        localFile != null && localFile.exists() -> {
+            imageView.show()
+            imageView.load(localFile)
+            true
+        }
+        else -> {
+            imageView.setImageDrawable(null)
+            imageView.gone()
+            false
+        }
     }
 }
 
-/** Mở hộp thoại phóng to xem ảnh minh chứng lưu trong Internal Storage. */
+/** Mở hộp thoại phóng to xem ảnh minh chứng (hỗ trợ cả Supabase Storage URL lẫn tệp cục bộ). */
 fun Context.showFullImageDialog(title: String, imagePath: String) {
-    val file = imagePath.takeIf { it.isNotBlank() }?.let(::File) ?: return
-    if (!file.exists()) return
+    val trimmed = imagePath.trim()
+    val isRemoteUrl = trimmed.startsWith("http://", ignoreCase = true) ||
+        trimmed.startsWith("https://", ignoreCase = true)
+    val model: Any = if (isRemoteUrl) {
+        trimmed
+    } else {
+        val file = trimmed.takeIf { it.isNotEmpty() }?.let(::File) ?: return
+        if (!file.exists()) return
+        file
+    }
     val pad = (16 * resources.displayMetrics.density).toInt()
     val preview = ImageView(this).apply {
         setPadding(pad, pad, pad, pad)
         adjustViewBounds = true
         scaleType = ImageView.ScaleType.FIT_CENTER
-        setImageURI(Uri.fromFile(file))
+        load(model) {
+            crossfade(true)
+        }
     }
     AlertDialog.Builder(this)
         .setTitle(title)

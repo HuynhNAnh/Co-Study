@@ -11,10 +11,10 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import com.google.android.material.button.MaterialButton
+import com.ute.co_study.CoStudyApplication
 import com.ute.co_study.R
-import com.ute.co_study.data.CoStudyDatabase
 import com.ute.co_study.databinding.ActivityLearnerBinding
-import com.ute.co_study.repository.CoStudyRepository
+import com.ute.co_study.model.Role
 import com.ute.co_study.ui.auth.AuthIntentKeys
 import com.ute.co_study.utils.showConfirmDialog
 import com.ute.co_study.utils.toast
@@ -29,8 +29,7 @@ class LearnerActivity : AppCompatActivity() {
     private val currentUserId: Long by lazy {
         intent.getLongExtra(AuthIntentKeys.EXTRA_USER_ID, 0L)
     }
-    private val database by lazy { CoStudyDatabase.getDatabase(this) }
-    private val repository by lazy { CoStudyRepository(database.coStudyDao()) }
+    private val repository by lazy { (application as CoStudyApplication).repository }
     private val viewModel: CoStudyViewModel by viewModels {
         CoStudyViewModelFactory(repository)
     }
@@ -214,6 +213,10 @@ class LearnerActivity : AppCompatActivity() {
                 }
                 if (me.blocked) {
                     toast(getString(R.string.err_account_blocked))
+                    startActivity(AuthIntentKeys.createLogoutIntent(this))
+                    finish()
+                } else if (me.role != Role.LEARNER) {
+                    toast(getString(R.string.err_role_changed))
                     startActivity(AuthIntentKeys.createLogoutIntent(this))
                     finish()
                 }

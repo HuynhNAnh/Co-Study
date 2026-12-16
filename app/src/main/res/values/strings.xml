@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Co-Study</string>
     <string name="app_slogan">Học cùng nhau. Tiến xa hơn.</string>
-    <string name="app_tagline">Ứng dụng ghép cặp học tập ngoại tuyến (Room + MVVM)</string>
+    <string name="app_tagline">Ứng dụng ghép cặp học tập (Room Offline-First + Supabase Realtime)</string>
 
     <!-- Dùng chung -->
     <string name="action_save">Lưu</string>
@@ -39,7 +39,13 @@
     <string name="err_password_short">Mật khẩu tối thiểu 6 ký tự</string>
     <string name="err_login_failed">Email hoặc mật khẩu không đúng</string>
     <string name="err_account_blocked">Tài khoản đã bị Quản trị viên khóa</string>
+    <string name="err_role_changed">Vai trò tài khoản vừa được Quản trị viên cập nhật. Vui lòng đăng nhập lại.</string>
     <string name="msg_register_returned">Đã điền email vừa đăng ký: %1$s</string>
+    <string name="sync_status_realtime">● CSDL dùng chung Supabase · Trực tuyến (Realtime)</string>
+    <string name="sync_status_connected">● CSDL dùng chung Supabase · Đã đồng bộ</string>
+    <string name="sync_status_syncing">◌ Đang kết nối CSDL dùng chung Supabase…</string>
+    <string name="sync_status_error">● Mất kết nối Supabase · Chạm để đồng bộ lại</string>
+    <string name="sync_status_local">● Chế độ Room cục bộ (chưa cấu hình Supabase)</string>
 
     <!-- Đăng ký Học viên -->
     <string name="register_title">Đăng ký tài khoản Học viên</string>
@@ -117,7 +123,7 @@
     <string name="chat_title">%1$s</string>
     <string name="chat_hint">Nhập tin nhắn…</string>
     <string name="chat_empty">Chưa có tin nhắn. Hãy gửi lời chào đầu tiên!</string>
-    <string name="chat_offline_note">Tin nhắn lưu trong Room. Đổi tài khoản trên cùng thiết bị để phản hồi.</string>
+    <string name="chat_offline_note">Tin nhắn đồng bộ tự động giữa các thiết bị qua Supabase &amp; Room cache.</string>
 
     <!-- Màn hình Lịch học & Dialogs -->
     <string name="sessions_header_title">Lịch học của tôi</string>

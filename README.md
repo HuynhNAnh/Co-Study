@@ -1,14 +1,59 @@
 # Co-Study — Ứng dụng Ghép cặp Học tập (Android Kotlin + XML Views)
 
-Ứng dụng Android học phần **Lập trình thiết bị di động**, giúp sinh viên tìm bạn học phù hợp, trao đổi kỹ năng, lên lịch học cùng nhau và duy trì chuỗi ngày học tập. Dự án được xây dựng theo kiến trúc **MVVM + Room Database** chạy hoàn toàn **ngoại tuyến** (lưu trữ bền vững trên thiết bị qua SQLite/Room, không cần máy chủ hay kết nối Internet).
+Ứng dụng Android học phần **Lập trình thiết bị di động**, giúp sinh viên tìm bạn học phù hợp, trao đổi kỹ năng, lên lịch học cùng nhau và duy trì chuỗi ngày học tập. Dự án được xây dựng theo kiến trúc **MVVM + Room Offline-First + Retrofit 2 + Supabase (PostgreSQL Cloud, Storage & Realtime)** giúp cả **3 thiết bị** (Học viên, Kiểm duyệt viên, Quản trị viên) dùng chung **1 cơ sở dữ liệu thời gian thực** trên mọi mạng Wi-Fi/4G, đồng thời vẫn đọc mượt dữ liệu cache khi mất mạng (và hỗ trợ fallback chạy cục bộ thuần Room khi chưa cấu hình khóa Supabase).
 
 ---
 
-## 1. Hướng dẫn chạy ứng dụng
+## 1. Hướng dẫn cài đặt và chạy ứng dụng
 
-1. Mở thư mục dự án bằng **Android Studio**, chờ **Gradle Sync** hoàn tất.
-2. Chọn module `app` và nhấn **Run** trên máy ảo hoặc thiết bị Android (API 24 / Android 7.0 trở lên).
-3. Cấu hình hiện tại: AGP `9.3.3`, Gradle `9.5.0`, Kotlin `2.3.20`, `compileSdk`/`targetSdk` `37`, `minSdk` `24`.
+### Yêu cầu môi trường
+- **Android Studio** (phiên bản hỗ trợ AGP `9.3.3` / Gradle `9.5.0`, JDK `17` hoặc `21`).
+- **Android SDK:** `compileSdk = 37`, `targetSdk = 37`, `minSdk = 24` (Android 7.0 trở lên).
+- **Cấu hình dự án:** AGP `9.3.3`, Gradle `9.5.0`, Kotlin `2.3.20`, KSP `2.3.6`, Room `2.8.4` (`version = 4`).
+- Thiết bị Android thật (bật *USB Debugging*) hoặc **Android Emulator** (API 24+).
+
+### Các thành phần trong gói mã nguồn hệ thống
+| Thành phần | Đường dẫn trong gói mã nguồn | Mô tả |
+| :--- | :--- | :--- |
+| **App Học viên & Xác thực** | `app/src/main/java/com/ute/co_study/ui/auth/`, `ui/learner/` | Đăng nhập/Đăng ký phân quyền và trọn bộ 5 tab Học viên (`LearnerActivity`). |
+| **Phân hệ Kiểm duyệt viên** | `app/src/main/java/com/ute/co_study/ui/moderator/` | Trọn bộ 5 tab Kiểm duyệt báo cáo, duyệt minh chứng kỹ năng (`ModeratorActivity`). |
+| **Phân hệ Quản trị (Admin)** | `app/src/main/java/com/ute/co_study/ui/admin/` | Tích hợp trực tiếp trong cùng ứng dụng Android (`AdminActivity` 5 tab: Tổng quan, Tài khoản, Kỹ năng, Báo cáo, Cấu hình & Nhật ký). |
+| **Tầng dữ liệu & MVVM** | `app/src/main/java/com/ute/co_study/{data,model,repository,viewmodel}/` | Room Database `costudy_database.db` (12 bảng Offline Cache, Migration `1→2→3→4`), tầng `data/remote/` (Retrofit 2 + Supabase PostgREST + Storage + Realtime WebSocket), `CoStudyApplication`, Repository RBAC và ViewModel. |
+| **Cơ sở dữ liệu SQL** | `sql/supabase_schema.sql`, `sql/supabase_seed.sql`, `sql/costudy_database.sql` | Kịch bản **PostgreSQL Supabase** 12 bảng (khóa ngoại, chỉ mục, Realtime, Storage bucket `costudy-media`) + dữ liệu mẫu khởi tạo 1 lần, kèm bản SQLite đối chiếu Room v4. |
+| **Thiết kế tham chiếu** | `figma/` | 82 màn hình thiết kế tham chiếu chia 3 vai trò (`01_Nguoi_dung`, `02_Kiem_duyet_vien`, `03_Admin`). |
+
+### Cách 1: Chạy trực tiếp trên Android Studio (Khuyên dùng)
+1. Giải nén gói mã nguồn (thư mục `Co-Study/`).
+2. Mở **Android Studio** → **File → Open...** → chọn thư mục `Co-Study/`.
+3. Chờ **Gradle Sync** hoàn tất (Android Studio tự động tạo `local.properties` theo đường dẫn Android SDK trên máy).
+4. Chọn module `app`, chọn thiết bị/máy ảo (API 24+) và nhấn **Run (Shift + F10)**.
+5. Ứng dụng **tự động khởi tạo Room Database (`costudy_database.db`) và nạp dữ liệu mẫu khi mở lần đầu** — **không cần cài đặt máy chủ CSDL hay import SQL thủ công**.
+
+### Cách 2: Biên dịch và cài đặt bằng dòng lệnh Gradle (Windows PowerShell)
+```powershell
+# Biên dịch tệp cài đặt APK Debug (app/build/outputs/apk/debug/app-debug.apk)
+.\gradlew.bat :app:assembleDebug
+
+# Cài đặt trực tiếp lên máy ảo hoặc thiết bị đang kết nối adb
+.\gradlew.bat :app:installDebug
+```
+
+### Cấu hình CSDL dùng chung trên Supabase cho 3 máy (Miễn phí)
+1. Tạo 1 Project miễn phí trên [Supabase](https://supabase.com) (khuyên chọn Region `ap-southeast-1` Singapore).
+2. Mở **SQL Editor → New query** và chạy lần lượt 2 tệp:
+   - `sql/supabase_schema.sql` (tạo 12 bảng PostgreSQL, khóa ngoại, chỉ mục, bật Supabase Realtime và tạo bucket ảnh `costudy-media`).
+   - `sql/supabase_seed.sql` (nạp idempotent 30 tài khoản mẫu, 15 kỹ năng, buổi học chuỗi 4 ngày, tin nhắn, báo cáo và minh chứng kỹ năng).
+3. Vào **Project Settings → API** lấy `Project URL` và `Publishable / anon key`, sau đó thêm 2 dòng vào tệp `local.properties` (hoặc tạo `supabase.properties` theo mẫu `supabase.properties.example` — cả 2 tệp đều nằm trong `.gitignore`):
+   ```properties
+   SUPABASE_URL=https://<project-ref>.supabase.co
+   SUPABASE_ANON_KEY=<publishable_hoac_anon_key>
+   ```
+4. Biên dịch 1 tệp `app-debug.apk` duy nhất rồi cài lên cả **3 thiết bị** (Máy 1 đăng nhập `anh@costudy.local`, Máy 2 đăng nhập `mod@costudy.local`, Máy 3 đăng nhập `admin@costudy.local`). Khi màn Đăng nhập hiện nhãn **`● CSDL dùng chung Supabase · Trực tuyến (Realtime)`**, cả 3 máy đã đồng bộ chung dữ liệu và hình ảnh theo thời gian thực.
+
+> **Lưu ý bảo mật cho bản đồ án:** Tệp `sql/supabase_schema.sql` thiết lập policy mở cho `anon` trên 12 bảng học tập và bucket `costudy-media` để giữ nguyên 30 tài khoản mẫu `@costudy.local` cùng kiểm soát quyền RBAC tại `CoStudyRepository`. Khi triển khai thực tế cần kết hợp **Supabase Auth JWT**, chính sách **RLS chi tiết theo `auth.uid()` / `app_metadata.role`** và băm mật khẩu (`bcrypt`/`Argon2`).
+
+### Đối chiếu cơ sở dữ liệu cục bộ (`sql/costudy_database.sql`)
+- Nếu cần kiểm tra độc lập cấu trúc 12 bảng và dữ liệu mẫu, có thể mở và chạy trực tiếp tệp `sql/costudy_database.sql` trên **DB Browser for SQLite**, **DBeaver**, **DataGrip** hoặc lệnh `sqlite3 costudy_demo.db < sql/costudy_database.sql`.
 
 ### Kho dữ liệu mẫu (lưu bền vững trong Room `costudy_database.db`)
 
@@ -79,9 +124,9 @@ Tất cả tài khoản mẫu dùng chung mật khẩu **`123456`** (4 tài kho�
 | **Bài 5 — Tương tác người dùng** | Tìm kiếm thời gian thực (`doAfterTextChanged`), bộ lọc gợi ý bỏ dấu tiếng Việt cho ComboBox, lọc bằng `ChipGroup`, kiểm tra dữ liệu đầu vào trước khi đóng Dialog/BottomSheet, `Toast`, `AlertDialog`, `DatePickerDialog`, `TimePickerDialog`. |
 | **Bài 7 — Fragment & MVVM** | `FragmentContainerView`, kiểm tra `if (savedInstanceState == null)`, `setReorderingAllowed(true)`, `addToBackStack(null)`, Backing Property `_binding = null` trong `onDestroyView()`, **Fragment Result API** (`setFragmentResult` / `setFragmentResultListener`), không tạo constructor có tham số cho Fragment, chia sẻ ViewModel qua `activityViewModels()`. |
 | **Bài 8 — RecyclerView & ListAdapter** | `RecyclerView` + `ViewHolder` (ViewBinding) + `LinearLayoutManager`, `ListAdapter` + `DiffUtil.ItemCallback` + `submitList()`, Lambda Callback, trạng thái tải/lỗi/rỗng, `FloatingActionButton`, tách hoàn toàn `RecyclerView` khỏi `ScrollView` dọc. |
-| **Bài 9 — Room Database & MVVM** | 3 trụ cột Room (`@Entity` 12 bảng có `ForeignKey` & `Index`, `@Dao` với `suspend fun` & `Flow`, `@Database` Singleton + `MIGRATION_1_2`, `MIGRATION_2_3` & `MIGRATION_3_4`), KSP Compiler, **Internal Storage** (`filesDir`) lưu ảnh đại diện và ảnh minh chứng kỹ năng, luồng một chiều UDF (`View → ViewModel → Repository → DAO`), `CoStudyViewModelFactory`, `asLiveData(Dispatchers.IO)` + `observe(viewLifecycleOwner)` và `viewModelScope.launch(Dispatchers.IO)`. |
+| **Bài 9 — Room Database, REST API (Retrofit 2) & MVVM** | 3 trụ cột Room (`@Entity` 12 bảng có `ForeignKey` & `Index`, `@Dao` với `@Upsert`/`suspend fun`/`Flow`, `@Database` Singleton + `MIGRATION_1_2`, `MIGRATION_2_3` & `MIGRATION_3_4`), **Retrofit 2 + OkHttp + Gson** gọi Supabase PostgREST & Storage API, **Supabase Realtime WebSocket** đồng bộ < 1 giây giữa 3 máy, **Coil** tải & cache ảnh đại diện/minh chứng, luồng một chiều UDF (`View → ViewModel → Repository → Room/Supabase`), `CoStudyApplication`, `asLiveData(Dispatchers.IO)` và `viewModelScope.launch(Dispatchers.IO)`. |
 
-> **Lưu ý về REST API / Retrofit 2 (Bài 9):** Dự án chạy hoàn toàn ngoại tuyến bằng Room Database trên thiết bị nên không khai báo thêm thư viện Retrofit 2 thừa.
+> **Chế độ dự phòng Offline-First:** Nếu chưa cấu hình `SUPABASE_URL`/`SUPABASE_ANON_KEY` trong `local.properties`, ứng dụng tự động vận hành ở chế độ Room cục bộ thuần túy; khi đã cấu hình Supabase, Room đóng vai trò **Offline Cache (Single Source of Truth)** giúp xem mượt dữ liệu khi mất mạng và tự đồng bộ lại ngay khi có Internet.
 
 ---
 
@@ -107,7 +152,8 @@ Tất cả tài khoản mẫu dùng chung mật khẩu **`123456`** (4 tài kho�
   - `admin/`: `AdminActivity`, `AdminHomeFragment`, `AdminAccountsFragment`, `AdminAccountDetailFragment`, `AdminSkillsFragment`, `SkillDialogFragment`, `AdminConfigFragment`, `AdminJournalFragment`, `AdminProfileFragment`.
   - `adapter/`: `CourseAdapters.kt` (`PartnerListAdapter`, `ConversationListAdapter`, `CardListAdapter`, `AdminAccountAdapter`, `SessionListAdapter`, `ChatMessageAdapter`).
 
-Các ảnh thiết kế tham khảo trong thư mục `figma/` được giữ nguyên để đối chiếu giao diện. Báo cáo học phần (Word & PDF) được lưu tại thư mục `docs/` (`Bao_cao_Co_Study_UTE_UDN.docx` và `Bao_cao_Co_Study_UTE_UDN.pdf`).
+- Tệp `sql/costudy_database.sql` chứa kịch bản SQLite DDL 12 bảng (đồng bộ Room `version = 4`) và dữ liệu mẫu tham chiếu.
+- Các ảnh thiết kế tham khảo trong thư mục `figma/` (82 màn hình chia 3 vai trò) được giữ nguyên để đối chiếu giao diện.
 
 ---
 

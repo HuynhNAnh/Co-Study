@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Upsert
 import com.ute.co_study.model.Account
 import com.ute.co_study.model.AuditLog
 import com.ute.co_study.model.ChatMessage
@@ -193,4 +194,184 @@ interface CoStudyDao {
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertAuditLog(log: AuditLog): Long
+
+    // 4. Thao tác @Upsert an toàn khóa ngoại (KHÔNG kích hoạt ON DELETE CASCADE) phục vụ đồng bộ Supabase -> Room
+    @Upsert
+    suspend fun upsertAccount(account: Account)
+
+    @Upsert
+    suspend fun upsertAccounts(items: List<Account>)
+
+    @Upsert
+    suspend fun upsertSkill(skill: Skill)
+
+    @Upsert
+    suspend fun upsertSkills(items: List<Skill>)
+
+    @Upsert
+    suspend fun upsertConnection(connection: Connection)
+
+    @Upsert
+    suspend fun upsertConnections(items: List<Connection>)
+
+    @Upsert
+    suspend fun upsertSession(session: StudySession)
+
+    @Upsert
+    suspend fun upsertSessions(items: List<StudySession>)
+
+    @Upsert
+    suspend fun upsertMessage(message: ChatMessage)
+
+    @Upsert
+    suspend fun upsertMessages(items: List<ChatMessage>)
+
+    @Upsert
+    suspend fun upsertReport(report: Report)
+
+    @Upsert
+    suspend fun upsertReports(items: List<Report>)
+
+    @Upsert
+    suspend fun upsertReportHistory(history: ReportHistory)
+
+    @Upsert
+    suspend fun upsertReportHistories(items: List<ReportHistory>)
+
+    @Upsert
+    suspend fun upsertSkillProof(proof: SkillProof)
+
+    @Upsert
+    suspend fun upsertSkillProofs(items: List<SkillProof>)
+
+    @Upsert
+    suspend fun upsertModerationNotification(notification: ModerationNotification)
+
+    @Upsert
+    suspend fun upsertModerationNotifications(items: List<ModerationNotification>)
+
+    @Upsert
+    suspend fun upsertReview(review: Review)
+
+    @Upsert
+    suspend fun upsertReviews(items: List<Review>)
+
+    @Upsert
+    suspend fun upsertSystemConfigs(items: List<SystemConfig>)
+
+    @Upsert
+    suspend fun upsertAuditLog(log: AuditLog)
+
+    @Upsert
+    suspend fun upsertAuditLogs(items: List<AuditLog>)
+
+    // 5. Truy vấn ID và xóa có chọn lọc phục vụ đồng bộ snapshot giữa 3 máy
+    @Query("SELECT id FROM accounts")
+    suspend fun getAllAccountIds(): List<Long>
+
+    @Query("DELETE FROM accounts WHERE id IN (:ids)")
+    suspend fun deleteAccountsByIds(ids: List<Long>)
+
+    @Query("SELECT id FROM skills")
+    suspend fun getAllSkillIds(): List<Long>
+
+    @Query("DELETE FROM skills WHERE id IN (:ids)")
+    suspend fun deleteSkillsByIds(ids: List<Long>)
+
+    @Query("SELECT id FROM connections")
+    suspend fun getAllConnectionIds(): List<Long>
+
+    @Query("DELETE FROM connections WHERE id IN (:ids)")
+    suspend fun deleteConnectionsByIds(ids: List<Long>)
+
+    @Query("SELECT id FROM sessions")
+    suspend fun getAllSessionIds(): List<Long>
+
+    @Query("DELETE FROM sessions WHERE id IN (:ids)")
+    suspend fun deleteSessionsByIds(ids: List<Long>)
+
+    @Query("SELECT id FROM messages")
+    suspend fun getAllMessageIds(): List<Long>
+
+    @Query("DELETE FROM messages WHERE id IN (:ids)")
+    suspend fun deleteMessagesByIds(ids: List<Long>)
+
+    @Query("SELECT id FROM reports")
+    suspend fun getAllReportIds(): List<Long>
+
+    @Query("DELETE FROM reports WHERE id IN (:ids)")
+    suspend fun deleteReportsByIds(ids: List<Long>)
+
+    @Query("SELECT id FROM report_history")
+    suspend fun getAllReportHistoryIds(): List<Long>
+
+    @Query("DELETE FROM report_history WHERE id IN (:ids)")
+    suspend fun deleteReportHistoriesByIds(ids: List<Long>)
+
+    @Query("SELECT id FROM skill_proofs")
+    suspend fun getAllSkillProofIds(): List<Long>
+
+    @Query("DELETE FROM skill_proofs WHERE id IN (:ids)")
+    suspend fun deleteSkillProofsByIds(ids: List<Long>)
+
+    @Query("SELECT id FROM moderation_notifications")
+    suspend fun getAllModerationNotificationIds(): List<Long>
+
+    @Query("DELETE FROM moderation_notifications WHERE id IN (:ids)")
+    suspend fun deleteModerationNotificationsByIds(ids: List<Long>)
+
+    @Query("SELECT id FROM reviews")
+    suspend fun getAllReviewIds(): List<Long>
+
+    @Query("DELETE FROM reviews WHERE id IN (:ids)")
+    suspend fun deleteReviewsByIds(ids: List<Long>)
+
+    @Query("SELECT id FROM system_config")
+    suspend fun getAllSystemConfigIds(): List<Long>
+
+    @Query("DELETE FROM system_config WHERE id IN (:ids)")
+    suspend fun deleteSystemConfigsByIds(ids: List<Long>)
+
+    @Query("SELECT id FROM audit_logs")
+    suspend fun getAllAuditLogIds(): List<Long>
+
+    @Query("DELETE FROM audit_logs WHERE id IN (:ids)")
+    suspend fun deleteAuditLogsByIds(ids: List<Long>)
+
+    // 6. Xóa sạch cache cục bộ theo thứ tự con -> cha khi khởi tạo lần đầu từ DB offline cũ sang Supabase
+    @Query("DELETE FROM reviews")
+    suspend fun clearReviews()
+
+    @Query("DELETE FROM report_history")
+    suspend fun clearReportHistory()
+
+    @Query("DELETE FROM connections")
+    suspend fun clearConnections()
+
+    @Query("DELETE FROM sessions")
+    suspend fun clearSessions()
+
+    @Query("DELETE FROM messages")
+    suspend fun clearMessages()
+
+    @Query("DELETE FROM reports")
+    suspend fun clearReports()
+
+    @Query("DELETE FROM skill_proofs")
+    suspend fun clearSkillProofs()
+
+    @Query("DELETE FROM moderation_notifications")
+    suspend fun clearModerationNotifications()
+
+    @Query("DELETE FROM audit_logs")
+    suspend fun clearAuditLogs()
+
+    @Query("DELETE FROM skills")
+    suspend fun clearSkills()
+
+    @Query("DELETE FROM system_config")
+    suspend fun clearSystemConfig()
+
+    @Query("DELETE FROM accounts")
+    suspend fun clearAccounts()
 }

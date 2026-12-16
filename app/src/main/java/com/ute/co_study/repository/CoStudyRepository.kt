@@ -1,6 +1,12 @@
 package com.ute.co_study.repository
 
+import androidx.room.withTransaction
 import com.ute.co_study.data.CoStudyDao
+import com.ute.co_study.data.CoStudyDatabase
+import com.ute.co_study.data.remote.SupabaseRemoteDataSource
+import com.ute.co_study.data.remote.SupabaseSyncManager
+import com.ute.co_study.data.remote.SyncState
+import com.ute.co_study.data.remote.SyncStatus
 import com.ute.co_study.model.Account
 import com.ute.co_study.model.AuditLog
 import com.ute.co_study.model.ChatMessage
@@ -21,10 +27,23 @@ import com.ute.co_study.model.SkillProofStatus
 import com.ute.co_study.model.StudySession
 import com.ute.co_study.model.SystemConfig
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.io.File
 
-class CoStudyRepository(private val dao: CoStudyDao) {
+class CoStudyRepository(
+    private val dao: CoStudyDao,
+    private val database: CoStudyDatabase? = null,
+    private val remote: SupabaseRemoteDataSource? = null,
+    private val syncManager: SupabaseSyncManager? = null
+) {
+
+    val isRemoteEnabled: Boolean
+        get() = remote != null
+
+    val syncState: Flow<SyncState> =
+        syncManager?.syncState ?: flowOf(SyncState(status = SyncStatus.OFFLINE_LOCAL))
 
     val allAccounts: Flow<List<Account>> = dao.getAllAccounts()
     val allSkills: Flow<List<Skill>> = dao.getAllSkills()
@@ -46,15 +65,55 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         return dao.getReportHistory(reportId)
     }
 
+    suspend fun syncFromRemote(forceReset: Boolean = false): Result<Unit> {
+        return syncManager?.syncAllFromRemote(forceReset) ?: Result.success(Unit)
+    }
+
+    private suspend fun runInLocalTransaction(block: suspend () -> Unit) {
+        val db = database
+        if (db != null) {
+            db.withTransaction { block() }
+        } else {
+            block()
+        }
+    }
+
+    private suspend fun uploadImageIfNeeded(
+        folder: String,
+        actorId: Long,
+        path: String
+    ): String {
+        val trimmed = path.trim()
+        if (trimmed.isEmpty()) return ""
+        if (trimmed.startsWith("http://", ignoreCase = true) ||
+            trimmed.startsWith("https://", ignoreCase = true)
+        ) {
+            return trimmed
+        }
+        val remoteSource = remote ?: return trimmed
+        val localFile = File(trimmed)
+        if (!localFile.exists() || localFile.length() == 0L) return trimmed
+        val fileName = "${folder}_${actorId}_${System.currentTimeMillis()}.jpg"
+        return remoteSource.uploadImage(folder = folder, fileName = fileName, localFile = localFile)
+    }
+
     suspend fun seedDefaultDataIfEmpty() = seedMutex.withLock {
+        if (remote != null) {
+            syncManager?.syncAllFromRemote()
+            return@withLock
+        }
         seedDefaultDataWithoutLock()
     }
 
     /**
-     * Đảm bảo kho dữ liệu mẫu đầy đủ (~30 tài khoản, 15 kỹ năng, kết nối, buổi học, tin nhắn, đánh giá)
-     * được nạp idempotent vào Room trên máy mà không ghi đè dữ liệu người dùng đã chỉnh sửa.
+     * Ở chế độ dùng chung Supabase: đồng bộ dữ liệu chung từ PostgreSQL về Room cache.
+     * Ở chế độ cục bộ / test: nạp idempotent kho 30 tài khoản & dữ liệu mẫu vào Room.
      */
     suspend fun ensureSampleCatalogData() = seedMutex.withLock {
+        if (remote != null) {
+            syncManager?.syncAllFromRemote()
+            return@withLock
+        }
         seedDefaultDataWithoutLock()
         ensureSampleAccountsAndSkillsWithoutLock()
         ensureSampleLearnerInteractionsWithoutLock()
@@ -138,8 +197,16 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         return dao.getPendingSkillProof(anh.id, "Room Database")?.id ?: 0L
     }
 
-    // Tạo thêm dữ liệu mẫu cho màn Kiểm duyệt (tách học viên Chi riêng để không đụng luồng Anh - Bình)
+    // Tạo thêm dữ liệu mẫu cho màn Kiểm duyệt (ở chế độ Supabase chỉ đồng bộ dữ liệu dùng chung)
     suspend fun ensureModeratorDemoData() = seedMutex.withLock {
+        if (remote != null) {
+            val result = syncManager?.syncAllFromRemote()
+            if (result != null && result.isFailure && dao.getAccountCount() == 0) {
+                throw result.exceptionOrNull()
+                    ?: IllegalStateException(SupabaseRemoteDataSource.NETWORK_ERROR_MESSAGE)
+            }
+            return@withLock
+        }
         seedDefaultDataWithoutLock()
 
         val anh = dao.getAccountByEmail("anh@costudy.local")?.let { currentAnh ->
@@ -1581,8 +1648,23 @@ class CoStudyRepository(private val dao: CoStudyDao) {
     }
 
     suspend fun login(email: String, password: String): Account {
-        seedDefaultDataIfEmpty()
         val normalizedEmail = email.trim().lowercase()
+        val remoteSource = remote
+        if (remoteSource != null) {
+            val remoteAccount = remoteSource.getAccountByEmail(normalizedEmail)
+                ?: throw IllegalArgumentException("Email hoặc mật khẩu không đúng")
+            if (remoteAccount.password != password) {
+                throw IllegalArgumentException("Email hoặc mật khẩu không đúng")
+            }
+            if (remoteAccount.blocked) {
+                throw IllegalStateException("Tài khoản đã bị Quản trị viên khóa")
+            }
+            syncManager?.syncAllFromRemote()
+            dao.upsertAccount(remoteAccount)
+            return remoteAccount
+        }
+
+        seedDefaultDataIfEmpty()
         val account = dao.login(normalizedEmail, password)
             ?: throw IllegalArgumentException("Email hoặc mật khẩu không đúng")
         if (account.blocked) {
@@ -1592,7 +1674,6 @@ class CoStudyRepository(private val dao: CoStudyDao) {
     }
 
     suspend fun registerLearner(fullName: String, email: String, password: String): Account {
-        seedDefaultDataIfEmpty()
         val cleanName = fullName.trim()
         val cleanEmail = email.trim().lowercase()
         require(cleanName.isNotEmpty()) { "Họ tên không được để trống" }
@@ -1605,15 +1686,39 @@ class CoStudyRepository(private val dao: CoStudyDao) {
             fullName = cleanName,
             role = Role.LEARNER
         )
+
+        val remoteSource = remote
+        if (remoteSource != null) {
+            val existing = remoteSource.getAccountByEmail(cleanEmail)
+            require(existing == null) { "Địa chỉ email này đã được đăng ký" }
+            val created = remoteSource.insertAccount(newAccount)
+            dao.upsertAccount(created)
+            return created
+        }
+
+        seedDefaultDataIfEmpty()
         val id = dao.insertAccount(newAccount)
         return newAccount.copy(id = id)
     }
 
     private suspend fun requireActiveActor(actorId: Long): Account {
-        val account = dao.getAccountById(actorId)
-            ?: throw IllegalStateException("Không tìm thấy tài khoản đang đăng nhập")
+        val remoteSource = remote
+        val account = if (remoteSource != null) {
+            remoteSource.getAccountById(actorId)?.also { dao.upsertAccount(it) }
+        } else {
+            dao.getAccountById(actorId)
+        } ?: throw IllegalStateException("Không tìm thấy tài khoản đang đăng nhập")
         require(!account.blocked) { "Tài khoản đã bị khóa" }
         return account
+    }
+
+    private suspend fun findConnectionBetweenRemoteOrLocal(userA: Long, userB: Long): Connection? {
+        val remoteSource = remote ?: return dao.getConnectionBetween(userA, userB)
+        val allRemote = remoteSource.getAllConnections()
+        return allRemote.firstOrNull {
+            (it.senderId == userA && it.recipientId == userB) ||
+                (it.senderId == userB && it.recipientId == userA)
+        }
     }
 
     suspend fun updateProfile(
@@ -1646,15 +1751,26 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         } else {
             shareSkills.trim()
         }
-        dao.updateAccount(
-            actor.copy(
-                fullName = fullName.trim(),
-                bio = bio.trim(),
-                shareSkills = normalizedShare,
-                learnSkills = learnSkills.trim(),
-                avatarPath = avatarPath
-            )
+
+        val resolvedAvatar = uploadImageIfNeeded(
+            folder = "avatars",
+            actorId = actorId,
+            path = avatarPath
         )
+        val updated = actor.copy(
+            fullName = fullName.trim(),
+            bio = bio.trim(),
+            shareSkills = normalizedShare,
+            learnSkills = learnSkills.trim(),
+            avatarPath = resolvedAvatar
+        )
+        val remoteSource = remote
+        if (remoteSource != null) {
+            val saved = remoteSource.updateAccount(updated)
+            dao.upsertAccount(saved)
+        } else {
+            dao.updateAccount(updated)
+        }
     }
 
     suspend fun submitSkillProof(
@@ -1679,7 +1795,18 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         require(existingShare.none { it.equals(canonicalSkill, ignoreCase = true) }) {
             "Kỹ năng \"$canonicalSkill\" đã có trong danh sách chia sẻ của bạn"
         }
-        require(dao.getPendingSkillProof(actorId, canonicalSkill) == null) {
+
+        val remoteSource = remote
+        val hasPending = if (remoteSource != null) {
+            remoteSource.getAllSkillProofs().any {
+                it.learnerId == actorId &&
+                    it.skillName.equals(canonicalSkill, ignoreCase = true) &&
+                    it.status == SkillProofStatus.PENDING
+            }
+        } else {
+            dao.getPendingSkillProof(actorId, canonicalSkill) != null
+        }
+        require(!hasPending) {
             "Bạn đã gửi minh chứng cho kỹ năng \"$canonicalSkill\" và đang chờ Kiểm duyệt viên xác nhận"
         }
 
@@ -1691,17 +1818,42 @@ class CoStudyRepository(private val dao: CoStudyDao) {
             "Vui lòng nhập mô tả bằng chứng hoặc chọn ảnh minh chứng"
         }
 
-        val proofId = dao.insertSkillProof(
-            SkillProof(
-                learnerId = actorId,
-                skillName = canonicalSkill,
-                title = cleanTitle,
-                evidenceDetail = cleanDetail.ifBlank { "Học viên đã đính kèm ảnh minh chứng từ thiết bị." },
-                attachmentPath = cleanAttachment,
-                status = SkillProofStatus.PENDING,
-                createdAt = System.currentTimeMillis()
-            )
+        val resolvedAttachment = uploadImageIfNeeded(
+            folder = "skill-proofs",
+            actorId = actorId,
+            path = cleanAttachment
         )
+        val now = System.currentTimeMillis()
+        val newProof = SkillProof(
+            learnerId = actorId,
+            skillName = canonicalSkill,
+            title = cleanTitle,
+            evidenceDetail = cleanDetail.ifBlank { "Học viên đã đính kèm ảnh minh chứng từ thiết bị." },
+            attachmentPath = resolvedAttachment,
+            status = SkillProofStatus.PENDING,
+            createdAt = now
+        )
+
+        if (remoteSource != null) {
+            val savedProof = remoteSource.insertSkillProof(newProof)
+            val savedNotif = remoteSource.insertModerationNotification(
+                ModerationNotification(
+                    title = "Minh chứng kỹ năng mới #${savedProof.id}",
+                    message = "${actor.fullName} gửi minh chứng kỹ năng $canonicalSkill đang chờ xác nhận.",
+                    targetType = NotificationTargetType.SKILL_PROOF,
+                    targetId = savedProof.id,
+                    isRead = false,
+                    createdAt = now
+                )
+            )
+            runInLocalTransaction {
+                dao.upsertSkillProof(savedProof)
+                dao.upsertModerationNotification(savedNotif)
+            }
+            return savedProof.id
+        }
+
+        val proofId = dao.insertSkillProof(newProof)
         dao.insertModerationNotification(
             ModerationNotification(
                 title = "Minh chứng kỹ năng mới #$proofId",
@@ -1709,7 +1861,7 @@ class CoStudyRepository(private val dao: CoStudyDao) {
                 targetType = NotificationTargetType.SKILL_PROOF,
                 targetId = proofId,
                 isRead = false,
-                createdAt = System.currentTimeMillis()
+                createdAt = now
             )
         )
         return proofId
@@ -1721,27 +1873,41 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         require(sender.role == Role.LEARNER && recipient.role == Role.LEARNER && senderId != recipientId) {
             "Chỉ học viên mới có thể gửi lời mời kết nối cho nhau"
         }
-        require(dao.getConnectionBetween(senderId, recipientId) == null) {
+        require(findConnectionBetweenRemoteOrLocal(senderId, recipientId) == null) {
             "Đã có lời mời hoặc kết nối với bạn học này"
         }
-        dao.insertConnection(Connection(senderId = senderId, recipientId = recipientId))
+        val newConnection = Connection(senderId = senderId, recipientId = recipientId)
+        val remoteSource = remote
+        if (remoteSource != null) {
+            val saved = remoteSource.insertConnection(newConnection)
+            dao.upsertConnection(saved)
+        } else {
+            dao.insertConnection(newConnection)
+        }
     }
 
     suspend fun respondConnection(actorId: Long, partnerId: Long, accept: Boolean) {
         requireActiveActor(actorId)
-        val connection = dao.getConnectionBetween(actorId, partnerId)
+        val connection = findConnectionBetweenRemoteOrLocal(actorId, partnerId)
             ?: throw IllegalStateException("Không tìm thấy lời mời kết nối")
         require(connection.recipientId == actorId && connection.status == ConnectionStatus.PENDING) {
             "Bạn không có quyền xử lý lời mời này"
         }
         val nextStatus = if (accept) ConnectionStatus.ACCEPTED else ConnectionStatus.DECLINED
-        dao.updateConnection(connection.copy(status = nextStatus))
+        val updated = connection.copy(status = nextStatus)
+        val remoteSource = remote
+        if (remoteSource != null) {
+            val saved = remoteSource.updateConnection(updated)
+            dao.upsertConnection(saved)
+        } else {
+            dao.updateConnection(updated)
+        }
     }
 
     private suspend fun requireConnected(actorId: Long, partnerId: Long) {
         requireActiveActor(actorId)
         requireActiveActor(partnerId)
-        val connection = dao.getConnectionBetween(actorId, partnerId)
+        val connection = findConnectionBetweenRemoteOrLocal(actorId, partnerId)
         require(connection?.status == ConnectionStatus.ACCEPTED) {
             "Cần chấp nhận kết nối trước khi thực hiện thao tác này"
         }
@@ -1750,13 +1916,18 @@ class CoStudyRepository(private val dao: CoStudyDao) {
     suspend fun sendMessage(senderId: Long, recipientId: Long, content: String) {
         requireConnected(senderId, recipientId)
         require(content.isNotBlank()) { "Tin nhắn không được để trống" }
-        dao.insertMessage(
-            ChatMessage(
-                senderId = senderId,
-                recipientId = recipientId,
-                content = content.trim()
-            )
+        val newMessage = ChatMessage(
+            senderId = senderId,
+            recipientId = recipientId,
+            content = content.trim()
         )
+        val remoteSource = remote
+        if (remoteSource != null) {
+            val saved = remoteSource.insertMessage(newMessage)
+            dao.upsertMessage(saved)
+        } else {
+            dao.insertMessage(newMessage)
+        }
     }
 
     suspend fun proposeSession(
@@ -1768,27 +1939,42 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         place: String
     ) {
         requireConnected(ownerId, partnerId)
-        val minMinutes = dao.getSystemConfigOnce()?.minStudyMinutes ?: 15
+        val remoteSource = remote
+        val config = if (remoteSource != null) {
+            remoteSource.getSystemConfigOnce()?.also { dao.upsertSystemConfig(it) }
+                ?: dao.getSystemConfigOnce()
+        } else {
+            dao.getSystemConfigOnce()
+        }
+        val minMinutes = config?.minStudyMinutes ?: 15
         require(subject.isNotBlank() && place.isNotBlank()) { "Vui lòng nhập chủ đề và địa điểm" }
         require(minutes in minMinutes..480) { "Thời lượng buổi học phải từ $minMinutes đến 480 phút" }
         require(startAt > System.currentTimeMillis()) { "Thời gian bắt đầu phải ở tương lai" }
 
-        dao.insertSession(
-            StudySession(
-                ownerId = ownerId,
-                partnerId = partnerId,
-                subject = subject.trim(),
-                startAt = startAt,
-                minutes = minutes,
-                place = place.trim()
-            )
+        val newSession = StudySession(
+            ownerId = ownerId,
+            partnerId = partnerId,
+            subject = subject.trim(),
+            startAt = startAt,
+            minutes = minutes,
+            place = place.trim()
         )
+        if (remoteSource != null) {
+            val saved = remoteSource.insertSession(newSession)
+            dao.upsertSession(saved)
+        } else {
+            dao.insertSession(newSession)
+        }
     }
 
     suspend fun updateSessionStatus(actorId: Long, sessionId: Long, action: String) {
         requireActiveActor(actorId)
-        val session = dao.getSessionById(sessionId)
-            ?: throw IllegalStateException("Không tìm thấy buổi học")
+        val remoteSource = remote
+        val session = (if (remoteSource != null) {
+            remoteSource.getSessionById(sessionId)
+        } else {
+            dao.getSessionById(sessionId)
+        }) ?: throw IllegalStateException("Không tìm thấy buổi học")
         require(actorId == session.ownerId || actorId == session.partnerId) {
             "Bạn không thuộc buổi học này"
         }
@@ -1814,26 +2000,40 @@ class CoStudyRepository(private val dao: CoStudyDao) {
             }
             else -> throw IllegalArgumentException("Thao tác không hợp lệ")
         }
-        dao.updateSession(session.copy(status = nextStatus))
+        val updated = session.copy(status = nextStatus)
+        if (remoteSource != null) {
+            val saved = remoteSource.updateSession(updated)
+            dao.upsertSession(saved)
+        } else {
+            dao.updateSession(updated)
+        }
     }
 
     suspend fun submitReview(authorId: Long, sessionId: Long, stars: Int, comment: String) {
         requireActiveActor(authorId)
-        val session = dao.getSessionById(sessionId)
-            ?: throw IllegalStateException("Không tìm thấy buổi học")
+        val remoteSource = remote
+        val session = (if (remoteSource != null) {
+            remoteSource.getSessionById(sessionId)
+        } else {
+            dao.getSessionById(sessionId)
+        }) ?: throw IllegalStateException("Không tìm thấy buổi học")
         require(authorId == session.ownerId || authorId == session.partnerId) {
             "Bạn không thuộc buổi học này"
         }
         require(session.status == SessionStatus.COMPLETED) { "Chỉ đánh giá buổi học đã hoàn thành" }
         require(stars in 1..5 && comment.isNotBlank()) { "Chọn 1–5 sao và nhập nhận xét" }
-        dao.insertReview(
-            Review(
-                sessionId = sessionId,
-                authorId = authorId,
-                stars = stars,
-                comment = comment.trim()
-            )
+        val newReview = Review(
+            sessionId = sessionId,
+            authorId = authorId,
+            stars = stars,
+            comment = comment.trim()
         )
+        if (remoteSource != null) {
+            val saved = remoteSource.insertReview(newReview)
+            dao.upsertReview(saved)
+        } else {
+            dao.insertReview(newReview)
+        }
     }
 
     suspend fun createReport(authorId: Long, targetId: Long, reason: String) {
@@ -1841,13 +2041,30 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         requireActiveActor(targetId)
         require(authorId != targetId) { "Không thể tự báo cáo chính mình" }
         require(reason.isNotBlank()) { "Vui lòng nhập lý do báo cáo" }
-        val reportId = dao.insertReport(
-            Report(
-                authorId = authorId,
-                targetId = targetId,
-                reason = reason.trim()
-            )
+        val newReport = Report(
+            authorId = authorId,
+            targetId = targetId,
+            reason = reason.trim()
         )
+        val remoteSource = remote
+        if (remoteSource != null) {
+            val savedReport = remoteSource.insertReport(newReport)
+            val savedNotif = remoteSource.insertModerationNotification(
+                ModerationNotification(
+                    title = "Báo cáo mới #${savedReport.id}",
+                    message = "${author.fullName} vừa gửi báo cáo vi phạm mới cần xem xét.",
+                    targetType = NotificationTargetType.REPORT,
+                    targetId = savedReport.id
+                )
+            )
+            runInLocalTransaction {
+                dao.upsertReport(savedReport)
+                dao.upsertModerationNotification(savedNotif)
+            }
+            return
+        }
+
+        val reportId = dao.insertReport(newReport)
         dao.insertModerationNotification(
             ModerationNotification(
                 title = "Báo cáo mới #$reportId",
@@ -1869,8 +2086,12 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         require(actor.role == Role.MODERATOR || actor.role == Role.ADMIN) {
             "Chỉ Kiểm duyệt viên hoặc Quản trị viên mới được xử lý báo cáo"
         }
-        val report = dao.getReportById(reportId)
-            ?: throw IllegalStateException("Không tìm thấy báo cáo")
+        val remoteSource = remote
+        val report = (if (remoteSource != null) {
+            remoteSource.getReportById(reportId)
+        } else {
+            dao.getReportById(reportId)
+        }) ?: throw IllegalStateException("Không tìm thấy báo cáo")
         require(report.status != ReportStatus.RESOLVED && report.status != ReportStatus.DISMISSED) {
             "Báo cáo này đã đóng"
         }
@@ -1919,45 +2140,60 @@ class CoStudyRepository(private val dao: CoStudyDao) {
 
         val cleanDecision = decision.trim()
         val effectiveAction = if (nextStatus == ReportStatus.RESOLVED) actionTaken else report.actionTaken
-        dao.updateReport(
-            report.copy(
-                status = nextStatus,
-                decision = "${actor.fullName}: $cleanDecision",
-                actionTaken = effectiveAction
-            )
+        val updatedReport = report.copy(
+            status = nextStatus,
+            decision = "${actor.fullName}: $cleanDecision",
+            actionTaken = effectiveAction
         )
-        if (actor.role == Role.ADMIN) {
-            dao.insertAuditLog(
-                AuditLog(
-                    actorId = actor.id,
-                    actorName = actor.fullName,
-                    action = "Xử lý báo cáo ($nextStatus)",
-                    targetLabel = "Báo cáo #${report.id}",
-                    reason = cleanDecision
-                )
-            )
-        }
-        dao.insertReportHistory(
-            ReportHistory(
-                reportId = reportId,
+        val historyEntry = ReportHistory(
+            reportId = reportId,
+            actorId = actor.id,
+            actorName = actor.fullName,
+            actorRole = actor.role,
+            status = nextStatus,
+            actionTaken = if (nextStatus == ReportStatus.RESOLVED) actionTaken else ModerationAction.NONE,
+            note = cleanDecision
+        )
+        val adminAuditEntry = if (actor.role == Role.ADMIN) {
+            AuditLog(
                 actorId = actor.id,
                 actorName = actor.fullName,
-                actorRole = actor.role,
-                status = nextStatus,
-                actionTaken = if (nextStatus == ReportStatus.RESOLVED) actionTaken else ModerationAction.NONE,
-                note = cleanDecision
+                action = "Xử lý báo cáo ($nextStatus)",
+                targetLabel = "Báo cáo #${report.id}",
+                reason = cleanDecision
             )
-        )
-        if (nextStatus == ReportStatus.ADMIN_NEED_INFO) {
-            dao.insertModerationNotification(
-                ModerationNotification(
-                    title = "Quản trị viên yêu cầu bổ sung hồ sơ #$reportId",
-                    message = "${actor.fullName}: $cleanDecision",
-                    targetType = NotificationTargetType.REPORT,
-                    targetId = reportId
-                )
-            )
+        } else {
+            null
         }
+        val returnNotifEntry = if (nextStatus == ReportStatus.ADMIN_NEED_INFO) {
+            ModerationNotification(
+                title = "Quản trị viên yêu cầu bổ sung hồ sơ #$reportId",
+                message = "${actor.fullName}: $cleanDecision",
+                targetType = NotificationTargetType.REPORT,
+                targetId = reportId
+            )
+        } else {
+            null
+        }
+
+        if (remoteSource != null) {
+            val savedReport = remoteSource.updateReport(updatedReport)
+            val savedAudit = adminAuditEntry?.let { remoteSource.insertAuditLog(it) }
+            val savedHistory = remoteSource.insertReportHistory(historyEntry)
+            val savedNotif = returnNotifEntry?.let { remoteSource.insertModerationNotification(it) }
+            runInLocalTransaction {
+                dao.upsertReport(savedReport)
+                savedAudit?.let { dao.upsertAuditLog(it) }
+                dao.upsertReportHistory(savedHistory)
+                savedNotif?.let { dao.upsertModerationNotification(it) }
+            }
+            return
+        }
+
+        dao.updateReport(updatedReport)
+        adminAuditEntry?.let { dao.insertAuditLog(it) }
+        dao.insertReportHistory(historyEntry)
+        returnNotifEntry?.let { dao.insertModerationNotification(it) }
     }
 
     suspend fun reviewSkillProof(actorId: Long, proofId: Long, approve: Boolean, note: String) {
@@ -1965,22 +2201,49 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         require(actor.role == Role.MODERATOR || actor.role == Role.ADMIN) {
             "Chỉ Kiểm duyệt viên hoặc Quản trị viên mới được duyệt minh chứng kỹ năng"
         }
-        val proof = dao.getSkillProofById(proofId)
-            ?: throw IllegalStateException("Không tìm thấy hồ sơ minh chứng kỹ năng")
+        val remoteSource = remote
+        val proof = (if (remoteSource != null) {
+            remoteSource.getSkillProofById(proofId)
+        } else {
+            dao.getSkillProofById(proofId)
+        }) ?: throw IllegalStateException("Không tìm thấy hồ sơ minh chứng kỹ năng")
         require(proof.status == SkillProofStatus.PENDING) {
             "Minh chứng kỹ năng này đã được xử lý trước đó"
         }
         require(note.isNotBlank()) { "Vui lòng nhập ghi chú kết quả duyệt" }
 
         val nextStatus = if (approve) SkillProofStatus.APPROVED else SkillProofStatus.REJECTED
-        dao.updateSkillProof(
-            proof.copy(
-                status = nextStatus,
-                reviewNote = note.trim(),
-                reviewedBy = actor.fullName
-            )
+        val updatedProof = proof.copy(
+            status = nextStatus,
+            reviewNote = note.trim(),
+            reviewedBy = actor.fullName
         )
 
+        if (remoteSource != null) {
+            val savedProof = remoteSource.updateSkillProof(updatedProof)
+            var savedLearner: Account? = null
+            if (approve) {
+                val learner = remoteSource.getAccountById(proof.learnerId)
+                if (learner != null) {
+                    val existingSkills = learner.shareSkills
+                        .split(",")
+                        .map { it.trim() }
+                        .filter { it.isNotEmpty() }
+                    val alreadyHas = existingSkills.any { it.equals(proof.skillName, ignoreCase = true) }
+                    if (!alreadyHas) {
+                        val updatedSkills = (existingSkills + proof.skillName).joinToString(", ")
+                        savedLearner = remoteSource.updateAccount(learner.copy(shareSkills = updatedSkills))
+                    }
+                }
+            }
+            runInLocalTransaction {
+                dao.upsertSkillProof(savedProof)
+                savedLearner?.let { dao.upsertAccount(it) }
+            }
+            return
+        }
+
+        dao.updateSkillProof(updatedProof)
         if (approve) {
             val learner = dao.getAccountById(proof.learnerId)
             if (learner != null) {
@@ -1998,18 +2261,31 @@ class CoStudyRepository(private val dao: CoStudyDao) {
     }
 
     suspend fun markNotificationRead(notificationId: Long) {
-        dao.markNotificationRead(notificationId)
+        val remoteSource = remote
+        if (remoteSource != null) {
+            remoteSource.markNotificationRead(notificationId)?.let { dao.upsertModerationNotification(it) }
+                ?: dao.markNotificationRead(notificationId)
+        } else {
+            dao.markNotificationRead(notificationId)
+        }
     }
 
     suspend fun markAllNotificationsRead() {
+        val remoteSource = remote
+        if (remoteSource != null) {
+            remoteSource.markAllNotificationsRead()
+        }
         dao.markAllNotificationsRead()
     }
 
     suspend fun returnReportToModerator(adminId: Long, reportId: Long, reason: String) {
         val admin = requireActiveActor(adminId)
         require(admin.role == Role.ADMIN) { "Chỉ Quản trị viên mới được trả báo cáo cho Kiểm duyệt" }
-        val report = dao.getReportById(reportId)
-            ?: throw IllegalStateException("Không tìm thấy báo cáo")
+        val report = (if (remote != null) {
+            remote.getReportById(reportId)
+        } else {
+            dao.getReportById(reportId)
+        }) ?: throw IllegalStateException("Không tìm thấy báo cáo")
         require(report.status == ReportStatus.ESCALATED) {
             "Chỉ trả lại báo cáo đang ở trạng thái Chuyển Quản trị"
         }
@@ -2029,76 +2305,110 @@ class CoStudyRepository(private val dao: CoStudyDao) {
     ) {
         val admin = requireActiveActor(adminId)
         require(admin.role == Role.ADMIN) { "Chỉ Quản trị viên mới có quyền xử lý và khóa tài khoản" }
-        val report = dao.getReportById(reportId)
-            ?: throw IllegalStateException("Không tìm thấy báo cáo")
+        val remoteSource = remote
+        val report = (if (remoteSource != null) {
+            remoteSource.getReportById(reportId)
+        } else {
+            dao.getReportById(reportId)
+        }) ?: throw IllegalStateException("Không tìm thấy báo cáo")
         require(report.status != ReportStatus.RESOLVED && report.status != ReportStatus.DISMISSED) {
             "Báo cáo này đã đóng"
         }
         require(decision.isNotBlank()) { "Vui lòng nhập ghi chú xử lý" }
         val effectiveLockReason = lockReason.ifBlank { decision }.trim()
-        val target = dao.getAccountById(report.targetId)
-            ?: throw IllegalStateException("Không tìm thấy tài khoản bị báo cáo")
+        val target = (if (remoteSource != null) {
+            remoteSource.getAccountById(report.targetId)
+        } else {
+            dao.getAccountById(report.targetId)
+        }) ?: throw IllegalStateException("Không tìm thấy tài khoản bị báo cáo")
         require(target.id != adminId && target.role != Role.ADMIN) {
             "Không thể khóa tài khoản Quản trị viên"
         }
 
-        if (!target.blocked) {
-            dao.updateAccount(target.copy(blocked = true, lockReason = effectiveLockReason))
+        val updatedTarget = if (!target.blocked) {
+            target.copy(blocked = true, lockReason = effectiveLockReason)
+        } else {
+            null
         }
-        dao.updateReport(
-            report.copy(
-                status = ReportStatus.RESOLVED,
-                decision = "${admin.fullName} (Đã khóa tài khoản): ${decision.trim()}"
-            )
+        val updatedReport = report.copy(
+            status = ReportStatus.RESOLVED,
+            decision = "${admin.fullName} (Đã khóa tài khoản): ${decision.trim()}"
         )
-        dao.insertReportHistory(
-            ReportHistory(
-                reportId = reportId,
-                actorId = admin.id,
-                actorName = admin.fullName,
-                actorRole = admin.role,
-                status = ReportStatus.RESOLVED,
-                actionTaken = ModerationAction.NONE,
-                note = "Xử lý vi phạm & khóa tài khoản: ${decision.trim()}"
-            )
+        val historyEntry = ReportHistory(
+            reportId = reportId,
+            actorId = admin.id,
+            actorName = admin.fullName,
+            actorRole = admin.role,
+            status = ReportStatus.RESOLVED,
+            actionTaken = ModerationAction.NONE,
+            note = "Xử lý vi phạm & khóa tài khoản: ${decision.trim()}"
         )
-        dao.insertAuditLog(
-            AuditLog(
-                actorId = admin.id,
-                actorName = admin.fullName,
-                action = "Xử lý & Khóa tài khoản",
-                targetLabel = "${target.fullName} · Báo cáo #${report.id}",
-                reason = effectiveLockReason
-            )
+        val auditEntry = AuditLog(
+            actorId = admin.id,
+            actorName = admin.fullName,
+            action = "Xử lý & Khóa tài khoản",
+            targetLabel = "${target.fullName} · Báo cáo #${report.id}",
+            reason = effectiveLockReason
         )
+
+        if (remoteSource != null) {
+            val savedTarget = updatedTarget?.let { remoteSource.updateAccount(it) }
+            val savedReport = remoteSource.updateReport(updatedReport)
+            val savedHistory = remoteSource.insertReportHistory(historyEntry)
+            val savedAudit = remoteSource.insertAuditLog(auditEntry)
+            runInLocalTransaction {
+                savedTarget?.let { dao.upsertAccount(it) }
+                dao.upsertReport(savedReport)
+                dao.upsertReportHistory(savedHistory)
+                dao.upsertAuditLog(savedAudit)
+            }
+            return
+        }
+
+        updatedTarget?.let { dao.updateAccount(it) }
+        dao.updateReport(updatedReport)
+        dao.insertReportHistory(historyEntry)
+        dao.insertAuditLog(auditEntry)
     }
 
     suspend fun toggleBlockAccount(adminId: Long, targetId: Long, reason: String = "") {
         val admin = requireActiveActor(adminId)
         require(admin.role == Role.ADMIN) { "Chỉ Quản trị viên mới có quyền khóa/mở tài khoản" }
         require(adminId != targetId) { "Không thể tự khóa tài khoản đang đăng nhập" }
-        val target = dao.getAccountById(targetId)
-            ?: throw IllegalStateException("Không tìm thấy tài khoản")
+        val remoteSource = remote
+        val target = (if (remoteSource != null) {
+            remoteSource.getAccountById(targetId)
+        } else {
+            dao.getAccountById(targetId)
+        }) ?: throw IllegalStateException("Không tìm thấy tài khoản")
         require(target.role != Role.ADMIN) { "Không thể khóa tài khoản Quản trị viên" }
         val nextBlocked = !target.blocked
         val note = reason.trim().ifBlank {
             if (nextBlocked) "Khóa tài khoản vi phạm" else "Mở khóa tài khoản"
         }
-        dao.updateAccount(
-            target.copy(
-                blocked = nextBlocked,
-                lockReason = if (nextBlocked) note else ""
-            )
+        val updatedTarget = target.copy(
+            blocked = nextBlocked,
+            lockReason = if (nextBlocked) note else ""
         )
-        dao.insertAuditLog(
-            AuditLog(
-                actorId = admin.id,
-                actorName = admin.fullName,
-                action = if (nextBlocked) "Khóa tài khoản" else "Mở khóa tài khoản",
-                targetLabel = "${target.fullName} (${target.email})",
-                reason = note
-            )
+        val auditEntry = AuditLog(
+            actorId = admin.id,
+            actorName = admin.fullName,
+            action = if (nextBlocked) "Khóa tài khoản" else "Mở khóa tài khoản",
+            targetLabel = "${target.fullName} (${target.email})",
+            reason = note
         )
+        if (remoteSource != null) {
+            val savedTarget = remoteSource.updateAccount(updatedTarget)
+            val savedAudit = remoteSource.insertAuditLog(auditEntry)
+            runInLocalTransaction {
+                dao.upsertAccount(savedTarget)
+                dao.upsertAuditLog(savedAudit)
+            }
+            return
+        }
+
+        dao.updateAccount(updatedTarget)
+        dao.insertAuditLog(auditEntry)
     }
 
     suspend fun changeAccountRole(adminId: Long, targetId: Long, newRole: String) {
@@ -2108,21 +2418,35 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         require(newRole == Role.LEARNER || newRole == Role.MODERATOR) {
             "Chỉ có thể chuyển đổi giữa Học viên và Kiểm duyệt viên"
         }
-        val target = dao.getAccountById(targetId)
-            ?: throw IllegalStateException("Không tìm thấy tài khoản")
+        val remoteSource = remote
+        val target = (if (remoteSource != null) {
+            remoteSource.getAccountById(targetId)
+        } else {
+            dao.getAccountById(targetId)
+        }) ?: throw IllegalStateException("Không tìm thấy tài khoản")
         require(target.role != Role.ADMIN) { "Không thể thay đổi vai trò của Quản trị viên" }
         require(!target.blocked) { "Hãy mở khóa tài khoản trước khi phân quyền" }
         require(target.role != newRole) { "Tài khoản đang giữ vai trò này" }
-        dao.updateAccount(target.copy(role = newRole))
-        dao.insertAuditLog(
-            AuditLog(
-                actorId = admin.id,
-                actorName = admin.fullName,
-                action = "Phân quyền (${target.role} → $newRole)",
-                targetLabel = "${target.fullName} (${target.email})",
-                reason = "Cập nhật vai trò thành $newRole"
-            )
+        val updatedTarget = target.copy(role = newRole)
+        val auditEntry = AuditLog(
+            actorId = admin.id,
+            actorName = admin.fullName,
+            action = "Phân quyền (${target.role} → $newRole)",
+            targetLabel = "${target.fullName} (${target.email})",
+            reason = "Cập nhật vai trò thành $newRole"
         )
+        if (remoteSource != null) {
+            val savedTarget = remoteSource.updateAccount(updatedTarget)
+            val savedAudit = remoteSource.insertAuditLog(auditEntry)
+            runInLocalTransaction {
+                dao.upsertAccount(savedTarget)
+                dao.upsertAuditLog(savedAudit)
+            }
+            return
+        }
+
+        dao.updateAccount(updatedTarget)
+        dao.insertAuditLog(auditEntry)
     }
 
     suspend fun addSkill(adminId: Long, skillName: String) {
@@ -2130,16 +2454,26 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         require(admin.role == Role.ADMIN) { "Chỉ Quản trị viên mới được thêm kỹ năng" }
         require(skillName.isNotBlank()) { "Tên kỹ năng không được để trống" }
         val trimmed = skillName.trim()
-        dao.insertSkill(Skill(name = trimmed))
-        dao.insertAuditLog(
-            AuditLog(
-                actorId = admin.id,
-                actorName = admin.fullName,
-                action = "Thêm kỹ năng",
-                targetLabel = trimmed,
-                reason = "Bổ sung vào danh mục kỹ năng"
-            )
+        val auditEntry = AuditLog(
+            actorId = admin.id,
+            actorName = admin.fullName,
+            action = "Thêm kỹ năng",
+            targetLabel = trimmed,
+            reason = "Bổ sung vào danh mục kỹ năng"
         )
+        val remoteSource = remote
+        if (remoteSource != null) {
+            val savedSkill = remoteSource.insertSkill(Skill(name = trimmed))
+            val savedAudit = remoteSource.insertAuditLog(auditEntry)
+            runInLocalTransaction {
+                dao.upsertSkill(savedSkill)
+                dao.upsertAuditLog(savedAudit)
+            }
+            return
+        }
+
+        dao.insertSkill(Skill(name = trimmed))
+        dao.insertAuditLog(auditEntry)
     }
 
     suspend fun updateSkill(adminId: Long, skill: Skill, newName: String) {
@@ -2147,31 +2481,52 @@ class CoStudyRepository(private val dao: CoStudyDao) {
         require(admin.role == Role.ADMIN) { "Chỉ Quản trị viên mới được sửa kỹ năng" }
         require(newName.isNotBlank()) { "Tên kỹ năng không được để trống" }
         val trimmed = newName.trim()
-        dao.updateSkill(skill.copy(name = trimmed))
-        dao.insertAuditLog(
-            AuditLog(
-                actorId = admin.id,
-                actorName = admin.fullName,
-                action = "Cập nhật kỹ năng",
-                targetLabel = "${skill.name} → $trimmed",
-                reason = "Đổi tên danh mục kỹ năng"
-            )
+        val updatedSkill = skill.copy(name = trimmed)
+        val auditEntry = AuditLog(
+            actorId = admin.id,
+            actorName = admin.fullName,
+            action = "Cập nhật kỹ năng",
+            targetLabel = "${skill.name} → $trimmed",
+            reason = "Đổi tên danh mục kỹ năng"
         )
+        val remoteSource = remote
+        if (remoteSource != null) {
+            val savedSkill = remoteSource.updateSkill(updatedSkill)
+            val savedAudit = remoteSource.insertAuditLog(auditEntry)
+            runInLocalTransaction {
+                dao.upsertSkill(savedSkill)
+                dao.upsertAuditLog(savedAudit)
+            }
+            return
+        }
+
+        dao.updateSkill(updatedSkill)
+        dao.insertAuditLog(auditEntry)
     }
 
     suspend fun deleteSkill(adminId: Long, skill: Skill) {
         val admin = requireActiveActor(adminId)
         require(admin.role == Role.ADMIN) { "Chỉ Quản trị viên mới được xóa kỹ năng" }
-        dao.deleteSkill(skill)
-        dao.insertAuditLog(
-            AuditLog(
-                actorId = admin.id,
-                actorName = admin.fullName,
-                action = "Xóa kỹ năng",
-                targetLabel = skill.name,
-                reason = "Xóa khỏi danh mục kỹ năng"
-            )
+        val auditEntry = AuditLog(
+            actorId = admin.id,
+            actorName = admin.fullName,
+            action = "Xóa kỹ năng",
+            targetLabel = skill.name,
+            reason = "Xóa khỏi danh mục kỹ năng"
         )
+        val remoteSource = remote
+        if (remoteSource != null) {
+            remoteSource.deleteSkill(skill.id)
+            val savedAudit = remoteSource.insertAuditLog(auditEntry)
+            runInLocalTransaction {
+                dao.deleteSkill(skill)
+                dao.upsertAuditLog(savedAudit)
+            }
+            return
+        }
+
+        dao.deleteSkill(skill)
+        dao.insertAuditLog(auditEntry)
     }
 
     suspend fun updateSystemConfig(adminId: Long, config: SystemConfig, reason: String) {
@@ -2189,16 +2544,27 @@ class CoStudyRepository(private val dao: CoStudyDao) {
                 config.streakMilestone3 in (config.streakMilestone2 + 1)..365
         ) { "Các mốc streak phải tăng dần hợp lệ (1–365 ngày)" }
 
-        dao.upsertSystemConfig(config.copy(id = 1L))
-        dao.insertAuditLog(
-            AuditLog(
-                actorId = admin.id,
-                actorName = admin.fullName,
-                action = "Cập nhật cấu hình hệ thống",
-                targetLabel = "Lời mời ${config.dailyInviteLimit}/ngày · ${config.minStudyMinutes} phút · Streak ${config.streakMilestone1}/${config.streakMilestone2}/${config.streakMilestone3}",
-                reason = reason.trim()
-            )
+        val normalizedConfig = config.copy(id = 1L)
+        val auditEntry = AuditLog(
+            actorId = admin.id,
+            actorName = admin.fullName,
+            action = "Cập nhật cấu hình hệ thống",
+            targetLabel = "Lời mời ${config.dailyInviteLimit}/ngày · ${config.minStudyMinutes} phút · Streak ${config.streakMilestone1}/${config.streakMilestone2}/${config.streakMilestone3}",
+            reason = reason.trim()
         )
+        val remoteSource = remote
+        if (remoteSource != null) {
+            val savedConfig = remoteSource.upsertSystemConfig(normalizedConfig)
+            val savedAudit = remoteSource.insertAuditLog(auditEntry)
+            runInLocalTransaction {
+                dao.upsertSystemConfig(savedConfig)
+                dao.upsertAuditLog(savedAudit)
+            }
+            return
+        }
+
+        dao.upsertSystemConfig(normalizedConfig)
+        dao.insertAuditLog(auditEntry)
     }
 
     companion object {
