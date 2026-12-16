@@ -5,10 +5,9 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.ute.co_study.CoStudyApplication
 import com.ute.co_study.R
-import com.ute.co_study.data.CoStudyDatabase
 import com.ute.co_study.databinding.ActivityRegisterBinding
-import com.ute.co_study.repository.CoStudyRepository
 import com.ute.co_study.utils.toast
 import com.ute.co_study.utils.trimmedText
 import com.ute.co_study.viewmodel.CoStudyViewModel
@@ -18,8 +17,7 @@ class RegisterActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityRegisterBinding
 
-    private val database by lazy { CoStudyDatabase.getDatabase(this) }
-    private val repository by lazy { CoStudyRepository(database.coStudyDao()) }
+    private val repository by lazy { (application as CoStudyApplication).repository }
     private val viewModel: CoStudyViewModel by viewModels {
         CoStudyViewModelFactory(repository)
     }

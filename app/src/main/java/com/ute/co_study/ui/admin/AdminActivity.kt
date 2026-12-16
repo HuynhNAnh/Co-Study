@@ -11,10 +11,9 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import com.google.android.material.button.MaterialButton
+import com.ute.co_study.CoStudyApplication
 import com.ute.co_study.R
-import com.ute.co_study.data.CoStudyDatabase
 import com.ute.co_study.databinding.ActivityAdminBinding
-import com.ute.co_study.repository.CoStudyRepository
 import com.ute.co_study.ui.auth.AuthIntentKeys
 import com.ute.co_study.ui.moderator.ModerationListFragment
 import com.ute.co_study.ui.moderator.ReportDetailFragment
@@ -31,8 +30,7 @@ class AdminActivity : AppCompatActivity() {
     private val currentUserId: Long by lazy {
         intent.getLongExtra(AuthIntentKeys.EXTRA_USER_ID, 0L)
     }
-    private val database by lazy { CoStudyDatabase.getDatabase(this) }
-    private val repository by lazy { CoStudyRepository(database.coStudyDao()) }
+    private val repository by lazy { (application as CoStudyApplication).repository }
     private val viewModel: CoStudyViewModel by viewModels {
         CoStudyViewModelFactory(repository)
     }

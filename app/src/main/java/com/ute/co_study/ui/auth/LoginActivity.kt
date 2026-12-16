@@ -6,12 +6,14 @@ import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import com.ute.co_study.CoStudyApplication
 import com.ute.co_study.R
-import com.ute.co_study.data.CoStudyDatabase
+import com.ute.co_study.data.remote.SyncState
+import com.ute.co_study.data.remote.SyncStatus
 import com.ute.co_study.databinding.ActivityLoginBinding
 import com.ute.co_study.model.Account
 import com.ute.co_study.model.Role
-import com.ute.co_study.repository.CoStudyRepository
 import com.ute.co_study.ui.admin.AdminActivity
 import com.ute.co_study.ui.learner.LearnerActivity
 import com.ute.co_study.ui.moderator.ModeratorActivity
@@ -24,8 +26,7 @@ class LoginActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLoginBinding
 
-    private val database by lazy { CoStudyDatabase.getDatabase(this) }
-    private val repository by lazy { CoStudyRepository(database.coStudyDao()) }
+    private val repository by lazy { (application as CoStudyApplication).repository }
     private val viewModel: CoStudyViewModel by viewModels {
         CoStudyViewModelFactory(repository)
     }
@@ -84,6 +85,12 @@ class LoginActivity : AppCompatActivity() {
                 val intent = Intent(this@LoginActivity, RegisterActivity::class.java)
                 registerLauncher.launch(intent)
             }
+
+            tvSyncStatus.setOnClickListener {
+                if (viewModel.isRemoteEnabled) {
+                    viewModel.syncNow()
+                }
+            }
         }
     }
 
@@ -122,6 +129,10 @@ class LoginActivity : AppCompatActivity() {
             }
         }
 
+        viewModel.syncState.observe(this) { state ->
+            renderSyncStatus(state)
+        }
+
         viewModel.notice.observe(this) { message ->
             message?.let {
                 binding.btnLogin.isEnabled = true
@@ -129,6 +140,34 @@ class LoginActivity : AppCompatActivity() {
                 viewModel.clearNotice()
             }
         }
+    }
+
+    private fun renderSyncStatus(state: SyncState) {
+        val (textRes, fgRes, bgRes) = when (state.status) {
+            SyncStatus.OFFLINE_LOCAL -> Triple(
+                R.string.sync_status_local,
+                R.color.text_secondary,
+                R.color.surface_muted
+            )
+            SyncStatus.SYNCING -> Triple(
+                R.string.sync_status_syncing,
+                R.color.status_warning,
+                R.color.status_warning_bg
+            )
+            SyncStatus.CONNECTED -> Triple(
+                if (state.realtimeConnected) R.string.sync_status_realtime else R.string.sync_status_connected,
+                R.color.status_success,
+                R.color.status_success_bg
+            )
+            SyncStatus.ERROR -> Triple(
+                R.string.sync_status_error,
+                R.color.status_danger,
+                R.color.status_danger_bg
+            )
+        }
+        binding.tvSyncStatus.text = getString(textRes)
+        binding.tvSyncStatus.setTextColor(ContextCompat.getColor(this, fgRes))
+        binding.tvSyncStatus.background?.mutate()?.setTint(ContextCompat.getColor(this, bgRes))
     }
 
     // Explicit Intent (Bài 3): Điều hướng vào đúng giao diện theo vai trò tài khoản
