@@ -6,6 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
+import com.ute.co_study.data.remote.SyncState
 import com.ute.co_study.model.Account
 import com.ute.co_study.model.AuditLog
 import com.ute.co_study.model.ChatMessage
@@ -38,6 +39,15 @@ class CoStudyViewModel(private val repository: CoStudyRepository) : ViewModel() 
     val allReviews: LiveData<List<Review>> = repository.allReviews.asLiveData(Dispatchers.IO)
     val systemConfig: LiveData<SystemConfig?> = repository.systemConfig.asLiveData(Dispatchers.IO)
     val allAuditLogs: LiveData<List<AuditLog>> = repository.allAuditLogs.asLiveData(Dispatchers.IO)
+    val syncState: LiveData<SyncState> = repository.syncState.asLiveData(Dispatchers.IO)
+    val isRemoteEnabled: Boolean get() = repository.isRemoteEnabled
+
+    fun syncNow(forceReset: Boolean = false) = viewModelScope.launch(Dispatchers.IO) {
+        val result = repository.syncFromRemote(forceReset)
+        if (result.isFailure) {
+            _notice.postValue(result.exceptionOrNull()?.message ?: "Không thể đồng bộ dữ liệu")
+        }
+    }
 
     // Trạng thái tài khoản đang đăng nhập trong Host Activity
     private val _currentUserId = MutableLiveData<Long>(0L)
