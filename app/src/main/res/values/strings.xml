@@ -124,20 +124,28 @@
     <string name="chat_hint">Nhập tin nhắn…</string>
     <string name="chat_empty">Chưa có tin nhắn. Hãy gửi lời chào đầu tiên!</string>
     <string name="chat_offline_note">Tin nhắn đồng bộ tự động giữa các thiết bị qua Supabase &amp; Room cache.</string>
+    <string name="chat_session_view">Xem lịch</string>
 
     <!-- Màn hình Lịch học & Dialogs -->
     <string name="sessions_header_title">Lịch học của tôi</string>
     <string name="sessions_header_subtitle">Mỗi buổi học, một bước tiến</string>
     <string name="sessions_tab_upcoming">Sắp tới</string>
     <string name="sessions_tab_history">Đã hoàn thành</string>
-    <string name="sessions_empty">Chưa có buổi học nào. Hãy kết nối bạn học để đề xuất lịch.</string>
+    <string name="sessions_empty">Chưa có buổi học nào. Nhấn \"Tạo lịch học\" để đặt lịch với bạn học đã kết nối.</string>
     <string name="sessions_empty_filter">Không có buổi học nào trong mục này.</string>
     <string name="sessions_clear_day_filter">Xem cả tuần</string>
     <string name="sessions_toggle_hide_calendar">Thu gọn</string>
     <string name="sessions_toggle_show_calendar">Lịch tuần</string>
     <string name="sessions_with_partner">Cùng %1$s</string>
     <string name="sessions_waiting_end_time">Chờ qua giờ kết thúc để hoàn thành</string>
+    <string name="btn_create_session">Tạo lịch học</string>
+    <string name="desc_create_session">Tạo lịch học mới</string>
+    <string name="sessions_no_connected_title">Chưa có bạn học đã kết nối</string>
+    <string name="sessions_no_connected_message">Bạn cần kết nối với ít nhất 1 bạn học trước khi tạo lịch học 1-1. Đi tới mục Ghép cặp để kết nối ngay?</string>
     <string name="dialog_add_session_title">Đề xuất lịch học mới</string>
+    <string name="session_partner_fixed">Cùng bạn học: %1$s</string>
+    <string name="hint_session_partner">Chọn bạn học đã kết nối</string>
+    <string name="err_session_partner">Vui lòng chọn bạn học để tạo lịch</string>
     <string name="hint_session_subject">Chủ đề buổi học</string>
     <string name="hint_session_minutes">Thời lượng (15–480 phút)</string>
     <string name="hint_session_minutes_dynamic">Thời lượng (%1$d–480 phút)</string>
