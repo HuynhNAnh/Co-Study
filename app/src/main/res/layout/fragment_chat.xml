@@ -86,7 +86,7 @@
         android:layout_height="0dp"
         android:clipToPadding="false"
         android:paddingVertical="@dimen/space_md"
-        app:layout_constraintBottom_toTopOf="@id/layoutChatProposeBar"
+        app:layout_constraintBottom_toTopOf="@id/composerDivider"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/cardChatSessionBanner" />
@@ -104,33 +104,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/rvMessages" />
-
-    <!-- Nút Đề xuất lịch học ngay trong phòng Chat 1-1 theo Figma -->
-    <FrameLayout
-        android:id="@+id/layoutChatProposeBar"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="@dimen/space_md"
-        android:paddingTop="@dimen/space_xs"
-        android:paddingBottom="@dimen/space_sm"
-        android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@id/composerDivider"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnProposeSession"
-            style="@style/Widget.CoStudy.Button.Primary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:minHeight="44dp"
-            android:text="@string/btn_propose_session"
-            app:icon="@drawable/ic_study_calendar"
-            app:iconGravity="textStart"
-            app:iconTint="@color/white" />
-    </FrameLayout>
 
     <View
         android:id="@+id/composerDivider"

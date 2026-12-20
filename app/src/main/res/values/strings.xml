@@ -125,6 +125,7 @@
     <string name="chat_empty">Chưa có tin nhắn. Hãy gửi lời chào đầu tiên!</string>
     <string name="chat_offline_note">Tin nhắn đồng bộ tự động giữa các thiết bị qua Supabase &amp; Room cache.</string>
     <string name="chat_session_view">Xem lịch</string>
+    <string name="btn_chat_schedule">Đặt lịch</string>
 
     <!-- Màn hình Lịch học & Dialogs -->
     <string name="sessions_header_title">Lịch học của tôi</string>
