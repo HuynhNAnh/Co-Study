@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.setFragmentResultListener
@@ -12,9 +13,16 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.ute.co_study.R
 import com.ute.co_study.databinding.FragmentChatBinding
 import com.ute.co_study.model.ChatMessage
+import com.ute.co_study.model.Connection
+import com.ute.co_study.model.ConnectionStatus
+import com.ute.co_study.model.SessionStatus
+import com.ute.co_study.model.StudySession
 import com.ute.co_study.ui.adapter.ChatMessageAdapter
 import com.ute.co_study.ui.adapter.ChatMessageItem
 import com.ute.co_study.utils.formatDateTime
+import com.ute.co_study.utils.formatShortDate
+import com.ute.co_study.utils.formatTimeOnly
+import com.ute.co_study.utils.toStatusLabel
 import com.ute.co_study.utils.trimmedText
 import com.ute.co_study.utils.visibleIf
 import com.ute.co_study.viewmodel.CoStudyViewModel
@@ -31,6 +39,8 @@ class ChatFragment : Fragment() {
     private var partnerName: String = ""
     private var observedPartnerId: Long = -1L
     private var activeMessagesSource: LiveData<List<ChatMessage>>? = null
+    private var cachedConnections: List<Connection> = emptyList()
+    private var cachedSessions: List<StudySession> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,6 +50,8 @@ class ChatFragment : Fragment() {
             partnerId = bundle.getLong(KEY_PARTNER_ID, -1L)
             if (_binding != null) {
                 updatePartnerHeader()
+                updateProposeSessionBar()
+                updateSessionBanner()
                 startObservingMessages()
             }
         }
@@ -74,8 +86,27 @@ class ChatFragment : Fragment() {
             }
         }
 
+        binding.btnProposeSession.setOnClickListener {
+            if (partnerId > 0L) {
+                AddSessionDialogFragment.newInstance(partnerId)
+                    .show(childFragmentManager, "ADD_SESSION")
+            }
+        }
+
+        binding.cardChatSessionBanner.setOnClickListener {
+            (activity as? LearnerActivity)?.openSessionsTab()
+        }
+
         viewModel.allAccounts.observe(viewLifecycleOwner) {
             updatePartnerHeader()
+        }
+        viewModel.allConnections.observe(viewLifecycleOwner) { connections ->
+            cachedConnections = connections
+            updateProposeSessionBar()
+        }
+        viewModel.allSessions.observe(viewLifecycleOwner) { sessions ->
+            cachedSessions = sessions
+            updateSessionBanner()
         }
 
         startObservingMessages()
@@ -95,6 +126,67 @@ class ChatFragment : Fragment() {
             title = displayTitle,
             subtitle = subtitle
         )
+    }
+
+    private fun updateProposeSessionBar() {
+        val myId = viewModel.currentUserId.value ?: 0L
+        val isConnected = partnerId > 0L && cachedConnections.any {
+            it.status == ConnectionStatus.ACCEPTED &&
+                ((it.senderId == myId && it.recipientId == partnerId) ||
+                    (it.recipientId == myId && it.senderId == partnerId))
+        }
+        binding.layoutChatProposeBar.visibleIf(isConnected)
+    }
+
+    private fun updateSessionBanner() {
+        val myId = viewModel.currentUserId.value ?: 0L
+        if (partnerId <= 0L || myId <= 0L) {
+            binding.cardChatSessionBanner.visibleIf(false)
+            return
+        }
+
+        val activeSession = cachedSessions
+            .filter {
+                val isBetweenPair = (it.ownerId == myId && it.partnerId == partnerId) ||
+                    (it.ownerId == partnerId && it.partnerId == myId)
+                isBetweenPair && (it.status == SessionStatus.PENDING || it.status == SessionStatus.CONFIRMED)
+            }
+            .minByOrNull { it.startAt }
+
+        if (activeSession == null) {
+            binding.cardChatSessionBanner.visibleIf(false)
+            return
+        }
+
+        val ctx = requireContext()
+        val isPending = activeSession.status == SessionStatus.PENDING
+        val canAccept = isPending && activeSession.partnerId == myId
+        val bgRes = if (isPending) R.color.session_pending_bg else R.color.session_confirmed_bg
+        val strokeRes = if (isPending) R.color.session_pending_border else R.color.session_confirmed_border
+        val iconColorRes = if (isPending) R.color.chip_learn_text else R.color.primary_green
+
+        with(binding) {
+            cardChatSessionBanner.visibleIf(true)
+            cardChatSessionBanner.setCardBackgroundColor(ContextCompat.getColor(ctx, bgRes))
+            cardChatSessionBanner.strokeColor = ContextCompat.getColor(ctx, strokeRes)
+            imgChatSessionIcon.setColorFilter(ContextCompat.getColor(ctx, iconColorRes))
+
+            tvChatSessionTitle.text = activeSession.subject
+            tvChatSessionMeta.text =
+                "${formatTimeOnly(activeSession.startAt)} · ${formatShortDate(activeSession.startAt)} · ${activeSession.status.toStatusLabel()}"
+
+            if (canAccept) {
+                btnChatSessionAction.text = getString(R.string.btn_confirm_session)
+                btnChatSessionAction.setOnClickListener {
+                    viewModel.updateSessionStatus(activeSession.id, "accept")
+                }
+            } else {
+                btnChatSessionAction.text = getString(R.string.chat_session_view)
+                btnChatSessionAction.setOnClickListener {
+                    (activity as? LearnerActivity)?.openSessionsTab()
+                }
+            }
+        }
     }
 
     private fun startObservingMessages() {
