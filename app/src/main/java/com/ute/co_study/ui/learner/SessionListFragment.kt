@@ -9,13 +9,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.ute.co_study.R
 import com.ute.co_study.databinding.FragmentSessionListBinding
 import com.ute.co_study.model.Account
+import com.ute.co_study.model.Connection
+import com.ute.co_study.model.ConnectionStatus
 import com.ute.co_study.model.Review
 import com.ute.co_study.model.SessionStatus
 import com.ute.co_study.model.StudySession
@@ -38,6 +42,7 @@ class SessionListFragment : Fragment() {
     private lateinit var sessionAdapter: SessionListAdapter
 
     private var cachedAccounts: List<Account> = emptyList()
+    private var cachedConnections: List<Connection> = emptyList()
     private var cachedSessions: List<StudySession> = emptyList()
     private var cachedReviews: List<Review> = emptyList()
 
@@ -102,6 +107,16 @@ class SessionListFragment : Fragment() {
         binding.rvSessions.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = sessionAdapter
+            addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    val fab = _binding?.fabCreateSession ?: return
+                    if (dy > 6 && fab.isExtended) {
+                        fab.shrink()
+                    } else if (dy < -6 && !fab.isExtended) {
+                        fab.extend()
+                    }
+                }
+            })
         }
     }
 
@@ -134,13 +149,64 @@ class SessionListFragment : Fragment() {
                 updateSegmentStyle()
                 renderSessions()
             }
+            fabCreateSession.setOnClickListener {
+                openCreateSessionDialog()
+            }
         }
+    }
+
+    private fun openCreateSessionDialog() {
+        val myId = viewModel.currentUserId.value ?: 0L
+        val hasConnectedPartner = cachedConnections
+            .filter {
+                it.status == ConnectionStatus.ACCEPTED &&
+                    (it.senderId == myId || it.recipientId == myId)
+            }
+            .map { if (it.senderId == myId) it.recipientId else it.senderId }
+            .distinct()
+            .any { partnerId -> cachedAccounts.any { it.id == partnerId && !it.blocked } }
+
+        if (!hasConnectedPartner) {
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.sessions_no_connected_title)
+                .setMessage(R.string.sessions_no_connected_message)
+                .setPositiveButton(R.string.messages_go_partners) { _, _ ->
+                    (activity as? LearnerActivity)?.openPartnersTab()
+                }
+                .setNegativeButton(R.string.action_close, null)
+                .show()
+            return
+        }
+
+        val initialTimeMillis = selectedDayKey?.let { key ->
+            val year = (key / 10_000L).toInt()
+            val month = ((key % 10_000L) / 100L).toInt() - 1
+            val day = (key % 100L).toInt()
+            val cal = Calendar.getInstance().apply {
+                set(Calendar.YEAR, year)
+                set(Calendar.MONTH, month)
+                set(Calendar.DAY_OF_MONTH, day)
+                set(Calendar.HOUR_OF_DAY, 19)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+            cal.timeInMillis.takeIf { it > System.currentTimeMillis() }
+        } ?: -1L
+
+        AddSessionDialogFragment.newInstance(
+            partnerId = -1L,
+            initialTimeMillis = initialTimeMillis
+        ).show(childFragmentManager, "ADD_SESSION")
     }
 
     private fun observeViewModel() {
         viewModel.allAccounts.observe(viewLifecycleOwner) { accounts ->
             cachedAccounts = accounts
             renderSessions()
+        }
+        viewModel.allConnections.observe(viewLifecycleOwner) { connections ->
+            cachedConnections = connections
         }
         viewModel.allSessions.observe(viewLifecycleOwner) { sessions ->
             cachedSessions = sessions
@@ -400,6 +466,9 @@ class SessionListFragment : Fragment() {
 
         sessionAdapter.submitList(items)
         binding.layoutEmpty.visibleIf(items.isEmpty())
+        if (items.isEmpty()) {
+            binding.fabCreateSession.extend()
+        }
         binding.tvEmptySessions.text = if (mySessions.isEmpty()) {
             getString(R.string.sessions_empty)
         } else {
