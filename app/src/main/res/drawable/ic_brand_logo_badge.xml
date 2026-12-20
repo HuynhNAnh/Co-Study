@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+
+    <!-- Huy hiệu Logo Co-Study đầy đủ màu sắc dùng cho màn hình Đăng nhập -->
+    <path android:pathData="M18,0 L54,0 Q72,0 72,18 L72,54 Q72,72 54,72 L18,72 Q0,72 0,54 L0,18 Q0,0 18,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="80"
+                android:endY="84"
+                android:startX="-8"
+                android:startY="-12"
+                android:type="linear">
+                <item
+                    android:color="#FF14B8A6"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF0F766E"
+                    android:offset="0.50" />
+                <item
+                    android:color="#FF094542"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <path android:pathData="M18,0 L54,0 Q72,0 72,18 L72,54 Q72,72 54,72 L18,72 Q0,72 0,54 L0,18 Q0,0 18,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="16"
+                android:centerY="6"
+                android:gradientRadius="62"
+                android:type="radial">
+                <item
+                    android:color="#485EEAD4"
+                    android:offset="0.0" />
+                <item
+                    android:color="#0014B8A6"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <path android:pathData="M18,0 L54,0 Q72,0 72,18 L72,54 Q72,72 54,72 L18,72 Q0,72 0,54 L0,18 Q0,0 18,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="36"
+                android:centerY="18.8"
+                android:gradientRadius="20"
+                android:type="radial">
+                <item
+                    android:color="#40FDE047"
+                    android:offset="0.0" />
+                <item
+                    android:color="#00FDE047"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Bóng đổ mềm -->
+    <group android:translateY="2.0">
+        <path
+            android:fillColor="#3A042422"
+            android:pathData="M15.2,52.4 C22.0,53.0 29.2,54.6 34.6,57.5 C35.5,58.0 36.5,58.0 37.4,57.5 C42.8,54.6 50.0,53.0 56.8,52.4 C57.9,52.3 58.7,53.1 58.4,54.2 C58.2,55.1 57.4,55.7 56.3,55.8 C49.6,56.4 42.5,58.1 37.6,60.8 C36.6,61.4 35.4,61.4 34.4,60.8 C29.5,58.1 22.4,56.4 15.7,55.8 C14.6,55.7 13.8,55.1 13.6,54.2 C13.3,53.1 14.1,52.3 15.2,52.4 Z" />
+        <path
+            android:fillColor="#3A042422"
+            android:pathData="M34.5,37.2 C29.2,32.8 21.8,30.8 14.8,31.0 C12.2,31.1 10.8,32.9 11.1,35.5 C11.5,39.6 12.3,43.6 13.3,47.1 C13.9,49.2 15.7,50.5 18.0,50.7 C23.8,51.1 29.4,52.5 33.3,54.8 C34.1,55.3 34.6,54.8 34.6,53.9 L34.6,37.9 C34.6,37.5 34.6,37.3 34.5,37.2 Z" />
+        <path
+            android:fillColor="#3A042422"
+            android:pathData="M37.5,37.2 C42.8,32.8 50.2,30.8 57.2,31.0 C59.8,31.1 61.2,32.9 60.9,35.5 C60.5,39.6 59.7,43.6 58.7,47.1 C58.1,49.2 56.3,50.5 54.0,50.7 C48.2,51.1 42.6,52.5 38.7,54.8 C37.9,55.3 37.4,54.8 37.4,53.9 L37.4,37.9 C37.4,37.5 37.4,37.3 37.5,37.2 Z" />
+        <path
+            android:fillColor="#3A042422"
+            android:pathData="M17.9,23.2 a4.9,4.9 0 1,0 9.8,0 a4.9,4.9 0 1,0 -9.8,0 Z" />
+        <path
+            android:fillColor="#3A042422"
+            android:pathData="M44.3,23.2 a4.9,4.9 0 1,0 9.8,0 a4.9,4.9 0 1,0 -9.8,0 Z" />
+        <path
+            android:fillColor="#3A042422"
+            android:pathData="M36.0,10.0 C37.85,16.6 37.85,16.6 43.4,18.8 C37.85,21.0 37.85,21.0 36.0,27.6 C34.15,21.0 34.15,21.0 28.6,18.8 C34.15,16.6 34.15,16.6 36.0,10.0 Z" />
+    </group>
+
+    <!-- Gáy bìa sách -->
+    <path android:pathData="M15.2,52.4 C22.0,53.0 29.2,54.6 34.6,57.5 C35.5,58.0 36.5,58.0 37.4,57.5 C42.8,54.6 50.0,53.0 56.8,52.4 C57.9,52.3 58.7,53.1 58.4,54.2 C58.2,55.1 57.4,55.7 56.3,55.8 C49.6,56.4 42.5,58.1 37.6,60.8 C36.6,61.4 35.4,61.4 34.4,60.8 C29.5,58.1 22.4,56.4 15.7,55.8 C14.6,55.7 13.8,55.1 13.6,54.2 C13.3,53.1 14.1,52.3 15.2,52.4 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="59"
+                android:endY="56"
+                android:startX="13"
+                android:startY="56"
+                android:type="linear">
+                <item
+                    android:color="#AF99F6E4"
+                    android:offset="0.0" />
+                <item
+                    android:color="#E15EEAD4"
+                    android:offset="0.5" />
+                <item
+                    android:color="#AF99F6E4"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Trang sách trái -->
+    <path android:pathData="M34.5,37.2 C29.2,32.8 21.8,30.8 14.8,31.0 C12.2,31.1 10.8,32.9 11.1,35.5 C11.5,39.6 12.3,43.6 13.3,47.1 C13.9,49.2 15.7,50.5 18.0,50.7 C23.8,51.1 29.4,52.5 33.3,54.8 C34.1,55.3 34.6,54.8 34.6,53.9 L34.6,37.9 C34.6,37.5 34.6,37.3 34.5,37.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="35"
+                android:endY="46"
+                android:startX="12"
+                android:startY="38"
+                android:type="linear">
+                <item
+                    android:color="#FFFFFFFF"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFF5FEFC"
+                    android:offset="0.72" />
+                <item
+                    android:color="#FFD5F6F0"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Trang sách phải -->
+    <path android:pathData="M37.5,37.2 C42.8,32.8 50.2,30.8 57.2,31.0 C59.8,31.1 61.2,32.9 60.9,35.5 C60.5,39.6 59.7,43.6 58.7,47.1 C58.1,49.2 56.3,50.5 54.0,50.7 C48.2,51.1 42.6,52.5 38.7,54.8 C37.9,55.3 37.4,54.8 37.4,53.9 L37.4,37.9 C37.4,37.5 37.4,37.3 37.5,37.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="60"
+                android:endY="38"
+                android:startX="37"
+                android:startY="46"
+                android:type="linear">
+                <item
+                    android:color="#FFCCF3EC"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFEEFCF9"
+                    android:offset="0.28" />
+                <item
+                    android:color="#FFFFFFFF"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Bạn học bên trái -->
+    <path android:pathData="M17.9,23.2 a4.9,4.9 0 1,0 9.8,0 a4.9,4.9 0 1,0 -9.8,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="27"
+                android:endY="28"
+                android:startX="18"
+                android:startY="18"
+                android:type="linear">
+                <item
+                    android:color="#FFFFFFFF"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFE2FAF6"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Bạn học bên phải -->
+    <path android:pathData="M44.3,23.2 a4.9,4.9 0 1,0 9.8,0 a4.9,4.9 0 1,0 -9.8,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="54"
+                android:endY="28"
+                android:startX="45"
+                android:startY="18"
+                android:type="linear">
+                <item
+                    android:color="#FFFFFFFF"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFDDF9F4"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Tia sáng tri thức trung tâm -->
+    <path android:pathData="M36.0,10.0 C37.85,16.6 37.85,16.6 43.4,18.8 C37.85,21.0 37.85,21.0 36.0,27.6 C34.15,21.0 34.15,21.0 28.6,18.8 C34.15,16.6 34.15,16.6 36.0,10.0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="36"
+                android:endY="27.6"
+                android:startX="36"
+                android:startY="10.0"
+                android:type="linear">
+                <item
+                    android:color="#FFFEF08A"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFFBBF24"
+                    android:offset="0.48" />
+                <item
+                    android:color="#FFF97316"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

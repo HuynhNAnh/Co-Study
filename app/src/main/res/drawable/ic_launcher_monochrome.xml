@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Phiên bản đơn sắc sắc nét dành cho Biểu tượng theo chủ đề (Android 13+ Material You) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M33.2,70.4 C40.0,71.0 47.2,72.6 52.6,75.5 C53.5,76.0 54.5,76.0 55.4,75.5 C60.8,72.6 68.0,71.0 74.8,70.4 C75.9,70.3 76.7,71.1 76.4,72.2 C76.2,73.1 75.4,73.7 74.3,73.8 C67.6,74.4 60.5,76.1 55.6,78.8 C54.6,79.4 53.4,79.4 52.4,78.8 C47.5,76.1 40.4,74.4 33.7,73.8 C32.6,73.7 31.8,73.1 31.6,72.2 C31.3,71.1 32.1,70.3 33.2,70.4 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M52.5,55.2 C47.2,50.8 39.8,48.8 32.8,49.0 C30.2,49.1 28.8,50.9 29.1,53.5 C29.5,57.6 30.3,61.6 31.3,65.1 C31.9,67.2 33.7,68.5 36.0,68.7 C41.8,69.1 47.4,70.5 51.3,72.8 C52.1,73.3 52.6,72.8 52.6,71.9 L52.6,55.9 C52.6,55.5 52.6,55.3 52.5,55.2 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M55.5,55.2 C60.8,50.8 68.2,48.8 75.2,49.0 C77.8,49.1 79.2,50.9 78.9,53.5 C78.5,57.6 77.7,61.6 76.7,65.1 C76.1,67.2 74.3,68.5 72.0,68.7 C66.2,69.1 60.6,70.5 56.7,72.8 C55.9,73.3 55.4,72.8 55.4,71.9 L55.4,55.9 C55.4,55.5 55.4,55.3 55.5,55.2 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M35.9,41.2 a4.9,4.9 0 1,0 9.8,0 a4.9,4.9 0 1,0 -9.8,0 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M62.3,41.2 a4.9,4.9 0 1,0 9.8,0 a4.9,4.9 0 1,0 -9.8,0 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54.0,28.0 C55.85,34.6 55.85,34.6 61.4,36.8 C55.85,39.0 55.85,39.0 54.0,45.6 C52.15,39.0 52.15,39.0 46.6,36.8 C52.15,34.6 52.15,34.6 54.0,28.0 Z" />
+</vector>

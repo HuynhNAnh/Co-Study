@@ -171,7 +171,7 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:paddingTop="4dp"
-            android:paddingBottom="@dimen/space_lg" />
+            android:paddingBottom="@dimen/recycler_bottom_padding" />
 
         <LinearLayout
             android:id="@+id/layoutEmpty"
@@ -201,4 +201,19 @@
                 android:textSize="14sp" />
         </LinearLayout>
     </FrameLayout>
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fabCreateSession"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="@dimen/space_lg"
+        android:contentDescription="@string/desc_create_session"
+        android:text="@string/btn_create_session"
+        android:textAllCaps="false"
+        android:textColor="@color/white"
+        android:textStyle="bold"
+        app:backgroundTint="@color/primary_green"
+        app:icon="@drawable/ic_add_24"
+        app:iconTint="@color/white" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -1,77 +1,116 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="@dimen/space_lg">
+    android:overScrollMode="ifContentScrolls">
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilSubject"
-        style="@style/Widget.CoStudy.TextInputLayout"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="@string/hint_session_subject">
+        android:orientation="vertical"
+        android:padding="@dimen/space_lg">
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/edtSubject"
+        <TextView
+            android:id="@+id/tvFixedPartner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:autofillHints="none"
-            android:inputType="textCapSentences"
-            android:maxLines="1"
-            android:textColor="@color/text_primary" />
-    </com.google.android.material.textfield.TextInputLayout>
+            android:layout_marginBottom="@dimen/space_sm"
+            android:background="@drawable/bg_pill_badge"
+            android:backgroundTint="@color/primary_light"
+            android:paddingHorizontal="@dimen/space_md"
+            android:paddingVertical="@dimen/space_sm"
+            android:textColor="@color/primary_green"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilMinutes"
-        style="@style/Widget.CoStudy.TextInputLayout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_sm"
-        android:hint="@string/hint_session_minutes">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/edtMinutes"
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilPartner"
+            style="@style/Widget.CoStudy.ComboBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:autofillHints="none"
-            android:inputType="number"
-            android:maxLines="1"
-            android:textColor="@color/text_primary" />
-    </com.google.android.material.textfield.TextInputLayout>
+            android:layout_marginBottom="@dimen/space_sm"
+            android:hint="@string/hint_session_partner"
+            android:visibility="gone">
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilPlace"
-        style="@style/Widget.CoStudy.TextInputLayout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_sm"
-        android:hint="@string/hint_session_place">
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                android:id="@+id/actvPartner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:cursorVisible="false"
+                android:inputType="none"
+                android:maxLines="1"
+                android:textColor="@color/text_primary" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/edtPlace"
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilSubject"
+            style="@style/Widget.CoStudy.TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:autofillHints="none"
-            android:inputType="textCapSentences"
-            android:maxLines="1"
-            android:textColor="@color/text_primary" />
-    </com.google.android.material.textfield.TextInputLayout>
+            android:hint="@string/hint_session_subject">
 
-    <TextView
-        android:id="@+id/tvSelectedDateTime"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_md"
-        android:textColor="@color/primary_green"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtSubject"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="none"
+                android:inputType="textCapSentences"
+                android:maxLines="1"
+                android:textColor="@color/text_primary" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnPickDateTime"
-        style="@style/Widget.CoStudy.Button.Outlined"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_xs"
-        android:text="@string/btn_pick_datetime" />
-</LinearLayout>
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilMinutes"
+            style="@style/Widget.CoStudy.TextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:hint="@string/hint_session_minutes">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtMinutes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="none"
+                android:inputType="number"
+                android:maxLines="1"
+                android:textColor="@color/text_primary" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilPlace"
+            style="@style/Widget.CoStudy.TextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:hint="@string/hint_session_place">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtPlace"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="none"
+                android:inputType="textCapSentences"
+                android:maxLines="1"
+                android:textColor="@color/text_primary" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            android:id="@+id/tvSelectedDateTime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:textColor="@color/primary_green"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPickDateTime"
+            style="@style/Widget.CoStudy.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:text="@string/btn_pick_datetime" />
+    </LinearLayout>
+</ScrollView>
