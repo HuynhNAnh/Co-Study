@@ -86,13 +86,6 @@ class ChatFragment : Fragment() {
             }
         }
 
-        binding.btnProposeSession.setOnClickListener {
-            if (partnerId > 0L) {
-                AddSessionDialogFragment.newInstance(partnerId)
-                    .show(childFragmentManager, "ADD_SESSION")
-            }
-        }
-
         binding.cardChatSessionBanner.setOnClickListener {
             (activity as? LearnerActivity)?.openSessionsTab()
         }
@@ -135,7 +128,21 @@ class ChatFragment : Fragment() {
                 ((it.senderId == myId && it.recipientId == partnerId) ||
                     (it.recipientId == myId && it.senderId == partnerId))
         }
-        binding.layoutChatProposeBar.visibleIf(isConnected)
+        val host = activity as? LearnerActivity ?: return
+        if (isConnected) {
+            host.setSubScreenAction(
+                label = getString(R.string.btn_chat_schedule),
+                iconRes = R.drawable.ic_study_calendar,
+                contentDescription = getString(R.string.btn_propose_session)
+            ) {
+                if (partnerId > 0L) {
+                    AddSessionDialogFragment.newInstance(partnerId)
+                        .show(childFragmentManager, "ADD_SESSION")
+                }
+            }
+        } else {
+            host.clearSubScreenAction()
+        }
     }
 
     private fun updateSessionBanner() {
@@ -218,6 +225,7 @@ class ChatFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        (activity as? LearnerActivity)?.clearSubScreenAction()
         observedPartnerId = -1L
         activeMessagesSource = null
         binding.rvMessages.adapter = null

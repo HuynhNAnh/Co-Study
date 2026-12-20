@@ -118,6 +118,30 @@ class LearnerActivity : AppCompatActivity() {
         }
     }
 
+    fun setSubScreenAction(
+        label: String,
+        iconRes: Int,
+        contentDescription: String = label,
+        onClick: () -> Unit
+    ) {
+        if (supportFragmentManager.backStackEntryCount > 0) {
+            with(binding.btnTopAction) {
+                text = label
+                this.contentDescription = contentDescription
+                setIconResource(iconRes)
+                setOnClickListener { onClick() }
+                visibleIf(true)
+            }
+        }
+    }
+
+    fun clearSubScreenAction() {
+        with(binding.btnTopAction) {
+            setOnClickListener(null)
+            visibleIf(false)
+        }
+    }
+
     fun requestLogout() {
         showConfirmDialog(
             title = getString(R.string.confirm_logout_title),
@@ -170,6 +194,7 @@ class LearnerActivity : AppCompatActivity() {
             bottomDivider.visibleIf(!isSubScreen)
 
             if (!isSubScreen) {
+                clearSubScreenAction()
                 tvTopTitle.text = getString(R.string.toolbar_learner)
                 tvTopTitle.setTextColor(ContextCompat.getColor(this@LearnerActivity, R.color.primary_green))
                 tvTopSubtitle.text = learnerFullName
