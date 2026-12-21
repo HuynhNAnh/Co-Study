@@ -178,6 +178,16 @@ class CoStudyViewModel(private val repository: CoStudyRepository) : ViewModel() 
         repository.createReport(requireUserId(), targetId, reason)
     }
 
+    fun submitLockAppeal(appealContent: String) =
+        runAction("Đã gửi giải trình mở khóa — vui lòng chờ Quản trị viên xem xét") {
+            repository.submitLockAppeal(requireUserId(), appealContent)
+        }
+
+    fun resolveAppealAndUnlock(reportId: Long, decision: String) =
+        runAction("Đã chấp nhận giải trình và mở khóa tài khoản") {
+            repository.resolveAppealAndUnlock(requireUserId(), reportId, decision)
+        }
+
     fun handleReport(
         reportId: Long,
         nextStatus: String,

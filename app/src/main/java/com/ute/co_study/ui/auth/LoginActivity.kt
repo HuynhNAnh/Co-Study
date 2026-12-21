@@ -179,6 +179,7 @@ class LoginActivity : AppCompatActivity() {
         }
         val intent = Intent(this, destinationClass).apply {
             putExtra(AuthIntentKeys.EXTRA_USER_ID, account.id)
+            putExtra(AuthIntentKeys.EXTRA_ACCOUNT_LOCKED, account.blocked)
         }
         startActivity(intent)
         finish()

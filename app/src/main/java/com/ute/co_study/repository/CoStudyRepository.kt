@@ -16,6 +16,7 @@ import com.ute.co_study.model.ModerationAction
 import com.ute.co_study.model.ModerationNotification
 import com.ute.co_study.model.NotificationTargetType
 import com.ute.co_study.model.Report
+import com.ute.co_study.model.ReportCategory
 import com.ute.co_study.model.ReportHistory
 import com.ute.co_study.model.ReportStatus
 import com.ute.co_study.model.Review
@@ -1656,7 +1657,8 @@ class CoStudyRepository(
             if (remoteAccount.password != password) {
                 throw IllegalArgumentException("Email hoặc mật khẩu không đúng")
             }
-            if (remoteAccount.blocked) {
+            // Cho phép Học viên bị khóa đăng nhập vào màn hình xem lý do khóa và gửi giải trình
+            if (remoteAccount.blocked && remoteAccount.role != Role.LEARNER) {
                 throw IllegalStateException("Tài khoản đã bị Quản trị viên khóa")
             }
             syncManager?.syncAllFromRemote()
@@ -1667,7 +1669,7 @@ class CoStudyRepository(
         seedDefaultDataIfEmpty()
         val account = dao.login(normalizedEmail, password)
             ?: throw IllegalArgumentException("Email hoặc mật khẩu không đúng")
-        if (account.blocked) {
+        if (account.blocked && account.role != Role.LEARNER) {
             throw IllegalStateException("Tài khoản đã bị Quản trị viên khóa")
         }
         return account
@@ -2073,6 +2075,177 @@ class CoStudyRepository(
                 targetId = reportId
             )
         )
+    }
+
+    /**
+     * Học viên đang bị khóa gửi đơn giải trình mở khóa trực tiếp lên Quản trị viên
+     * (lưu dưới dạng Report chuyển cấp ESCALATED với category = Giải trình mở khóa).
+     */
+    suspend fun submitLockAppeal(actorId: Long, appealContent: String): Long {
+        val remoteSource = remote
+        val actor = (if (remoteSource != null) {
+            remoteSource.getAccountById(actorId)?.also { dao.upsertAccount(it) }
+        } else {
+            dao.getAccountById(actorId)
+        }) ?: throw IllegalStateException("Không tìm thấy tài khoản đang đăng nhập")
+        require(actor.role == Role.LEARNER) { "Chỉ Học viên mới có thể gửi giải trình mở khóa" }
+        require(actor.blocked) { "Tài khoản của bạn hiện không bị khóa" }
+
+        val cleanContent = appealContent.trim()
+        require(cleanContent.isNotBlank()) { "Vui lòng nhập nội dung giải trình" }
+
+        val hasOpenAppeal = if (remoteSource != null) {
+            remoteSource.getAllReports().any {
+                it.authorId == actorId &&
+                    it.targetId == actorId &&
+                    it.category == ReportCategory.LOCK_APPEAL &&
+                    it.status != ReportStatus.RESOLVED &&
+                    it.status != ReportStatus.DISMISSED
+            }
+        } else {
+            dao.getOpenLockAppeal(actorId, ReportCategory.LOCK_APPEAL) != null
+        }
+        require(!hasOpenAppeal) {
+            "Bạn đã gửi giải trình và đang chờ Quản trị viên xem xét"
+        }
+
+        val lockReasonSnapshot = actor.lockReason.ifBlank { "Vi phạm quy tắc cộng đồng" }
+        val now = System.currentTimeMillis()
+        val newAppeal = Report(
+            authorId = actor.id,
+            targetId = actor.id,
+            reason = cleanContent,
+            status = ReportStatus.ESCALATED,
+            category = ReportCategory.LOCK_APPEAL,
+            evidence = "Lý do khóa từ Quản trị viên: $lockReasonSnapshot",
+            createdAt = now
+        )
+
+        if (remoteSource != null) {
+            val savedReport = remoteSource.insertReport(newAppeal)
+            val savedHistory = remoteSource.insertReportHistory(
+                ReportHistory(
+                    reportId = savedReport.id,
+                    actorId = actor.id,
+                    actorName = actor.fullName,
+                    actorRole = actor.role,
+                    status = ReportStatus.ESCALATED,
+                    actionTaken = ModerationAction.NONE,
+                    note = "Học viên gửi giải trình mở khóa: $cleanContent",
+                    createdAt = now
+                )
+            )
+            val savedNotif = remoteSource.insertModerationNotification(
+                ModerationNotification(
+                    title = "Giải trình mở khóa #${savedReport.id}",
+                    message = "${actor.fullName} vừa gửi giải trình mở khóa tài khoản chờ Quản trị viên xem xét.",
+                    targetType = NotificationTargetType.REPORT,
+                    targetId = savedReport.id,
+                    createdAt = now
+                )
+            )
+            runInLocalTransaction {
+                dao.upsertReport(savedReport)
+                dao.upsertReportHistory(savedHistory)
+                dao.upsertModerationNotification(savedNotif)
+            }
+            return savedReport.id
+        }
+
+        val reportId = dao.insertReport(newAppeal)
+        dao.insertReportHistory(
+            ReportHistory(
+                reportId = reportId,
+                actorId = actor.id,
+                actorName = actor.fullName,
+                actorRole = actor.role,
+                status = ReportStatus.ESCALATED,
+                actionTaken = ModerationAction.NONE,
+                note = "Học viên gửi giải trình mở khóa: $cleanContent",
+                createdAt = now
+            )
+        )
+        dao.insertModerationNotification(
+            ModerationNotification(
+                title = "Giải trình mở khóa #$reportId",
+                message = "${actor.fullName} vừa gửi giải trình mở khóa tài khoản chờ Quản trị viên xem xét.",
+                targetType = NotificationTargetType.REPORT,
+                targetId = reportId,
+                createdAt = now
+            )
+        )
+        return reportId
+    }
+
+    /**
+     * Quản trị viên chấp nhận đơn giải trình mở khóa của Học viên và mở khóa tài khoản ngay.
+     */
+    suspend fun resolveAppealAndUnlock(adminId: Long, reportId: Long, decision: String) {
+        val admin = requireActiveActor(adminId)
+        require(admin.role == Role.ADMIN) { "Chỉ Quản trị viên mới có quyền duyệt giải trình mở khóa" }
+        val remoteSource = remote
+        val report = (if (remoteSource != null) {
+            remoteSource.getReportById(reportId)
+        } else {
+            dao.getReportById(reportId)
+        }) ?: throw IllegalStateException("Không tìm thấy đơn giải trình")
+        require(report.category == ReportCategory.LOCK_APPEAL) { "Hồ sơ này không phải đơn giải trình mở khóa" }
+        require(report.status != ReportStatus.RESOLVED && report.status != ReportStatus.DISMISSED) {
+            "Đơn giải trình này đã đóng"
+        }
+        val cleanDecision = decision.trim()
+        require(cleanDecision.isNotBlank()) { "Vui lòng nhập ghi chú phản hồi" }
+
+        val target = (if (remoteSource != null) {
+            remoteSource.getAccountById(report.targetId)
+        } else {
+            dao.getAccountById(report.targetId)
+        }) ?: throw IllegalStateException("Không tìm thấy tài khoản học viên")
+
+        val updatedTarget = if (target.blocked) {
+            target.copy(blocked = false, lockReason = "")
+        } else {
+            null
+        }
+        val updatedReport = report.copy(
+            status = ReportStatus.RESOLVED,
+            decision = "${admin.fullName} (Đã mở khóa tài khoản): $cleanDecision"
+        )
+        val historyEntry = ReportHistory(
+            reportId = reportId,
+            actorId = admin.id,
+            actorName = admin.fullName,
+            actorRole = admin.role,
+            status = ReportStatus.RESOLVED,
+            actionTaken = ModerationAction.NONE,
+            note = "Chấp nhận giải trình & mở khóa tài khoản: $cleanDecision"
+        )
+        val auditEntry = AuditLog(
+            actorId = admin.id,
+            actorName = admin.fullName,
+            action = "Chấp nhận giải trình & Mở khóa",
+            targetLabel = "${target.fullName} · Giải trình #${report.id}",
+            reason = cleanDecision
+        )
+
+        if (remoteSource != null) {
+            val savedTarget = updatedTarget?.let { remoteSource.updateAccount(it) }
+            val savedReport = remoteSource.updateReport(updatedReport)
+            val savedHistory = remoteSource.insertReportHistory(historyEntry)
+            val savedAudit = remoteSource.insertAuditLog(auditEntry)
+            runInLocalTransaction {
+                savedTarget?.let { dao.upsertAccount(it) }
+                dao.upsertReport(savedReport)
+                dao.upsertReportHistory(savedHistory)
+                dao.upsertAuditLog(savedAudit)
+            }
+            return
+        }
+
+        updatedTarget?.let { dao.updateAccount(it) }
+        dao.updateReport(updatedReport)
+        dao.insertReportHistory(historyEntry)
+        dao.insertAuditLog(auditEntry)
     }
 
     suspend fun handleReport(

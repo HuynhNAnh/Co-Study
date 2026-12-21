@@ -29,6 +29,10 @@ object ReportStatus {
     const val DISMISSED = "DISMISSED"
 }
 
+object ReportCategory {
+    const val LOCK_APPEAL = "Giải trình mở khóa"
+}
+
 object ModerationAction {
     const val NONE = "NONE"
     const val WARNING = "WARNING"
