@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ute.co_study.data.CoStudyDatabase
+import com.ute.co_study.model.ReportCategory
 import com.ute.co_study.model.ReportStatus
 import com.ute.co_study.model.Role
 import com.ute.co_study.model.SessionStatus
@@ -74,11 +75,31 @@ class RoomWorkflowTest {
         assertTrue(runCatching { repo.addSkill(anh, "Sai quyền") }.isFailure)
         assertTrue(runCatching { repo.registerLearner("Trùng", "anh@costudy.local", "123456") }.isFailure)
 
-        repo.toggleBlockAccount(admin, anh)
-        assertTrue(runCatching { repo.login("anh@costudy.local", "123456") }.isFailure)
+        val mod = repo.login("mod@costudy.local", "123456").id
 
-        repo.toggleBlockAccount(admin, anh)
-        assertEquals(anh, repo.login("anh@costudy.local", "123456").id)
+        repo.toggleBlockAccount(admin, anh, "Spam tin nhắn quảng cáo")
+        val lockedLearner = repo.login("anh@costudy.local", "123456")
+        assertTrue(lockedLearner.blocked)
+        assertEquals("Spam tin nhắn quảng cáo", lockedLearner.lockReason)
+        // Tài khoản bị khóa vẫn không thể thực hiện thao tác học tập bình thường
+        assertTrue(runCatching { repo.updateProfile(anh, "Anh", "", "", "", "") }.isFailure)
+
+        // Học viên gửi giải trình -> không cho gửi trùng -> Admin chấp nhận & mở khóa
+        val appealId = repo.submitLockAppeal(anh, "Em đã xóa nội dung và cam kết không tái phạm")
+        val appealReport = db.coStudyDao().getReportById(appealId)!!
+        assertEquals(ReportCategory.LOCK_APPEAL, appealReport.category)
+        assertEquals(ReportStatus.ESCALATED, appealReport.status)
+        assertTrue(runCatching { repo.submitLockAppeal(anh, "Gửi trùng giải trình") }.isFailure)
+
+        repo.resolveAppealAndUnlock(admin, appealId, "Chấp nhận giải trình và mở khóa")
+        val unlockedLearner = repo.login("anh@costudy.local", "123456")
+        assertTrue(!unlockedLearner.blocked)
+        assertEquals("", unlockedLearner.lockReason)
+
+        // Kiểm duyệt viên bị khóa vẫn bị chặn ngay từ màn Đăng nhập
+        repo.toggleBlockAccount(admin, mod, "Tạm khóa kiểm duyệt")
+        assertTrue(runCatching { repo.login("mod@costudy.local", "123456") }.isFailure)
+        repo.toggleBlockAccount(admin, mod, "Mở khóa kiểm duyệt")
 
         repo.addSkill(admin, "Jetpack Room")
         val added = repo.allSkills.first().first { it.name == "Jetpack Room" }

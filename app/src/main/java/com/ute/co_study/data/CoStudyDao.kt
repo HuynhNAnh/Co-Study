@@ -92,6 +92,13 @@ interface CoStudyDao {
     @Query("SELECT * FROM reports WHERE id = :id LIMIT 1")
     suspend fun getReportById(id: Long): Report?
 
+    @Query(
+        "SELECT * FROM reports WHERE author_id = :learnerId AND target_id = :learnerId " +
+            "AND category = :category AND status NOT IN ('RESOLVED', 'DISMISSED') " +
+            "ORDER BY created_at DESC, id DESC LIMIT 1"
+    )
+    suspend fun getOpenLockAppeal(learnerId: Long, category: String): Report?
+
     @Query("SELECT COUNT(*) FROM reports")
     suspend fun getReportCount(): Int
 

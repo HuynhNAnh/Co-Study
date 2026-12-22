@@ -122,6 +122,10 @@ class SupabaseRemoteDataSource(
         api.getReportById("eq.$reportId").firstOrNull()?.toEntity()
     }
 
+    suspend fun getAllReports(): List<Report> = executeRemote {
+        api.getAllReports().map { it.toEntity() }
+    }
+
     suspend fun insertReport(report: Report): Report = executeRemote {
         api.insertReport(report.toInsertDto()).first().toEntity()
     }

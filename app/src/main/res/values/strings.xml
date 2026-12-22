@@ -477,4 +477,31 @@
     <string name="proof_has_attachment_tag">%1$s · Có ảnh đính kèm</string>
     <string name="proof_image_tap_hint">Chạm vào ảnh để phóng to kiểm tra</string>
     <string name="desc_proof_image">Ảnh minh chứng kỹ năng</string>
+
+    <!-- Tài khoản bị khóa & Giải trình mở khóa -->
+    <string name="toolbar_account_locked">Tài khoản bị khóa</string>
+    <string name="locked_badge_status">Đang bị tạm khóa</string>
+    <string name="locked_screen_title">Tài khoản của bạn đang bị khóa</string>
+    <string name="locked_screen_subtitle">Các tính năng học tập, ghép cặp và nhắn tin tạm thời bị vô hiệu hóa cho đến khi Quản trị viên mở khóa.</string>
+    <string name="locked_reason_section_title">Lý do khóa từ Quản trị viên</string>
+    <string name="locked_reason_default">Vi phạm quy tắc cộng đồng Co-Study.</string>
+    <string name="locked_appeal_section_title">Giải trình mở khóa</string>
+    <string name="locked_appeal_section_desc">Nếu bạn cho rằng đây là nhầm lẫn hoặc đã khắc phục vi phạm, hãy gửi nội dung giải trình trực tiếp tới Quản trị viên để được xem xét mở khóa.</string>
+    <string name="locked_appeal_latest_label">Đơn giải trình gần nhất</string>
+    <string name="locked_appeal_pending_badge">Đang chờ Quản trị viên xem xét</string>
+    <string name="locked_appeal_dismissed_badge">Giải trình bị từ chối</string>
+    <string name="locked_appeal_resolved_badge">Đã xử lý</string>
+    <string name="locked_appeal_admin_reply">Phản hồi từ Quản trị viên: %1$s</string>
+    <string name="btn_submit_appeal">Gửi giải trình</string>
+    <string name="btn_resubmit_appeal">Gửi giải trình mới</string>
+    <string name="btn_appeal_pending">Đã gửi giải trình · Đang chờ duyệt</string>
+    <string name="dialog_appeal_title">Gửi giải trình mở khóa</string>
+    <string name="dialog_appeal_subtitle">Nội dung giải trình của bạn sẽ được chuyển trực tiếp tới Quản trị viên xem xét.</string>
+    <string name="hint_appeal_content">Trình bày lý do giải trình hoặc cam kết khắc phục…</string>
+    <string name="err_appeal_empty">Vui lòng nhập nội dung giải trình</string>
+    <string name="msg_account_unlocked">Tài khoản của bạn đã được Quản trị viên mở khóa!</string>
+    <string name="report_appeal_party_format">Học viên gửi giải trình: %1$s</string>
+    <string name="btn_approve_appeal_unlock">Chấp nhận giải trình &amp; Mở khóa</string>
+    <string name="btn_reject_appeal">Từ chối giải trình</string>
+    <string name="confirm_approve_appeal_unlock">Xác nhận chấp nhận giải trình và mở khóa tài khoản cho học viên này?</string>
 </resources>

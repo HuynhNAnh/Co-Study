@@ -36,6 +36,7 @@ class LearnerActivity : AppCompatActivity() {
 
     private var selectedTab: String = TAB_HOME
     private var learnerFullName: String = ""
+    private var isAccountLocked: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,6 +52,8 @@ class LearnerActivity : AppCompatActivity() {
         viewModel.setCurrentUserId(currentUserId)
         viewModel.ensureSampleCatalogData()
         selectedTab = savedInstanceState?.getString(KEY_SELECTED_TAB) ?: TAB_HOME
+        val initialLocked = intent.getBooleanExtra(AuthIntentKeys.EXTRA_ACCOUNT_LOCKED, false)
+        isAccountLocked = savedInstanceState?.getBoolean(KEY_IS_LOCKED, initialLocked) ?: initialLocked
 
         setupListeners()
         observeViewModel()
@@ -62,9 +65,14 @@ class LearnerActivity : AppCompatActivity() {
 
         // Chỉ nạp Fragment khởi đầu 1 lần khi savedInstanceState == null (Bài 7)
         if (savedInstanceState == null) {
+            val initialFragment: Fragment = if (isAccountLocked) {
+                LockedAccountFragment()
+            } else {
+                LearnerHomeFragment()
+            }
             supportFragmentManager.commit {
                 setReorderingAllowed(true)
-                replace(R.id.fragmentContainer, LearnerHomeFragment())
+                replace(R.id.fragmentContainer, initialFragment)
             }
         }
         syncTopAndBottomChrome()
@@ -73,6 +81,7 @@ class LearnerActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(KEY_SELECTED_TAB, selectedTab)
+        outState.putBoolean(KEY_IS_LOCKED, isAccountLocked)
     }
 
     fun openHomeTab() = switchTab(TAB_HOME, LearnerHomeFragment())
@@ -86,6 +95,7 @@ class LearnerActivity : AppCompatActivity() {
     fun openProfileTab() = switchTab(TAB_PROFILE, LearnerProfileFragment())
 
     fun openPartnerDetail(partnerId: Long) {
+        if (isAccountLocked) return
         supportFragmentManager.setFragmentResult(
             PartnerDetailFragment.RESULT_KEY_PARTNER,
             bundleOf(PartnerDetailFragment.KEY_PARTNER_ID to partnerId)
@@ -98,6 +108,7 @@ class LearnerActivity : AppCompatActivity() {
     }
 
     fun openChatWithPartner(partnerId: Long) {
+        if (isAccountLocked) return
         supportFragmentManager.setFragmentResult(
             ChatFragment.RESULT_KEY_CHAT,
             bundleOf(ChatFragment.KEY_PARTNER_ID to partnerId)
@@ -171,6 +182,7 @@ class LearnerActivity : AppCompatActivity() {
     }
 
     private fun switchTab(tabKey: String, fragment: Fragment) {
+        if (isAccountLocked) return
         selectedTab = tabKey
         updateTabHighlight()
         supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
@@ -181,7 +193,47 @@ class LearnerActivity : AppCompatActivity() {
         syncTopAndBottomChrome()
     }
 
+    private fun enterLockedMode(showNotice: Boolean) {
+        isAccountLocked = true
+        val currentFragment = supportFragmentManager.findFragmentById(R.id.fragmentContainer)
+        if (currentFragment !is LockedAccountFragment) {
+            supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+            supportFragmentManager.commit {
+                setReorderingAllowed(true)
+                replace(R.id.fragmentContainer, LockedAccountFragment())
+            }
+        }
+        syncTopAndBottomChrome()
+        if (showNotice) {
+            toast(getString(R.string.err_account_blocked))
+        }
+    }
+
+    private fun exitLockedMode() {
+        isAccountLocked = false
+        toast(getString(R.string.msg_account_unlocked))
+        openHomeTab()
+    }
+
     private fun syncTopAndBottomChrome() {
+        if (isAccountLocked) {
+            with(binding) {
+                layoutTopBar.visibleIf(true)
+                topDivider.visibleIf(true)
+                btnBackNav.visibleIf(false)
+                imgBrandLogo.visibleIf(true)
+                btnLogout.visibleIf(true)
+                layoutBottomTabs.visibleIf(false)
+                bottomDivider.visibleIf(false)
+                clearSubScreenAction()
+                tvTopTitle.text = getString(R.string.toolbar_account_locked)
+                tvTopTitle.setTextColor(ContextCompat.getColor(this@LearnerActivity, R.color.status_danger))
+                tvTopSubtitle.text = learnerFullName
+                tvTopSubtitle.visibleIf(learnerFullName.isNotBlank())
+            }
+            return
+        }
+
         val isSubScreen = supportFragmentManager.backStackEntryCount > 0
         val hideTopBarForProfile = !isSubScreen && selectedTab == TAB_PROFILE
         with(binding) {
@@ -232,18 +284,20 @@ class LearnerActivity : AppCompatActivity() {
             val me = accounts.find { it.id == currentUserId }
             if (me != null) {
                 learnerFullName = me.fullName
-                if (supportFragmentManager.backStackEntryCount == 0) {
-                    binding.tvTopSubtitle.text = me.fullName
-                    binding.tvTopSubtitle.visibleIf(me.fullName.isNotBlank())
-                }
-                if (me.blocked) {
-                    toast(getString(R.string.err_account_blocked))
-                    startActivity(AuthIntentKeys.createLogoutIntent(this))
-                    finish()
-                } else if (me.role != Role.LEARNER) {
+                if (me.role != Role.LEARNER) {
                     toast(getString(R.string.err_role_changed))
                     startActivity(AuthIntentKeys.createLogoutIntent(this))
                     finish()
+                    return@observe
+                }
+                if (me.blocked) {
+                    val justLocked = !isAccountLocked
+                    enterLockedMode(showNotice = justLocked)
+                } else if (isAccountLocked) {
+                    exitLockedMode()
+                } else if (supportFragmentManager.backStackEntryCount == 0) {
+                    binding.tvTopSubtitle.text = me.fullName
+                    binding.tvTopSubtitle.visibleIf(me.fullName.isNotBlank())
                 }
             }
         }
@@ -258,6 +312,7 @@ class LearnerActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_SELECTED_TAB = "KEY_SELECTED_TAB"
+        private const val KEY_IS_LOCKED = "KEY_IS_LOCKED"
         private const val TAB_HOME = "HOME"
         private const val TAB_PARTNERS = "PARTNERS"
         private const val TAB_MESSAGES = "MESSAGES"

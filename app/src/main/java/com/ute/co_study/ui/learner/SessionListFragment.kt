@@ -389,11 +389,7 @@ class SessionListFragment : Fragment() {
             baseList.filter { toLocalDayKey(it.startAt) == key }
         } ?: baseList
 
-        val sorted = if (showHistoryTab) {
-            filtered.sortedByDescending { it.startAt }
-        } else {
-            filtered.sortedBy { it.startAt }
-        }
+        val sorted = filtered.sortedByDescending { it.startAt }
 
         val items = sorted.map { session ->
             val peerId = if (session.ownerId == myId) session.partnerId else session.ownerId

@@ -217,6 +217,15 @@
                     android:visibility="gone" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnApproveAppealUnlock"
+                    style="@style/Widget.CoStudy.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="@string/btn_approve_appeal_unlock"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnResolveReport"
                     style="@style/Widget.CoStudy.Button.Primary"
                     android:layout_width="match_parent"

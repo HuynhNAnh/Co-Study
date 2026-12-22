@@ -16,6 +16,7 @@ import com.ute.co_study.databinding.ItemReportHistoryRowBinding
 import com.ute.co_study.model.Account
 import com.ute.co_study.model.ModerationAction
 import com.ute.co_study.model.Report
+import com.ute.co_study.model.ReportCategory
 import com.ute.co_study.model.ReportHistory
 import com.ute.co_study.model.ReportStatus
 import com.ute.co_study.model.Role
@@ -103,7 +104,25 @@ class ReportDetailFragment : Fragment() {
             btnDismissReport.setOnClickListener {
                 openActionDialog(ReportStatus.DISMISSED, R.string.dialog_dismiss_title)
             }
+            btnApproveAppealUnlock.setOnClickListener { submitApproveAppealUnlock() }
             btnResolveAndLock.setOnClickListener { submitResolveAndLock() }
+        }
+    }
+
+    private fun submitApproveAppealUnlock() {
+        val reason = binding.edtDecision.trimmedText()
+        if (reason.isBlank()) {
+            binding.tilDecision.error = getString(R.string.hint_decision)
+            binding.edtDecision.requestFocus()
+            return
+        }
+        binding.tilDecision.error = null
+        requireContext().showConfirmDialog(
+            title = getString(R.string.action_confirm),
+            message = getString(R.string.confirm_approve_appeal_unlock)
+        ) {
+            viewModel.resolveAppealAndUnlock(reportId, reason)
+            binding.edtDecision.text?.clear()
         }
     }
 
@@ -211,7 +230,13 @@ class ReportDetailFragment : Fragment() {
                 if (report.createdAt > 0L) formatDateTime(report.createdAt) else "Gần đây"
             )
             tvReportCategoryTime.setTextColor(roleAccentColor)
-            tvReportParties.text = getString(R.string.report_parties_format, authorName, targetName)
+            val isAppeal = report.category == ReportCategory.LOCK_APPEAL
+            val targetAccount = cachedAccounts.find { it.id == report.targetId }
+            tvReportParties.text = if (isAppeal) {
+                getString(R.string.report_appeal_party_format, authorName)
+            } else {
+                getString(R.string.report_parties_format, authorName, targetName)
+            }
             tvReportReason.text = getString(R.string.report_reason_format, report.reason)
             tvReportEvidence.text = report.evidence.ifBlank { getString(R.string.report_no_evidence) }
 
@@ -262,19 +287,23 @@ class ReportDetailFragment : Fragment() {
 
             if (canAct) {
                 btnMarkInReview.visibleIf(
-                    report.status == ReportStatus.NEW || report.status == ReportStatus.NEED_INFO
+                    !isAppeal && (report.status == ReportStatus.NEW || report.status == ReportStatus.NEED_INFO)
                 )
-                btnRequestUserInfo.visibleIf(!isEscalated)
+                btnRequestUserInfo.visibleIf(!isEscalated && !isAppeal)
                 btnEscalateAdmin.visibleIf(!isAdmin && !isEscalated)
                 btnEscalateAdmin.text = getString(
                     if (isAdminReturn) R.string.btn_resubmit_admin else R.string.btn_escalate_admin
                 )
-                btnAdminRequestModInfo.visibleIf(isAdmin && isEscalated)
-                btnResolveAndLock.visibleIf(isAdmin)
+                btnAdminRequestModInfo.visibleIf(isAdmin && isEscalated && !isAppeal)
+                btnApproveAppealUnlock.visibleIf(isAdmin && isAppeal && targetAccount?.blocked == true)
+                btnResolveAndLock.visibleIf(isAdmin && !isAppeal)
 
                 val canResolveOrDismiss = isAdmin || !isAdminReturn
-                btnResolveReport.visibleIf(canResolveOrDismiss)
+                btnResolveReport.visibleIf(canResolveOrDismiss && !(isAdmin && isAppeal && targetAccount?.blocked == true))
                 btnDismissReport.visibleIf(canResolveOrDismiss)
+                btnDismissReport.text = getString(
+                    if (isAppeal) R.string.btn_reject_appeal else R.string.btn_dismiss_report
+                )
             }
         }
     }

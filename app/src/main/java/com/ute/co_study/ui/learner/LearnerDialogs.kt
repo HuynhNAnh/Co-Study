@@ -12,6 +12,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.ute.co_study.R
 import com.ute.co_study.databinding.DialogAddSessionBinding
+import com.ute.co_study.databinding.DialogAppealLockBinding
 import com.ute.co_study.databinding.DialogReportUserBinding
 import com.ute.co_study.databinding.DialogReviewSessionBinding
 import com.ute.co_study.model.Account
@@ -364,5 +365,40 @@ class ReportUserDialogFragment : DialogFragment() {
         fun newInstance(targetId: Long) = ReportUserDialogFragment().apply {
             arguments = bundleOf(ARG_TARGET_ID to targetId)
         }
+    }
+}
+
+class AppealLockDialogFragment : DialogFragment() {
+
+    private val viewModel: CoStudyViewModel by activityViewModels()
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val binding = DialogAppealLockBinding.inflate(layoutInflater)
+
+        val dialog = AlertDialog.Builder(requireContext())
+            .setTitle(R.string.dialog_appeal_title)
+            .setView(binding.root)
+            .setPositiveButton(R.string.action_send, null)
+            .setNegativeButton(R.string.action_cancel, null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val content = binding.edtAppealContent.trimmedText()
+                if (content.isBlank()) {
+                    binding.tilAppealContent.error = getString(R.string.err_appeal_empty)
+                    binding.edtAppealContent.requestFocus()
+                    return@setOnClickListener
+                }
+                binding.tilAppealContent.error = null
+                viewModel.submitLockAppeal(content)
+                dialog.dismiss()
+            }
+        }
+        return dialog
+    }
+
+    companion object {
+        const val TAG = "APPEAL_LOCK_DIALOG"
     }
 }
